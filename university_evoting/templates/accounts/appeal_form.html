@@ -1,0 +1,415 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Submit an Appeal - Request Review{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #0f172a;
+        --accent: #10b981;
+        --success: #10b981;
+        --light-bg: #f8fafc;
+        --border: #e2e8f0;
+        --text-primary: #1e293b;
+        --text-secondary: #64748b;
+        --white: #ffffff;
+    }
+    
+    .form-container {
+        background: var(--light-bg);
+        min-height: 100vh;
+    }
+    
+    .content-wrapper {
+        max-width: 700px;
+        margin: 0 auto;
+        padding: 40px 20px;
+    }
+    
+    .header-section {
+        text-align: center;
+        margin-bottom: 50px;
+    }
+    
+    .header-section h1 {
+        color: var(--primary);
+        font-size: 32px;
+        font-weight: 700;
+        margin: 0 0 12px;
+        letter-spacing: -0.5px;
+    }
+    
+    .header-section p {
+        color: var(--text-secondary);
+        font-size: 15px;
+        margin: 0;
+        line-height: 1.6;
+    }
+    
+    .content-section {
+        background: var(--white);
+        border-radius: 12px;
+        padding: 35px;
+        margin-bottom: 30px;
+        border: 1px solid var(--border);
+        transition: box-shadow 0.3s ease;
+    }
+    
+    .content-section:hover {
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+    
+    .section-title {
+        color: var(--primary);
+        font-size: 16px;
+        font-weight: 700;
+        margin: 0 0 25px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .form-section {
+        margin-bottom: 22px;
+    }
+    
+    .form-section:last-child {
+        margin-bottom: 0;
+    }
+    
+    .form-label {
+        display: block;
+        color: var(--text-primary);
+        font-weight: 500;
+        margin-bottom: 8px;
+        font-size: 14px;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 11px 14px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: 14px;
+        font-family: inherit;
+        transition: all 0.2s ease;
+        background: var(--white);
+        color: var(--text-primary);
+    }
+    
+    .form-control::placeholder {
+        color: var(--text-secondary);
+    }
+    
+    .form-control:hover {
+        border-color: #cbd5e1;
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        background: var(--white);
+    }
+    
+    .form-helper {
+        color: var(--text-secondary);
+        font-size: 12px;
+        margin-top: 6px;
+    }
+    
+    textarea.form-control {
+        resize: vertical;
+        min-height: 120px;
+        line-height: 1.5;
+    }
+    
+    .info-box {
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        border-radius: 8px;
+        padding: 20px;
+        margin: 30px 0;
+    }
+    
+    .info-box h4 {
+        color: var(--primary);
+        margin: 0 0 10px;
+        font-size: 14px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+    
+    .info-box p {
+        color: var(--text-secondary);
+        margin: 8px 0;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+    
+    .info-box strong {
+        color: var(--text-primary);
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 12px;
+        margin-top: 35px;
+        justify-content: center;
+    }
+    
+    .btn {
+        padding: 11px 28px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.2s ease;
+        border: none;
+        cursor: pointer;
+        font-size: 14px;
+        letter-spacing: 0.3px;
+    }
+    
+    .btn-primary {
+        background: var(--accent);
+        color: white;
+    }
+    
+    .btn-primary:hover {
+        background: #059669;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+    
+    .btn-secondary {
+        background: transparent;
+        color: var(--accent);
+        border: 1.5px solid var(--accent);
+    }
+    
+    .btn-secondary:hover {
+        background: #f0f4ff;
+        transform: translateY(-1px);
+    }
+    
+    .guidelines-list {
+        color: var(--text-secondary);
+        line-height: 1.8;
+    }
+    
+    .guidelines-list p {
+        color: var(--text-primary);
+        font-weight: 600;
+        margin: 0 0 15px;
+        font-size: 14px;
+    }
+    
+    .guidelines-list ul {
+        margin: 0;
+        padding-left: 20px;
+        list-style: none;
+    }
+    
+    .guidelines-list li {
+        margin-bottom: 10px;
+        position: relative;
+        padding-left: 20px;
+        font-size: 14px;
+    }
+    
+    .guidelines-list li:before {
+        content: "→";
+        position: absolute;
+        left: 0;
+        color: var(--accent);
+        font-weight: bold;
+    }
+    
+    @media (max-width: 768px) {
+        .content-wrapper {
+            padding: 30px 16px;
+        }
+        
+        .header-section {
+            margin-bottom: 40px;
+        }
+        
+        .header-section h1 {
+            font-size: 24px;
+        }
+        
+        .content-section {
+            padding: 25px;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .btn {
+            width: 100%;
+            text-align: center;
+            padding: 12px 20px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block hero %}{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="content-wrapper">
+        <div class="header-section">
+            <h1>Submit an Appeal</h1>
+            <p>If you believe a decision regarding your voting rights or account status is incorrect, submit an appeal for review.</p>
+        </div>
+
+        <div id="alert-message" style="display:none; margin-bottom: 20px; padding: 15px; border-radius: 8px; font-size: 14px;"></div>
+
+        <div class="content-section">
+            <h2 class="section-title">Appeal Information</h2>
+            
+            <form id="appeal-form">
+                {% csrf_token %}
+                
+                <div class="form-section">
+                    <label class="form-label">Appeal Type *</label>
+                    <select class="form-control" name="appeal_type" required>
+                        <option value="">Select an appeal type</option>
+                        <option value="account">Account Suspension Appeal</option>
+                        <option value="eligibility">Voting Eligibility Appeal</option>
+                        <option value="access">Access Restriction Appeal</option>
+                        <option value="verification">Verification Issue Appeal</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                
+                <div class="form-section">
+                    <label class="form-label">Subject *</label>
+                    <input type="text" class="form-control" name="subject" placeholder="Brief description of your appeal" required>
+                </div>
+                
+                <div class="form-section">
+                    <label class="form-label">Detailed Explanation *</label>
+                    <textarea class="form-control" name="message" placeholder="Explain why you believe this decision should be reviewed. Include relevant details and context." required></textarea>
+                    <div class="form-helper">Provide as much detail as possible</div>
+                </div>
+                
+                <div class="form-section">
+                    <label class="form-label">Supporting Documents</label>
+                    <input type="file" class="form-control" name="documents" multiple accept=".pdf,.doc,.docx,.jpg,.png,.txt">
+                    <div class="form-helper">Optional: Attach up to 5 documents (PDF, images, or documents)</div>
+                </div>
+                
+                <div class="form-section">
+                    <label class="form-label">Preferred Contact Method *</label>
+                    <select class="form-control" name="contact_method" required>
+                        <option value="">Select contact method</option>
+                        <option value="email">Email</option>
+                        <option value="phone">Phone</option>
+                        <option value="both">Both Email and Phone</option>
+                    </select>
+                </div>
+                
+                <div class="form-section">
+                    <label class="form-label">
+                        <input type="checkbox" name="confirm" required> I confirm that the information provided is accurate and truthful
+                    </label>
+                </div>
+                
+                <div class="action-buttons">
+                    <button type="submit" class="btn btn-primary" id="submit-btn">Submit Appeal</button>
+                    <button type="reset" class="btn btn-secondary">Clear Form</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="info-box">
+            <h4>Appeal Process</h4>
+            <p><strong>Timeline:</strong> Your appeal will be reviewed within 5-7 business days. You'll receive a response via your preferred contact method.</p>
+            <p><strong>Review:</strong> A committee will examine your appeal and supporting documentation. You may be contacted for additional information if needed.</p>
+            <p><strong>Status:</strong> Track your appeal status in your account dashboard at any time.</p>
+        </div>
+        
+        <div class="content-section">
+            <h2 class="section-title">Guidelines</h2>
+            <div class="guidelines-list">
+                <p>To improve your appeal's chances of success:</p>
+                <ul>
+                    <li>Provide clear, detailed explanations</li>
+                    <li>Include all relevant supporting documentation</li>
+                    <li>Be respectful and professional</li>
+                    <li>Focus on facts rather than emotions</li>
+                    <li>Submit your appeal promptly</li>
+                    <li>Include evidence that contradicts the original decision</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('appeal-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const form = this;
+    const submitBtn = document.getElementById('submit-btn');
+    const alertDiv = document.getElementById('alert-message');
+    
+    // Disable submit button
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting...';
+    
+    // Get form data
+    const formData = new FormData(form);
+    const data = {
+        subject: formData.get('subject'),
+        message: formData.get('message'),
+        appeal_type: formData.get('appeal_type'),
+        contact_method: formData.get('contact_method')
+    };
+    
+    try {
+        const response = await fetch('/api/disputes/create/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': formData.get('csrfmiddlewaretoken')
+            },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+            alertDiv.className = 'success-alert';
+            alertDiv.style.backgroundColor = '#d1fae5';
+            alertDiv.style.borderLeft = '4px solid #10b981';
+            alertDiv.style.color = '#065f46';
+            alertDiv.innerHTML = '✓ <strong>Success!</strong> Your appeal has been submitted successfully. You will receive a response within 5-7 business days.';
+            alertDiv.style.display = 'block';
+            form.reset();
+            
+            // Scroll to success message
+            alertDiv.scrollIntoView({behavior: 'smooth'});
+        } else {
+            throw new Error(result.message || 'Failed to submit appeal');
+        }
+    } catch (error) {
+        alertDiv.className = 'error-alert';
+        alertDiv.style.backgroundColor = '#fee2e2';
+        alertDiv.style.borderLeft = '4px solid var(--error-red)';
+        alertDiv.style.color = '#7f1d1d';
+        alertDiv.innerHTML = '✗ <strong>Error:</strong> ' + error.message;
+        alertDiv.style.display = 'block';
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit Appeal';
+    }
+});
+</script>
+{% endblock %}
+
+{% block pagination %}{% endblock %}

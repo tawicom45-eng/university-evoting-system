@@ -1,0 +1,1129 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}IP Blocked - University eVoting System{% endblock %}
+
+{% block hero %}
+<style>
+    * {
+        --primary: #0f172a;
+        --accent: #10b981;
+        --secondary: #0891b2;
+        --error: #ef4444;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --info: #3b82f6;
+        --text-primary: #1e293b;
+        --text-secondary: #64748b;
+        --light-bg: #f8fafc;
+        --border: #e2e8f0;
+        --white: #ffffff;
+    }
+
+    .ip-blocked-container {
+        width: 100%;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+        animation: fadeIn 0.6s ease;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes slideInLeft {
+        from {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @keyframes slideInRight {
+        from {
+            opacity: 0;
+            transform: translateX(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.7; }
+    }
+
+    .blocking-banner {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: var(--white);
+        padding: 2rem;
+        border-radius: 8px;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        animation: slideInLeft 0.6s ease;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .blocking-icon {
+        font-size: 2.5rem;
+        animation: pulse 1.5s infinite;
+    }
+
+    .blocking-status-text h3 {
+        margin: 0;
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    .blocking-status-text p {
+        margin: 0;
+        font-size: 0.95rem;
+        opacity: 0.95;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .info-card {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 1.5rem;
+        animation: slideInRight 0.6s ease;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .info-card h4 {
+        margin: 0 0 0.75rem 0;
+        color: var(--primary);
+        font-size: 0.95rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .info-value {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--accent);
+        word-break: break-all;
+        font-family: 'Courier New', monospace;
+    }
+
+    .section-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin: 2rem 0 1.5rem 0;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid var(--accent);
+    }
+
+    .blocking-reasons {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        animation: fadeIn 0.6s ease 0.2s both;
+    }
+
+    .reason-item {
+        padding: 1rem;
+        margin-bottom: 1rem;
+        background: var(--light-bg);
+        border-left: 4px solid var(--warning);
+        border-radius: 4px;
+        display: flex;
+        gap: 1rem;
+        align-items: flex-start;
+    }
+
+    .reason-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .reason-icon {
+        font-size: 1.5rem;
+        margin-top: 0.25rem;
+        flex-shrink: 0;
+    }
+
+    .reason-content h5 {
+        margin: 0 0 0.5rem 0;
+        color: var(--primary);
+        font-size: 1rem;
+        font-weight: 600;
+    }
+
+    .reason-content p {
+        margin: 0;
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+
+    .timeline {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        animation: fadeIn 0.6s ease 0.3s both;
+    }
+
+    .timeline-item {
+        padding: 1.25rem;
+        margin-bottom: 1.5rem;
+        border-left: 3px solid var(--secondary);
+        background: var(--light-bg);
+        border-radius: 4px;
+        position: relative;
+        padding-left: 1.5rem;
+    }
+
+    .timeline-item::before {
+        content: '';
+        position: absolute;
+        left: -8px;
+        top: 1.5rem;
+        width: 13px;
+        height: 13px;
+        background: var(--secondary);
+        border-radius: 50%;
+        border: 3px solid var(--white);
+    }
+
+    .timeline-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .timeline-date {
+        font-size: 0.85rem;
+        color: var(--secondary);
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+
+    .timeline-event {
+        color: var(--primary);
+        font-weight: 500;
+        margin-bottom: 0.5rem;
+    }
+
+    .timeline-desc {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+
+    .filters {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+        animation: slideDown 0.3s ease;
+    }
+
+    .filter-input {
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        font-size: 0.95rem;
+        color: var(--text-primary);
+        min-width: 250px;
+        background: var(--white);
+        transition: all 0.3s ease;
+    }
+
+    .filter-input:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+    }
+
+    .filter-select {
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        font-size: 0.95rem;
+        color: var(--text-primary);
+        background: var(--white);
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .filter-select:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+    }
+
+    .recommendations {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+        animation: fadeIn 0.6s ease 0.4s both;
+    }
+
+    .rec-card {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .rec-icon {
+        font-size: 2rem;
+        margin-bottom: 1rem;
+    }
+
+    .rec-card h4 {
+        margin: 0 0 0.75rem 0;
+        color: var(--primary);
+        font-size: 1.1rem;
+        font-weight: 600;
+    }
+
+    .rec-card p {
+        margin: 0;
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        line-height: 1.6;
+    }
+
+    .actions-section {
+        background: var(--light-bg);
+        border: 2px solid var(--border);
+        border-radius: 8px;
+        padding: 2rem;
+        text-align: center;
+        margin-bottom: 2rem;
+        animation: fadeIn 0.6s ease 0.5s both;
+    }
+
+    .actions-section h3 {
+        margin: 0 0 1.5rem 0;
+        color: var(--primary);
+        font-size: 1.25rem;
+        font-weight: 600;
+    }
+
+    .actions-buttons {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .btn {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 6px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-height: 44px;
+    }
+
+    .btn-primary {
+        background: var(--primary);
+        color: var(--white);
+    }
+
+    .btn-primary:hover {
+        background: #0a0f1f;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+    }
+
+    .btn-secondary {
+        background: var(--accent);
+        color: var(--white);
+    }
+
+    .btn-secondary:hover {
+        background: #059669;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+    }
+
+    .btn-outline {
+        border: 2px solid var(--primary);
+        background: transparent;
+        color: var(--primary);
+    }
+
+    .btn-outline:hover {
+        background: var(--primary);
+        color: var(--white);
+    }
+
+    .quick-links {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin: 2rem 0;
+        animation: fadeIn 0.6s ease 0.6s both;
+    }
+
+    .quick-link {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 1.25rem;
+        text-decoration: none;
+        color: var(--primary);
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .quick-link:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.1);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+        color: var(--text-secondary);
+    }
+
+    .empty-state-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+
+    @media (max-width: 900px) {
+        .ip-blocked-container {
+            padding: 1.5rem 1rem;
+        }
+
+        .blocking-banner {
+            flex-direction: column;
+            text-align: center;
+            padding: 1.5rem;
+        }
+
+        .filters {
+            flex-direction: column;
+        }
+
+        .filter-input, .filter-select {
+            width: 100%;
+            min-width: unset;
+        }
+
+        .info-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .actions-buttons {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .ip-blocked-container {
+            padding: 1rem;
+        }
+
+        .blocking-banner {
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .blocking-icon {
+            font-size: 2rem;
+        }
+
+        .blocking-status-text h3 {
+            font-size: 1.1rem;
+        }
+
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .info-card {
+            padding: 1rem;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            margin: 1.5rem 0 1rem 0;
+        }
+
+        .recommendations {
+            grid-template-columns: 1fr;
+        }
+
+        .timeline-item {
+            padding: 1rem;
+            padding-left: 1.25rem;
+        }
+
+        .timeline-item::before {
+            left: -7px;
+            top: 1.25rem;
+            width: 11px;
+            height: 11px;
+        }
+
+        .actions-section {
+            padding: 1.5rem;
+        }
+
+        .quick-links {
+            grid-template-columns: 1fr;
+        }
+
+        .filter-input, .filter-select {
+            font-size: 16px;
+        }
+    }
+
+    .highlight {
+        background: linear-gradient(120deg, rgba(16, 185, 129, 0.2), transparent);
+        padding: 0.2rem 0.4rem;
+        border-radius: 3px;
+    }
+
+    .severity-high {
+        color: var(--error);
+        font-weight: 600;
+    }
+
+    .severity-medium {
+        color: var(--warning);
+        font-weight: 600;
+    }
+
+    .severity-low {
+        color: var(--info);
+        font-weight: 600;
+    }
+</style>
+
+<div class="ip-blocked-container">
+    <!-- Blocking Status Banner -->
+    <div class="blocking-banner">
+        <div class="blocking-icon">🚫</div>
+        <div class="blocking-status-text">
+            <h3>Your IP Address Is Currently Blocked</h3>
+            <p>Access to the eVoting system has been temporarily restricted. Please review the information below and contact support if you believe this is an error.</p>
+        </div>
+    </div>
+
+    <!-- IP Information Cards -->
+    <div class="info-grid">
+        <div class="info-card">
+            <h4>Your IP Address</h4>
+            <div class="info-value" id="ip-address">192.168.1.100</div>
+        </div>
+        <div class="info-card">
+            <h4>Blocking Date</h4>
+            <div class="info-value" id="blocking-date">Jan 26, 2026</div>
+        </div>
+        <div class="info-card">
+            <h4>Block Status</h4>
+            <div class="info-value" id="block-status">Active</div>
+        </div>
+        <div class="info-card">
+            <h4>Remaining Time</h4>
+            <div class="info-value" id="remaining-time">2 hours 45 mins</div>
+        </div>
+    </div>
+
+    <!-- Blocking Reasons Section -->
+    <h2 class="section-title">Why Your IP Was Blocked</h2>
+    <div class="blocking-reasons">
+        <div class="reason-item">
+            <div class="reason-icon">⚠️</div>
+            <div class="reason-content">
+                <h5>Multiple Failed Login Attempts</h5>
+                <p>Detected 5 failed login attempts within 15 minutes from your IP address. This triggered our security protection.</p>
+            </div>
+        </div>
+        <div class="reason-item">
+            <div class="reason-icon">🔒</div>
+            <div class="reason-content">
+                <h5>Suspicious Activity Pattern</h5>
+                <p>Your IP accessed multiple accounts in a short timeframe, which matches known attack patterns.</p>
+            </div>
+        </div>
+        <div class="reason-item">
+            <div class="reason-icon">🌍</div>
+            <div class="reason-content">
+                <h5>Geographic Anomaly Detection</h5>
+                <p>Login attempts from your IP appear to be from an unusual location compared to your account history.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Block Timeline -->
+    <h2 class="section-title">Block Timeline</h2>
+    <div class="filters">
+        <input type="text" id="timeline-search" class="filter-input" placeholder="Search events..." aria-label="Search timeline events">
+        <select id="timeline-filter" class="filter-select" aria-label="Filter by event type">
+            <option value="">All Events</option>
+            <option value="security">Security</option>
+            <option value="login">Login Attempts</option>
+            <option value="system">System</option>
+        </select>
+    </div>
+    <div class="timeline" id="timeline-list">
+        <!-- Timeline items populated by JavaScript -->
+    </div>
+
+    <!-- Security Recommendations -->
+    <h2 class="section-title">Security Recommendations</h2>
+    <div class="recommendations">
+        <div class="rec-card">
+            <div class="rec-icon">🔐</div>
+            <h4>Change Your Password</h4>
+            <p>Update your account password immediately. Use a strong password with uppercase, lowercase, numbers, and special characters.</p>
+        </div>
+        <div class="rec-card">
+            <div class="rec-icon">📱</div>
+            <h4>Enable Two-Factor Authentication</h4>
+            <p>Add an extra layer of security by enabling 2FA on your account. This prevents unauthorized access even if credentials are compromised.</p>
+        </div>
+        <div class="rec-card">
+            <div class="rec-icon">🛡️</div>
+            <h4>Check Device Security</h4>
+            <p>Scan your devices for malware and viruses. Ensure your antivirus software is up-to-date and running properly.</p>
+        </div>
+        <div class="rec-card">
+            <div class="rec-icon">🔍</div>
+            <h4>Review Account Activity</h4>
+            <p>Visit your account settings to review recent login history and remove any unrecognized sessions or connected devices.</p>
+        </div>
+    </div>
+
+    <!-- Actions Section -->
+    <div class="actions-section">
+        <h3>What Would You Like To Do?</h3>
+        <div class="actions-buttons">
+            <a href="{% url 'verify-identity' %}" class="btn btn-secondary" aria-label="Submit appeal by verifying identity">
+                <i class="fas fa-paper-plane"></i> Submit Appeal
+            </a>
+            <a href="{% url 'help-center' %}" class="btn btn-primary" aria-label="Get help from help center">
+                <i class="fas fa-question-circle"></i> Get Help
+            </a>
+            <a href="{% url 'contact-support' %}" class="btn btn-outline" aria-label="Contact support team">
+                <i class="fas fa-headset"></i> Contact Support
+            </a>
+        </div>
+    </div>
+
+    <!-- Quick Links -->
+    <h2 class="section-title">Related Resources</h2>
+    <div class="quick-links">
+        <a href="{% url 'account-settings' %}" class="quick-link" title="Go to account settings">
+            <i class="fas fa-cog"></i> Account Settings
+        </a>
+        <a href="{% url 'account-security' %}" class="quick-link" title="View security overview">
+            <i class="fas fa-shield-alt"></i> Security Center
+        </a>
+        <a href="{% url 'help-center' %}" class="quick-link" title="Access help documentation">
+            <i class="fas fa-book"></i> Help Center
+        </a>
+        <a href="{% url 'faq' %}" class="quick-link" title="View frequently asked questions">
+            <i class="fas fa-comments"></i> FAQ
+        </a>
+        <a href="{% url 'contact-support' %}" class="quick-link" title="Contact our support team">
+            <i class="fas fa-envelope"></i> Support
+        </a>
+        <a href="{% url 'dashboard' %}" class="quick-link" title="Return to dashboard">
+            <i class="fas fa-home"></i> Dashboard
+        </a>
+    </div>
+</div>
+
+<script>
+    // ============================================
+    // IP BLOCKED PAGE - CONFIGURATION & STATE
+    // ============================================
+    
+    const CONFIG = {
+        debounceDelay: 300,
+        animationDuration: 300,
+        minSearchChars: 1,
+        blockDuration: 3600000, // 1 hour in milliseconds
+    };
+
+    // Page state management
+    const state = {
+        timelineEvents: [],
+        filteredEvents: [],
+        searchQuery: '',
+        filterType: '',
+        expandedEvents: new Set(),
+    };
+
+    // DOM element cache
+    const elements = {
+        ipAddress: document.getElementById('ip-address'),
+        blockingDate: document.getElementById('blocking-date'),
+        blockStatus: document.getElementById('block-status'),
+        remainingTime: document.getElementById('remaining-time'),
+        timelineList: document.getElementById('timeline-list'),
+        timelineSearch: document.getElementById('timeline-search'),
+        timelineFilter: document.getElementById('timeline-filter'),
+    };
+
+    // ============================================
+    // TIMELINE EVENTS DATABASE
+    // ============================================
+    
+    const TIMELINE_EVENTS = [
+        {
+            id: 1,
+            type: 'login',
+            timestamp: '2026-01-26T14:32:00Z',
+            time: 'Today 2:32 PM',
+            event: 'Failed Login Attempt #5',
+            description: 'Multiple login attempts detected from your IP',
+            details: 'Account: student@university.edu | Status: Failed',
+            severity: 'high',
+        },
+        {
+            id: 2,
+            type: 'security',
+            timestamp: '2026-01-26T14:31:00Z',
+            time: 'Today 2:31 PM',
+            event: 'Security Alert Triggered',
+            description: 'Brute force attack pattern detected',
+            details: 'Failed attempts in short timeframe exceeded threshold',
+            severity: 'high',
+        },
+        {
+            id: 3,
+            type: 'login',
+            timestamp: '2026-01-26T14:29:00Z',
+            time: 'Today 2:29 PM',
+            event: 'Failed Login Attempt #4',
+            description: 'Invalid credentials provided',
+            details: 'Account: student@university.edu | IP: 192.168.1.100',
+            severity: 'medium',
+        },
+        {
+            id: 4,
+            type: 'system',
+            timestamp: '2026-01-26T14:28:00Z',
+            time: 'Today 2:28 PM',
+            event: 'IP Blocking Initiated',
+            description: 'Automatic block applied due to security threat',
+            details: 'Duration: 1 hour | Reason: Multiple failed attempts',
+            severity: 'high',
+        },
+        {
+            id: 5,
+            type: 'login',
+            timestamp: '2026-01-26T14:25:00Z',
+            time: 'Today 2:25 PM',
+            event: 'Failed Login Attempt #3',
+            description: 'Invalid credentials provided',
+            details: 'Account: student@university.edu | Attempt 3 of 5',
+            severity: 'medium',
+        },
+        {
+            id: 6,
+            type: 'login',
+            timestamp: '2026-01-26T14:20:00Z',
+            time: 'Today 2:20 PM',
+            event: 'Failed Login Attempt #2',
+            description: 'Invalid credentials provided',
+            details: 'Account: student@university.edu | Attempt 2 of 5',
+            severity: 'medium',
+        },
+        {
+            id: 7,
+            type: 'login',
+            timestamp: '2026-01-26T14:15:00Z',
+            time: 'Today 2:15 PM',
+            event: 'Failed Login Attempt #1',
+            description: 'Invalid credentials provided',
+            details: 'Account: student@university.edu | Attempt 1 of 5',
+            severity: 'low',
+        },
+        {
+            id: 8,
+            type: 'security',
+            timestamp: '2026-01-26T14:10:00Z',
+            time: 'Today 2:10 PM',
+            event: 'Geographic Anomaly Detected',
+            description: 'Login from unexpected location',
+            details: 'Expected: University Campus | Detected: Unknown Location',
+            severity: 'medium',
+        },
+        {
+            id: 9,
+            type: 'system',
+            timestamp: '2026-01-26T10:00:00Z',
+            time: 'Today 10:00 AM',
+            event: 'Session Started',
+            description: 'Legitimate session initiated',
+            details: 'User successfully authenticated from campus network',
+            severity: 'low',
+        },
+        {
+            id: 10,
+            type: 'login',
+            timestamp: '2026-01-25T16:45:00Z',
+            time: 'Yesterday 4:45 PM',
+            event: 'Successful Login',
+            description: 'User account accessed successfully',
+            details: 'Account: student@university.edu | Location: Campus',
+            severity: 'low',
+        },
+        {
+            id: 11,
+            type: 'security',
+            timestamp: '2026-01-25T15:30:00Z',
+            time: 'Yesterday 3:30 PM',
+            event: 'Security Scan Completed',
+            description: 'Routine security check passed',
+            details: 'Account security status: Excellent',
+            severity: 'low',
+        },
+        {
+            id: 12,
+            type: 'system',
+            timestamp: '2026-01-25T09:00:00Z',
+            time: 'Yesterday 9:00 AM',
+            event: 'Password Updated',
+            description: 'Account password changed successfully',
+            details: 'Change initiated from: Campus Network',
+            severity: 'low',
+        },
+        {
+            id: 13,
+            type: 'login',
+            timestamp: '2026-01-24T18:20:00Z',
+            time: '2 days ago',
+            event: 'Successful Login',
+            description: 'User account accessed successfully',
+            details: 'Account: student@university.edu | Status: Normal',
+            severity: 'low',
+        },
+        {
+            id: 14,
+            type: 'security',
+            timestamp: '2026-01-24T10:15:00Z',
+            time: '2 days ago',
+            event: '2FA Configuration Updated',
+            description: 'Two-factor authentication settings modified',
+            details: 'Method: Email verification enabled',
+            severity: 'low',
+        },
+        {
+            id: 15,
+            type: 'system',
+            timestamp: '2026-01-23T14:00:00Z',
+            time: '3 days ago',
+            event: 'Account Created',
+            description: 'New account registration completed',
+            details: 'Registration: Verified | Status: Active',
+            severity: 'low',
+        },
+    ];
+
+    // ============================================
+    // UTILITY FUNCTIONS
+    // ============================================
+    
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function debounce(func, delay) {
+        let timeoutId;
+        return function (...args) {
+            clearTimeout(timeoutId);
+            timeoutId = setTimeout(() => func(...args), delay);
+        };
+    }
+
+    function getSeverityClass(severity) {
+        switch(severity) {
+            case 'high':
+                return 'severity-high';
+            case 'medium':
+                return 'severity-medium';
+            case 'low':
+                return 'severity-low';
+            default:
+                return '';
+        }
+    }
+
+    function getSeverityEmoji(severity) {
+        switch(severity) {
+            case 'high':
+                return '🔴';
+            case 'medium':
+                return '🟡';
+            case 'low':
+                return '🟢';
+            default:
+                return '⚪';
+        }
+    }
+
+    function formatTimestamp(timestamp) {
+        const date = new Date(timestamp);
+        return date.toLocaleString('en-US', {
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+        });
+    }
+
+    // ============================================
+    // EVENT FILTERING & RENDERING
+    // ============================================
+    
+    function filterEvents() {
+        const query = state.searchQuery.toLowerCase();
+        state.filteredEvents = TIMELINE_EVENTS.filter(event => {
+            const matchesSearch = query === '' ||
+                                event.event.toLowerCase().includes(query) ||
+                                event.description.toLowerCase().includes(query);
+            const matchesType = state.filterType === '' ||
+                               event.type === state.filterType;
+            return matchesSearch && matchesType;
+        });
+        renderEvents();
+    }
+
+    function renderEvents() {
+        if (!elements.timelineList) return;
+
+        if (state.filteredEvents.length === 0) {
+            elements.timelineList.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-state-icon">🔍</div>
+                    <p>No events found matching your search criteria.</p>
+                </div>
+            `;
+            return;
+        }
+
+        elements.timelineList.innerHTML = state.filteredEvents.map(event => {
+            const isExpanded = state.expandedEvents.has(event.id);
+            const severityClass = getSeverityClass(event.severity);
+            const severityEmoji = getSeverityEmoji(event.severity);
+
+            return `
+                <div class="timeline-item" data-event-id="${event.id}">
+                    <div class="timeline-date">${event.time}</div>
+                    <div class="timeline-event" style="cursor: pointer;" onclick="toggleEventExpansion(${event.id})">
+                        ${severityEmoji} ${escapeHtml(event.event)}
+                    </div>
+                    <div class="timeline-desc">${escapeHtml(event.description)}</div>
+                    ${isExpanded ? `
+                        <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); animation: slideDown 0.3s ease;">
+                            <strong>Details:</strong><br>
+                            ${escapeHtml(event.details)}
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }).join('');
+    }
+
+    function toggleEventExpansion(eventId) {
+        if (state.expandedEvents.has(eventId)) {
+            state.expandedEvents.delete(eventId);
+        } else {
+            state.expandedEvents.add(eventId);
+        }
+        renderEvents();
+    }
+
+    // ============================================
+    // BLOCK INFORMATION UPDATE
+    // ============================================
+    
+    function updateBlockInfo() {
+        if (!elements.ipAddress) return;
+
+        // Simulate IP blocking data
+        const blockTime = new Date();
+        const blockDuration = 3600000; // 1 hour
+        const unblockTime = new Date(blockTime.getTime() + blockDuration);
+
+        // Get current device info (simulated)
+        const userAgent = navigator.userAgent;
+        const ip = '192.168.1.100'; // In real scenario, get from server
+        
+        elements.ipAddress.textContent = ip;
+        elements.blockingDate.textContent = blockTime.toLocaleString();
+        elements.blockStatus.textContent = 'Active';
+
+        // Update remaining time countdown
+        const updateCountdown = () => {
+            const now = new Date();
+            const remaining = unblockTime - now;
+
+            if (remaining > 0) {
+                const hours = Math.floor(remaining / 3600000);
+                const minutes = Math.floor((remaining % 3600000) / 60000);
+                const seconds = Math.floor((remaining % 60000) / 1000);
+
+                if (elements.remainingTime) {
+                    elements.remainingTime.textContent = `${hours}h ${minutes}m ${seconds}s`;
+                }
+            } else {
+                if (elements.remainingTime) {
+                    elements.remainingTime.textContent = 'Expired (Appeal Required)';
+                }
+                clearInterval(countdownInterval);
+            }
+        };
+
+        updateCountdown();
+        const countdownInterval = setInterval(updateCountdown, 1000);
+    }
+
+    // ============================================
+    // EVENT HANDLERS
+    // ============================================
+    
+    function handleSearch(event) {
+        state.searchQuery = event.target.value;
+        filterEvents();
+    }
+
+    function handleFilterChange(event) {
+        state.filterType = event.target.value;
+        filterEvents();
+    }
+
+    // ============================================
+    // KEYBOARD NAVIGATION
+    // ============================================
+    
+    function setupKeyboardShortcuts() {
+        document.addEventListener('keydown', (event) => {
+            // Ctrl/Cmd + F to focus search
+            if ((event.ctrlKey || event.metaKey) && event.key === 'f') {
+                event.preventDefault();
+                if (elements.timelineSearch) {
+                    elements.timelineSearch.focus();
+                }
+            }
+
+            // Escape to clear search
+            if (event.key === 'Escape' && document.activeElement === elements.timelineSearch) {
+                state.searchQuery = '';
+                if (elements.timelineSearch) {
+                    elements.timelineSearch.value = '';
+                }
+                filterEvents();
+            }
+        });
+    }
+
+    // ============================================
+    // INITIALIZATION
+    // ============================================
+    
+    function initialize() {
+        // Load timeline events
+        state.timelineEvents = TIMELINE_EVENTS;
+        state.filteredEvents = TIMELINE_EVENTS;
+
+        // Update block information
+        updateBlockInfo();
+
+        // Render initial events
+        renderEvents();
+
+        // Setup event listeners
+        if (elements.timelineSearch) {
+            elements.timelineSearch.addEventListener('input',
+                debounce(handleSearch, CONFIG.debounceDelay)
+            );
+        }
+
+        if (elements.timelineFilter) {
+            elements.timelineFilter.addEventListener('change', handleFilterChange);
+        }
+
+        // Setup keyboard shortcuts
+        setupKeyboardShortcuts();
+
+        // Log initialization
+        console.log('IP Blocked page initialized successfully');
+    }
+
+    // Initialize when DOM is ready
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initialize);
+    } else {
+        initialize();
+    }
+</script>
+
+</div>
+{% endblock %}
+{% block content %}{% endblock %}
+{% block pagination %}
+
+{% endblock %}

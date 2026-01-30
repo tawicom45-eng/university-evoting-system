@@ -1,0 +1,1094 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Voting Guidelines - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+:root {
+    --primary-green: #00b359;
+    --secondary-green: #009d4d;
+    --dark-green: #007a3d;
+    --light-green: #e6f7f0;
+    --very-light-green: #f0faf6;
+    --background: #f5f7fa;
+    --text: #1e293b;
+    --text-light: #64748b;
+    --border-color: #e2e8f0;
+    --success: #10b981;
+    --error: #ef4444;
+    --warning: #f59e0b;
+    --info: #3b82f6;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, var(--background) 0%, var(--light-green) 100%);
+    color: var(--text);
+    line-height: 1.6;
+}
+
+@keyframes slideInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+.guidelines-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 40px 20px;
+}
+
+#notificationContainer {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1000;
+    max-width: 400px;
+}
+
+.notification {
+    padding: 14px 18px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    animation: slideInUp 0.3s ease-out;
+}
+
+.notification.success {
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--primary-green);
+    border-left: 4px solid var(--primary-green);
+}
+
+.notification.info {
+    background: rgba(59, 130, 246, 0.15);
+    color: #1e40af;
+    border-left: 4px solid var(--info);
+}
+
+.page-header {
+    background: linear-gradient(135deg, var(--primary-green) 0%, var(--secondary-green) 100%);
+    color: white;
+    padding: 50px 40px;
+    border-radius: 16px;
+    margin-bottom: 40px;
+    box-shadow: var(--shadow);
+    text-align: center;
+    animation: slideInUp 0.6s ease-out;
+}
+
+.page-header h2 {
+    font-size: 2.5em;
+    margin-bottom: 15px;
+    font-weight: 700;
+}
+
+.page-header p {
+    font-size: 1.1em;
+    opacity: 0.95;
+}
+
+.header-controls {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 25px;
+    flex-wrap: wrap;
+}
+
+.control-btn {
+    padding: 12px 20px;
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: var(--transition);
+    font-size: 0.9em;
+}
+
+.control-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+    border-color: white;
+    transform: translateY(-2px);
+}
+
+.search-section {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 35px;
+    box-shadow: var(--shadow);
+    animation: slideInUp 0.6s ease-out 0.1s both;
+}
+
+.search-box {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.search-input {
+    flex: 1;
+    padding: 12px 16px;
+    border: 2px solid var(--border-color);
+    border-radius: 10px;
+    font-size: 1em;
+    transition: var(--transition);
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: var(--primary-green);
+    box-shadow: 0 0 0 3px rgba(0, 179, 89, 0.1);
+}
+
+.search-results-count {
+    color: var(--text-light);
+    font-size: 0.9em;
+    min-width: 150px;
+}
+
+.toc {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    margin-bottom: 35px;
+    box-shadow: var(--shadow);
+    border-left: 5px solid var(--primary-green);
+    animation: slideInUp 0.6s ease-out 0.2s both;
+}
+
+.toc-title {
+    font-size: 1.2em;
+    font-weight: 700;
+    color: var(--primary-green);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.toc-list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 15px;
+}
+
+.toc-list li a {
+    color: var(--primary-green);
+    text-decoration: none;
+    font-weight: 600;
+    padding: 10px 15px;
+    border-radius: 8px;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.toc-list li a:before {
+    content: '→';
+    opacity: 0;
+    transition: var(--transition);
+}
+
+.toc-list li a:hover {
+    background: linear-gradient(135deg, var(--light-green) 0%, var(--very-light-green) 100%);
+    padding-left: 20px;
+}
+
+.toc-list li a:hover:before {
+    opacity: 1;
+}
+
+.content-section {
+    background: white;
+    padding: 40px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+    box-shadow: var(--shadow);
+    animation: slideInUp 0.6s ease-out;
+    border-left: 5px solid var(--primary-green);
+    transition: var(--transition);
+}
+
+.content-section:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+}
+
+.section-title {
+    font-size: 1.8em;
+    color: var(--text);
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 3px solid var(--primary-green);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.section-title i {
+    color: var(--primary-green);
+    font-size: 1.4em;
+}
+
+.section-content {
+    color: var(--text-light);
+    line-height: 1.8;
+}
+
+.section-content h4 {
+    color: var(--text);
+    margin-top: 25px;
+    margin-bottom: 15px;
+    font-size: 1.2em;
+    font-weight: 700;
+}
+
+.section-content p {
+    margin-bottom: 15px;
+    font-size: 0.95em;
+}
+
+.section-content ul, .section-content ol {
+    margin-left: 25px;
+    margin-bottom: 20px;
+}
+
+.section-content li {
+    margin-bottom: 12px;
+    line-height: 1.7;
+    font-size: 0.95em;
+}
+
+.highlight-box {
+    background: linear-gradient(135deg, var(--light-green) 0%, var(--very-light-green) 100%);
+    border-left: 4px solid var(--primary-green);
+    padding: 20px;
+    border-radius: 10px;
+    margin: 20px 0;
+    transition: var(--transition);
+}
+
+.highlight-box:hover {
+    border-left-color: var(--warning);
+    transform: translateX(5px);
+}
+
+.highlight-box.warning {
+    background: rgba(245, 158, 11, 0.08);
+    border-left-color: var(--warning);
+}
+
+.highlight-box.success {
+    background: rgba(16, 185, 129, 0.08);
+    border-left-color: var(--primary-green);
+}
+
+.steps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    margin: 30px 0;
+}
+
+.step-card {
+    background: linear-gradient(135deg, var(--light-green) 0%, var(--very-light-green) 100%);
+    padding: 25px 20px;
+    border-radius: 12px;
+    text-align: center;
+    border-top: 4px solid var(--primary-green);
+    transition: var(--transition);
+    animation: fadeIn 0.6s ease-out;
+}
+
+.step-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow);
+}
+
+.step-number {
+    font-size: 2.5em;
+    font-weight: 700;
+    color: var(--primary-green);
+    margin-bottom: 10px;
+}
+
+.step-title {
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+    font-size: 1em;
+}
+
+.step-description {
+    font-size: 0.85em;
+    color: var(--text-light);
+    line-height: 1.5;
+}
+
+.faq-item {
+    margin-bottom: 0;
+    border-bottom: 1px solid var(--border-color);
+    padding: 0;
+}
+
+.faq-item:last-child {
+    border-bottom: none;
+}
+
+.faq-header {
+    padding: 20px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: var(--transition);
+    background: white;
+    border-radius: 0;
+}
+
+.faq-header:hover {
+    background: var(--light-green);
+}
+
+.faq-header.active {
+    background: linear-gradient(135deg, var(--light-green) 0%, var(--very-light-green) 100%);
+}
+
+.faq-question {
+    font-weight: 700;
+    color: var(--primary-green);
+    font-size: 1em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.faq-toggle {
+    width: 25px;
+    height: 25px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--primary-green);
+    color: white;
+    border-radius: 50%;
+    font-weight: 700;
+    transition: var(--transition);
+}
+
+.faq-header.active .faq-toggle {
+    transform: rotate(180deg);
+}
+
+.faq-answer {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease-out;
+    background: white;
+}
+
+.faq-answer.open {
+    max-height: 500px;
+    padding: 0 20px 20px 20px;
+}
+
+.faq-answer-text {
+    color: var(--text-light);
+    line-height: 1.7;
+    font-size: 0.95em;
+}
+
+.contact-section {
+    background: linear-gradient(135deg, var(--primary-green) 0%, var(--secondary-green) 100%);
+    color: white;
+    padding: 40px;
+    border-radius: 16px;
+    text-align: center;
+    margin-top: 50px;
+    animation: slideInUp 0.6s ease-out 0.3s both;
+}
+
+.contact-section h3 {
+    font-size: 1.8em;
+    margin-bottom: 15px;
+    font-weight: 700;
+}
+
+.contact-section p {
+    font-size: 1em;
+    opacity: 0.95;
+    margin-bottom: 25px;
+}
+
+.contact-info {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    flex-wrap: wrap;
+    margin-top: 25px;
+}
+
+.contact-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: var(--transition);
+}
+
+.contact-item i {
+    font-size: 1.3em;
+    color: white;
+}
+
+.contact-item a {
+    color: white;
+    text-decoration: none;
+    font-weight: 600;
+    transition: var(--transition);
+}
+
+.contact-item a:hover {
+    text-decoration: underline;
+    opacity: 0.9;
+}
+
+.back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    background: var(--primary-green);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: var(--transition);
+    margin-bottom: 30px;
+    text-decoration: none;
+}
+
+.back-btn:hover {
+    background: var(--secondary-green);
+    transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+    .guidelines-container {
+        padding: 20px 15px;
+    }
+
+    .page-header {
+        padding: 30px 20px;
+    }
+
+    .page-header h2 {
+        font-size: 1.8em;
+    }
+
+    .content-section {
+        padding: 25px 20px;
+    }
+
+    .section-title {
+        font-size: 1.4em;
+    }
+
+    .toc-list {
+        grid-template-columns: 1fr;
+    }
+
+    .steps-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .contact-info {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .search-box {
+        flex-direction: column;
+    }
+
+    #notificationContainer {
+        left: 10px;
+        right: 10px;
+        max-width: none;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="guidelines-container">
+    <div id="notificationContainer"></div>
+
+    <a href="{% url 'accounts:voting-home' %}" class="back-btn">
+        <i class="fas fa-arrow-left"></i> Back to Elections
+    </a>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <h2><i class="fas fa-book"></i> Voting Guidelines</h2>
+        <p>Complete guide to the university election voting process</p>
+        <div class="header-controls">
+            <button class="control-btn" onclick="votingGuidelinesController?.handleSearch()" title="Alt+S">
+                <i class="fas fa-search"></i> Search (Alt+S)
+            </button>
+            <button class="control-btn" onclick="votingGuidelinesController?.handlePrint()" title="Alt+P">
+                <i class="fas fa-print"></i> Print (Alt+P)
+            </button>
+            <button class="control-btn" onclick="votingGuidelinesController?.handleExport()" title="Alt+E">
+                <i class="fas fa-download"></i> Export (Alt+E)
+            </button>
+        </div>
+    </div>
+
+    <!-- Search Section -->
+    <div class="search-section">
+        <div class="search-box">
+            <input type="text" id="searchInput" class="search-input" placeholder="Search guidelines... (Type to search)">
+            <div class="search-results-count" id="searchCount">All sections visible</div>
+        </div>
+    </div>
+
+    <!-- Table of Contents -->
+    <div class="toc">
+        <div class="toc-title"><i class="fas fa-list"></i> Quick Navigation</div>
+        <ul class="toc-list">
+            <li><a href="#eligibility" onclick="votingGuidelinesController?.scrollToSection(event, 'eligibility')">Voter Eligibility</a></li>
+            <li><a href="#process" onclick="votingGuidelinesController?.scrollToSection(event, 'process')">Voting Process</a></li>
+            <li><a href="#security" onclick="votingGuidelinesController?.scrollToSection(event, 'security')">Security & Privacy</a></li>
+            <li><a href="#rights" onclick="votingGuidelinesController?.scrollToSection(event, 'rights')">Your Rights</a></li>
+            <li><a href="#faq" onclick="votingGuidelinesController?.scrollToSection(event, 'faq')">FAQ</a></li>
+        </ul>
+    </div>
+
+    <!-- Voter Eligibility Section -->
+    <div class="content-section" id="eligibility">
+        <h3 class="section-title"><i class="fas fa-check-circle"></i> Voter Eligibility</h3>
+        <div class="section-content">
+            <h4>Who Can Vote?</h4>
+            <p>To participate in university elections, you must meet the following criteria:</p>
+            <ul>
+                <li>Be a currently enrolled student at the university</li>
+                <li>Have a valid student ID</li>
+                <li>Have no academic or disciplinary holds on your account</li>
+                <li>Be registered in the election system</li>
+                <li>Not have already voted in the current election</li>
+            </ul>
+
+            <div class="highlight-box">
+                <strong><i class="fas fa-info-circle"></i> Note:</strong> If you believe you meet all criteria but cannot vote, please contact the voting support team immediately.
+            </div>
+
+            <h4>Verification Process</h4>
+            <p>Your eligibility is verified automatically using your university credentials. This ensures that only eligible voters can participate in elections.</p>
+        </div>
+    </div>
+
+    <!-- Voting Process Section -->
+    <div class="content-section" id="process">
+        <h3 class="section-title"><i class="fas fa-vote-yea"></i> Voting Process</h3>
+        <div class="section-content">
+            <h4>Step-by-Step Guide</h4>
+
+            <div class="steps-grid">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <div class="step-title">Login</div>
+                    <div class="step-description">Use your university credentials</div>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <div class="step-title">Select Election</div>
+                    <div class="step-description">Choose an active election</div>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <div class="step-title">Select Candidate</div>
+                    <div class="step-description">Click on your choice</div>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">4</div>
+                    <div class="step-title">Review</div>
+                    <div class="step-description">Check your selection</div>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">5</div>
+                    <div class="step-title">Confirm</div>
+                    <div class="step-description">Submit your vote</div>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">6</div>
+                    <div class="step-title">Receipt</div>
+                    <div class="step-description">Get confirmation</div>
+                </div>
+            </div>
+
+            <h4>Voting Rules</h4>
+            <ul>
+                <li>Read all candidate information before voting</li>
+                <li>You have unlimited time to review before submitting</li>
+                <li>Changes can be made before final submission</li>
+                <li>Once submitted, votes cannot be changed or retracted</li>
+                <li>You cannot vote multiple times in the same election</li>
+                <li>Blank votes are accepted if allowed for that election</li>
+            </ul>
+
+            <div class="highlight-box warning">
+                <strong><i class="fas fa-exclamation-triangle"></i> Important:</strong> After clicking "Submit Vote," your vote becomes final and cannot be modified. Please ensure all selections are correct before submitting.
+            </div>
+        </div>
+    </div>
+
+    <!-- Security & Privacy Section -->
+    <div class="content-section" id="security">
+        <h3 class="section-title"><i class="fas fa-shield-alt"></i> Security & Privacy</h3>
+        <div class="section-content">
+            <h4>How Your Vote is Protected</h4>
+            <ul>
+                <li><strong>Encryption:</strong> All votes are encrypted using military-grade AES-256 encryption</li>
+                <li><strong>Anonymity:</strong> Your identity is separated from your vote data</li>
+                <li><strong>Authentication:</strong> Multi-factor authentication ensures only you can access your account</li>
+                <li><strong>Audit Trail:</strong> All system activities are logged for transparency</li>
+                <li><strong>Secure Servers:</strong> Data stored on protected, redundant servers</li>
+            </ul>
+
+            <h4>Privacy Rights</h4>
+            <p>Your voting information is completely confidential and protected by university policy and applicable laws:</p>
+            <ul>
+                <li>Election officials cannot see individual votes</li>
+                <li>Votes are aggregated before being reported</li>
+                <li>Voter rolls are kept separate from vote data</li>
+                <li>Vote receipts do not contain your voting choices</li>
+            </ul>
+
+            <div class="highlight-box success">
+                <strong><i class="fas fa-check-circle"></i> Verification:</strong> You can verify your vote was counted using your receipt number without revealing your choice.
+            </div>
+        </div>
+    </div>
+
+    <!-- Your Rights Section -->
+    <div class="content-section" id="rights">
+        <h3 class="section-title"><i class="fas fa-heart"></i> Your Rights & Responsibilities</h3>
+        <div class="section-content">
+            <h4>Voter Rights</h4>
+            <ul>
+                <li>Right to vote in all elections you are eligible for</li>
+                <li>Right to privacy and confidentiality of your vote</li>
+                <li>Right to accurate information about candidates</li>
+                <li>Right to access this system without discrimination</li>
+                <li>Right to challenge an election result if fraud is suspected</li>
+                <li>Right to request an explanation of any issues</li>
+            </ul>
+
+            <h4>Voter Responsibilities</h4>
+            <ul>
+                <li>Keep your login credentials confidential</li>
+                <li>Vote only once per election</li>
+                <li>Make informed decisions based on accurate information</li>
+                <li>Respect the voting process and other voters</li>
+                <li>Report any technical issues or irregularities</li>
+                <li>Maintain the integrity of the election process</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- FAQ Section -->
+    <div class="content-section" id="faq">
+        <h3 class="section-title"><i class="fas fa-question-circle"></i> Frequently Asked Questions</h3>
+        <div class="section-content">
+            <div class="faq-item">
+                <div class="faq-header" onclick="votingGuidelinesController?.toggleFAQ(this)">
+                    <div class="faq-question">
+                        <span>What if I forget my password?</span>
+                    </div>
+                    <div class="faq-toggle">+</div>
+                </div>
+                <div class="faq-answer">
+                    <div class="faq-answer-text">
+                        Click "Forgot Password?" on the login page and follow the instructions to reset it. You'll receive a reset link via email within 5 minutes.
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-header" onclick="votingGuidelinesController?.toggleFAQ(this)">
+                    <div class="faq-question">
+                        <span>Can I vote from my mobile device?</span>
+                    </div>
+                    <div class="faq-toggle">+</div>
+                </div>
+                <div class="faq-answer">
+                    <div class="faq-answer-text">
+                        Yes! The voting system is fully responsive and works on desktop, tablet, and mobile devices. Simply log in and you're ready to vote.
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-header" onclick="votingGuidelinesController?.toggleFAQ(this)">
+                    <div class="faq-question">
+                        <span>What if I make a mistake while voting?</span>
+                    </div>
+                    <div class="faq-toggle">+</div>
+                </div>
+                <div class="faq-answer">
+                    <div class="faq-answer-text">
+                        You can change your selection at any time before clicking "Submit Vote." Once you submit, changes cannot be made. Please review carefully before final submission.
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-header" onclick="votingGuidelinesController?.toggleFAQ(this)">
+                    <div class="faq-question">
+                        <span>How do I verify my vote was counted?</span>
+                    </div>
+                    <div class="faq-toggle">+</div>
+                </div>
+                <div class="faq-answer">
+                    <div class="faq-answer-text">
+                        You'll receive a receipt number after voting. Use this number on the verification page to confirm your vote was recorded without revealing your choice.
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-header" onclick="votingGuidelinesController?.toggleFAQ(this)">
+                    <div class="faq-question">
+                        <span>When will election results be available?</span>
+                    </div>
+                    <div class="faq-toggle">+</div>
+                </div>
+                <div class="faq-answer">
+                    <div class="faq-answer-text">
+                        Results are typically released shortly after the voting period closes. Check the elections page for specific timelines for each election.
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-header" onclick="votingGuidelinesController?.toggleFAQ(this)">
+                    <div class="faq-question">
+                        <span>What if I experience a technical issue?</span>
+                    </div>
+                    <div class="faq-toggle">+</div>
+                </div>
+                <div class="faq-answer">
+                    <div class="faq-answer-text">
+                        Contact the support team immediately at voting@university.edu. Your vote will be preserved, and you can complete it once the issue is resolved.
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-header" onclick="votingGuidelinesController?.toggleFAQ(this)">
+                    <div class="faq-question">
+                        <span>Can I print my receipt?</span>
+                    </div>
+                    <div class="faq-toggle">+</div>
+                </div>
+                <div class="faq-answer">
+                    <div class="faq-answer-text">
+                        Yes! After voting, you can print your receipt for your records. It contains only your receipt number, not details of your vote.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact Section -->
+    <div class="contact-section">
+        <h3><i class="fas fa-headset"></i> Need Help?</h3>
+        <p>Our voting support team is available to assist you with any questions or issues.</p>
+        <div class="contact-info">
+            <div class="contact-item">
+                <i class="fas fa-envelope"></i>
+                <a href="mailto:voting@university.edu">voting@university.edu</a>
+            </div>
+            <div class="contact-item">
+                <i class="fas fa-phone"></i>
+                <a href="tel:+1-555-0123">(555) 0123</a>
+            </div>
+            <div class="contact-item">
+                <i class="fas fa-clock"></i>
+                <span>Mon-Fri, 9AM-5PM</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+/**
+ * VotingGuidelinesController - Manages voting guidelines page interactions
+ * Features: Search, FAQ toggling, printing, exporting, analytics
+ */
+class VotingGuidelinesController {
+    constructor() {
+        this.state = {
+            csrfToken: '',
+            searchActive: false,
+            apiBaseUrl: '/api/accounts'
+        };
+        this.init();
+    }
+
+    init() {
+        console.log('VotingGuidelinesController initializing...');
+        this.getCsrfToken();
+        this.setupSearch();
+        this.setupEventListeners();
+        this.trackPageView();
+        this.logUserInteraction('page_load', { page: 'voting_guidelines' });
+    }
+
+    getCsrfToken() {
+        const token = document.querySelector('input[name="csrfmiddlewaretoken"]')?.value ||
+                      document.cookie.split(';')
+                        .find(c => c.trim().startsWith('csrftoken='))
+                        ?.split('=')[1];
+        this.state.csrfToken = token || '';
+    }
+
+    setupSearch() {
+        const searchInput = document.getElementById('searchInput');
+        searchInput.addEventListener('input', (e) => this.performSearch(e.target.value));
+        searchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                searchInput.value = '';
+                this.performSearch('');
+            }
+        });
+    }
+
+    performSearch(query) {
+        const sections = document.querySelectorAll('.content-section');
+        let visibleCount = 0;
+
+        sections.forEach(section => {
+            const text = section.textContent.toLowerCase();
+            const matches = query.toLowerCase() === '' || text.includes(query.toLowerCase());
+
+            if (matches) {
+                section.style.display = 'block';
+                section.style.animation = 'slideInUp 0.4s ease-out';
+                visibleCount++;
+            } else {
+                section.style.display = 'none';
+            }
+        });
+
+        // Update results count
+        const countEl = document.getElementById('searchCount');
+        if (query === '') {
+            countEl.textContent = 'All sections visible';
+        } else {
+            countEl.textContent = `${visibleCount} section${visibleCount !== 1 ? 's' : ''} found`;
+        }
+
+        this.logUserInteraction('search_performed', {
+            query: query,
+            results_found: visibleCount
+        });
+    }
+
+    handleSearch() {
+        const searchInput = document.getElementById('searchInput');
+        searchInput.focus();
+        this.showNotification('Search box focused - type to search guidelines', 'info');
+    }
+
+    toggleFAQ(header) {
+        const answer = header.nextElementSibling;
+        const isOpen = answer.classList.contains('open');
+
+        // Close all other FAQs
+        document.querySelectorAll('.faq-answer.open').forEach(el => {
+            if (el !== answer) {
+                el.classList.remove('open');
+                el.previousElementSibling.classList.remove('active');
+            }
+        });
+
+        // Toggle current FAQ
+        header.classList.toggle('active');
+        answer.classList.toggle('open');
+
+        const faqText = header.querySelector('.faq-question span').textContent;
+        this.logUserInteraction('faq_toggled', {
+            question: faqText,
+            opened: !isOpen
+        });
+    }
+
+    scrollToSection(event, sectionId) {
+        event.preventDefault();
+        const section = document.getElementById(sectionId);
+        if (section) {
+            section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            section.style.animation = 'none';
+            setTimeout(() => {
+                section.style.animation = 'slideInUp 0.6s ease-out';
+            }, 10);
+
+            this.logUserInteraction('section_scrolled', { section: sectionId });
+        }
+    }
+
+    handlePrint() {
+        this.showNotification('Opening print dialog...', 'info');
+        setTimeout(() => {
+            window.print();
+            this.logUserInteraction('guidelines_printed', { timestamp: new Date().toISOString() });
+        }, 300);
+    }
+
+    handleExport() {
+        this.showNotification('Preparing guidelines for export...', 'info');
+        
+        // Simulate export - in production this would call backend API
+        setTimeout(() => {
+            const content = document.body.innerText;
+            const element = document.createElement('a');
+            element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(content));
+            element.setAttribute('download', `voting-guidelines-${new Date().toISOString().split('T')[0]}.txt`);
+            element.style.display = 'none';
+            document.body.appendChild(element);
+            element.click();
+            document.body.removeChild(element);
+
+            this.showNotification('✓ Guidelines exported successfully!', 'success');
+            this.logUserInteraction('guidelines_exported', { timestamp: new Date().toISOString() });
+        }, 500);
+    }
+
+    setupEventListeners() {
+        document.addEventListener('keydown', (e) => {
+            if (e.altKey && e.key === 's') this.handleSearch();
+            if (e.altKey && e.key === 'p') this.handlePrint();
+            if (e.altKey && e.key === 'e') this.handleExport();
+            if (e.altKey && e.key === 'h') window.location.href = '/accounts/election-list/';
+        });
+    }
+
+    showNotification(message, type = 'info') {
+        const container = document.getElementById('notificationContainer');
+        const notification = document.createElement('div');
+        notification.className = `notification ${type}`;
+
+        const iconMap = {
+            'success': 'fas fa-check-circle',
+            'info': 'fas fa-info-circle'
+        };
+
+        notification.innerHTML = `
+            <i class="${iconMap[type]}"></i>
+            <span>${message}</span>
+        `;
+
+        container.appendChild(notification);
+
+        if (type !== 'info') {
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                setTimeout(() => notification.remove(), 300);
+            }, 4000);
+        }
+    }
+
+    trackPageView() {
+        this.logUserInteraction('page_view', {
+            page: 'voting_guidelines',
+            timestamp: new Date().toISOString()
+        });
+    }
+
+    logUserInteraction(action, data = {}) {
+        const payload = {
+            action: action,
+            page: 'voting_guidelines',
+            timestamp: new Date().toISOString(),
+            user_agent: navigator.userAgent,
+            ...data
+        };
+
+        if (navigator.sendBeacon) {
+            try {
+                navigator.sendBeacon(
+                    `${this.state.apiBaseUrl}/analytics/`,
+                    JSON.stringify(payload)
+                );
+            } catch (e) {
+                console.log('sendBeacon failed, using fetch');
+                this.logWithFetch(payload);
+            }
+        } else {
+            this.logWithFetch(payload);
+        }
+    }
+
+    logWithFetch(payload) {
+        fetch(`${this.state.apiBaseUrl}/analytics/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': this.state.csrfToken
+            },
+            body: JSON.stringify(payload),
+            keepalive: true,
+            credentials: 'same-origin'
+        }).catch(e => console.log('Analytics logging error:', e.message));
+    }
+
+    destroy() {
+        console.log('VotingGuidelinesController destroyed');
+    }
+}
+
+// Initialize on document ready
+let votingGuidelinesController;
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+        votingGuidelinesController = new VotingGuidelinesController();
+    });
+} else {
+    votingGuidelinesController = new VotingGuidelinesController();
+}
+
+window.addEventListener('unload', () => {
+    if (votingGuidelinesController) votingGuidelinesController.destroy();
+});
+</script>
+{% endblock %}
+
+{% block extra_js %}{% endblock %}

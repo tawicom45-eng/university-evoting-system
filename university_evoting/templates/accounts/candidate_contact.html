@@ -1,0 +1,623 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Candidate Contact - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+
+    .content-wrapper {
+        animation: fadeIn 0.6s ease-out;
+    }
+
+    .page-header {
+        background: linear-gradient(135deg, var(--accent) 0%, #0d9488 50%, #0891b2 100%);
+        color: white;
+        padding: 60px 40px;
+        border-radius: 12px;
+        margin-bottom: 50px;
+        box-shadow: 0 8px 32px rgba(16, 185, 129, 0.3);
+        text-align: center;
+    }
+
+    .page-header h1 {
+        font-size: 42px;
+        margin: 0 0 12px 0;
+        font-weight: 700;
+    }
+
+    .page-header p {
+        font-size: 18px;
+        opacity: 0.98;
+        margin: 0;
+        font-weight: 500;
+    }
+
+    .contact-methods {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 50px;
+        animation: slideUp 0.6s ease-out 0.1s both;
+    }
+
+    .method-card {
+        background: white;
+        border: 2px solid var(--border);
+        border-radius: 14px;
+        padding: 28px;
+        text-align: center;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .method-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 5px;
+        background: linear-gradient(90deg, var(--accent) 0%, #0891b2 100%);
+    }
+
+    .method-card:hover {
+        transform: translateY(-12px);
+        box-shadow: 0 16px 32px rgba(16, 185, 129, 0.25);
+        border-color: var(--accent);
+    }
+
+    .method-icon {
+        font-size: 36px;
+        color: var(--accent);
+        margin-bottom: 12px;
+    }
+
+    .method-name {
+        color: var(--primary);
+        font-size: 18px;
+        font-weight: 700;
+        margin: 0 0 8px 0;
+    }
+
+    .method-desc {
+        color: var(--text-secondary);
+        font-size: 14px;
+        line-height: 1.5;
+        margin: 0;
+    }
+
+    .contact-directory {
+        background: white;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        margin-bottom: 50px;
+        animation: slideUp 0.6s ease-out 0.2s both;
+    }
+
+    .directory-header {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(8, 145, 178, 0.1) 100%);
+        padding: 32px;
+        border-bottom: 2px solid var(--border);
+    }
+
+    .directory-header h2 {
+        color: var(--primary);
+        font-size: 26px;
+        font-weight: 700;
+        margin: 0 0 8px 0;
+    }
+
+    .directory-header p {
+        color: var(--text-secondary);
+        font-size: 15px;
+        margin: 0;
+    }
+
+    .candidate-item {
+        padding: 24px 32px;
+        border-bottom: 1px solid var(--border);
+        transition: all 0.3s ease;
+    }
+
+    .candidate-item:last-child {
+        border-bottom: none;
+    }
+
+    .candidate-item:hover {
+        background: rgba(16, 185, 129, 0.03);
+    }
+
+    .candidate-header {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        margin-bottom: 16px;
+    }
+
+    .candidate-avatar {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, var(--accent), #0d9488);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 28px;
+        font-weight: 700;
+    }
+
+    .candidate-info h3 {
+        color: var(--primary);
+        font-size: 18px;
+        font-weight: 700;
+        margin: 0 0 4px 0;
+    }
+
+    .candidate-position {
+        color: var(--accent);
+        font-size: 13px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin: 0;
+    }
+
+    .contact-methods-item {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+        margin-top: 16px;
+    }
+
+    .contact-detail {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+        background: rgba(16, 185, 129, 0.05);
+        border-radius: 8px;
+        font-size: 14px;
+    }
+
+    .contact-detail i {
+        color: var(--accent);
+        font-size: 16px;
+        width: 20px;
+        text-align: center;
+    }
+
+    .contact-detail a {
+        color: var(--accent);
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .contact-detail a:hover {
+        text-decoration: underline;
+    }
+
+    .tips-section {
+        background: white;
+        border-radius: 14px;
+        padding: 32px;
+        margin-bottom: 50px;
+        border: 2px solid var(--border);
+        animation: slideUp 0.6s ease-out 0.3s both;
+    }
+
+    .tips-section h2 {
+        color: var(--primary);
+        font-size: 26px;
+        font-weight: 700;
+        margin: 0 0 24px 0;
+        padding-bottom: 16px;
+        border-bottom: 3px solid var(--accent);
+    }
+
+    .tips-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 24px;
+    }
+
+    .tip-card {
+        padding: 20px;
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.05) 0%, rgba(8, 145, 178, 0.05) 100%);
+        border-left: 4px solid var(--accent);
+        border-radius: 8px;
+    }
+
+    .tip-title {
+        color: var(--primary);
+        font-size: 16px;
+        font-weight: 700;
+        margin: 0 0 8px 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .tip-title i {
+        color: var(--accent);
+        font-size: 18px;
+    }
+
+    .tip-text {
+        color: var(--text-secondary);
+        font-size: 14px;
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    .faq-section {
+        background: white;
+        border-radius: 14px;
+        padding: 32px;
+        border: 2px solid var(--border);
+        animation: slideUp 0.6s ease-out 0.4s both;
+    }
+
+    .faq-section h2 {
+        color: var(--primary);
+        font-size: 26px;
+        font-weight: 700;
+        margin: 0 0 24px 0;
+        padding-bottom: 16px;
+        border-bottom: 3px solid var(--accent);
+    }
+
+    .faq-item {
+        margin-bottom: 20px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .faq-item:last-child {
+        margin-bottom: 0;
+        padding-bottom: 0;
+        border-bottom: none;
+    }
+
+    .faq-question {
+        color: var(--primary);
+        font-size: 16px;
+        font-weight: 700;
+        margin: 0 0 8px 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .faq-question::before {
+        content: 'Q:';
+        color: var(--accent);
+        font-weight: 700;
+        min-width: 30px;
+    }
+
+    .faq-answer {
+        color: var(--text-secondary);
+        font-size: 14px;
+        line-height: 1.6;
+        margin: 0 0 0 40px;
+    }
+
+    .btn {
+        display: inline-block;
+        padding: 12px 24px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 15px;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: none;
+        text-align: center;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--accent) 0%, #0d9488 100%);
+        color: white;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .page-container {
+            padding: 20px 12px;
+        }
+
+        .page-header {
+            padding: 40px 24px;
+        }
+
+        .page-header h1 {
+            font-size: 32px;
+        }
+
+        .page-header p {
+            font-size: 16px;
+        }
+
+        .contact-methods {
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+        }
+
+        .method-card {
+            padding: 20px 16px;
+        }
+
+        .method-icon {
+            font-size: 28px;
+        }
+
+        .method-name {
+            font-size: 16px;
+        }
+
+        .candidate-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .contact-methods-item {
+            grid-template-columns: 1fr;
+        }
+
+        .directory-header {
+            padding: 24px;
+        }
+
+        .candidate-item {
+            padding: 20px 24px;
+        }
+
+        .tips-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .faq-answer {
+            margin-left: 20px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .page-header h1 {
+            font-size: 26px;
+        }
+
+        .contact-methods {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .directory-header,
+        .candidate-item {
+            padding: 16px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block hero %}
+<div class="page-container" data-page="candidate_contact">
+    <div class="content-wrapper">
+        <div class="page-header">
+            <h1>Contact Candidates</h1>
+            <p>Reach out directly to learn about their vision and positions</p>
+        </div>
+
+        <!-- Contact Methods -->
+        <div class="contact-methods">
+            <div class="method-card">
+                <div class="method-icon"><i class="fas fa-envelope"></i></div>
+                <h3 class="method-name">Email</h3>
+                <p class="method-desc">Send detailed questions and messages</p>
+            </div>
+            <div class="method-card">
+                <div class="method-icon"><i class="fas fa-phone"></i></div>
+                <h3 class="method-name">Phone</h3>
+                <p class="method-desc">Call for direct conversation</p>
+            </div>
+            <div class="method-card">
+                <div class="method-icon"><i class="fas fa-comments"></i></div>
+                <h3 class="method-name">Message</h3>
+                <p class="method-desc">Use our secure messaging system</p>
+            </div>
+            <div class="method-card">
+                <div class="method-icon"><i class="fas fa-calendar-alt"></i></div>
+                <h3 class="method-name">Office Hours</h3>
+                <p class="method-desc">Meet one-on-one in person</p>
+            </div>
+        </div>
+
+        <!-- Candidate Contact Directory -->
+        <div class="contact-directory">
+            <div class="directory-header">
+                <h2>Candidate Contact Directory</h2>
+                <p>Find contact information for all running candidates below</p>
+            </div>
+
+            <div class="candidate-item">
+                <div class="candidate-header">
+                    <div class="candidate-avatar">JD</div>
+                    <div class="candidate-info">
+                        <h3>John Davidson</h3>
+                        <p class="candidate-position">President Candidate</p>
+                    </div>
+                </div>
+                <div class="contact-methods-item">
+                    <div class="contact-detail">
+                        <i class="fas fa-envelope"></i>
+                        <a href="mailto:jdavidson@university.edu">jdavidson@university.edu</a>
+                    </div>
+                    <div class="contact-detail">
+                        <i class="fas fa-phone"></i>
+                        <a href="tel:+15551234567">+1 (555) 123-4567</a>
+                    </div>
+                    <div class="contact-detail">
+                        <i class="fas fa-clock"></i>
+                        <span>Mon-Wed, 2-4 PM</span>
+                    </div>
+                    <div class="contact-detail">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>Student Center, Room 305</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="candidate-item">
+                <div class="candidate-header">
+                    <div class="candidate-avatar">SM</div>
+                    <div class="candidate-info">
+                        <h3>Sarah Martinez</h3>
+                        <p class="candidate-position">Vice President Candidate</p>
+                    </div>
+                </div>
+                <div class="contact-methods-item">
+                    <div class="contact-detail">
+                        <i class="fas fa-envelope"></i>
+                        <a href="mailto:smartinez@university.edu">smartinez@university.edu</a>
+                    </div>
+                    <div class="contact-detail">
+                        <i class="fas fa-phone"></i>
+                        <a href="tel:+15559876543">+1 (555) 987-6543</a>
+                    </div>
+                    <div class="contact-detail">
+                        <i class="fas fa-clock"></i>
+                        <span>Tue-Thu, 3-5 PM</span>
+                    </div>
+                    <div class="contact-detail">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>Library, Meeting Room B</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="candidate-item">
+                <div class="candidate-header">
+                    <div class="candidate-avatar">AK</div>
+                    <div class="candidate-info">
+                        <h3>Alex Kim</h3>
+                        <p class="candidate-position">Treasurer Candidate</p>
+                    </div>
+                </div>
+                <div class="contact-methods-item">
+                    <div class="contact-detail">
+                        <i class="fas fa-envelope"></i>
+                        <a href="mailto:akim@university.edu">akim@university.edu</a>
+                    </div>
+                    <div class="contact-detail">
+                        <i class="fas fa-phone"></i>
+                        <a href="tel:+15555551234">+1 (555) 555-1234</a>
+                    </div>
+                    <div class="contact-detail">
+                        <i class="fas fa-clock"></i>
+                        <span>Mon, Wed, Fri 1-3 PM</span>
+                    </div>
+                    <div class="contact-detail">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>Union Building, Office 201</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tips for Contacting -->
+        <div class="tips-section">
+            <h2>Tips for Contacting Candidates</h2>
+            <div class="tips-grid">
+                <div class="tip-card">
+                    <h3 class="tip-title"><i class="fas fa-pen-fancy"></i> Be Clear & Specific</h3>
+                    <p class="tip-text">State your question or concern clearly. Candidates respond better to focused, specific inquiries about their positions.</p>
+                </div>
+                <div class="tip-card">
+                    <h3 class="tip-title"><i class="fas fa-hourglass-end"></i> Allow Time for Response</h3>
+                    <p class="tip-text">Candidates are busy. Allow 2-3 business days for email responses. Phone calls should be made during office hours.</p>
+                </div>
+                <div class="tip-card">
+                    <h3 class="tip-title"><i class="fas fa-handshake"></i> Be Respectful</h3>
+                    <p class="tip-text">Maintain a professional and respectful tone. Candidates appreciate genuine questions asked in good faith.</p>
+                </div>
+                <div class="tip-card">
+                    <h3 class="tip-title"><i class="fas fa-list-check"></i> Have Specific Questions</h3>
+                    <p class="tip-text">Ask about their plans on specific issues rather than vague questions. This helps candidates give you better answers.</p>
+                </div>
+                <div class="tip-card">
+                    <h3 class="tip-title"><i class="fas fa-camera"></i> Prepare for Office Hours</h3>
+                    <p class="tip-text">If meeting in person, prepare your questions beforehand and plan to arrive a few minutes early.</p>
+                </div>
+                <div class="tip-card">
+                    <h3 class="tip-title"><i class="fas fa-share"></i> Share Your Input</h3>
+                    <p class="tip-text">Candidates want to hear from students. Share your perspective on campus issues and concerns.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- FAQ Section -->
+        <div class="faq-section">
+            <h2>Frequently Asked Questions</h2>
+
+            <div class="faq-item">
+                <h3 class="faq-question">What's the best way to contact candidates?</h3>
+                <p class="faq-answer">Email is best for detailed questions, as it gives candidates time to provide thoughtful answers. Phone calls are great for quick questions during office hours. The secure messaging system is perfect for longer conversations.</p>
+            </div>
+
+            <div class="faq-item">
+                <h3 class="faq-question">How long does it take to get a response?</h3>
+                <p class="faq-answer">Email responses typically take 2-3 business days. Urgent questions should be called during office hours for immediate response. Responses through our messaging system usually arrive within 24 hours.</p>
+            </div>
+
+            <div class="faq-item">
+                <h3 class="faq-question">Can I share my questions with other candidates?</h3>
+                <p class="faq-answer">Yes! We encourage you to send the same questions to multiple candidates. This helps ensure consistency and allows you to compare their responses directly.</p>
+            </div>
+
+            <div class="faq-item">
+                <h3 class="faq-question">Are my conversations with candidates private?</h3>
+                <p class="faq-answer">Private communications (email, phone, messaging) are between you and the candidate. However, some candidates may choose to share responses publicly for transparency.</p>
+            </div>
+
+            <div class="faq-item">
+                <h3 class="faq-question">Can I attend office hours even if I don't have specific questions?</h3>
+                <p class="faq-answer">Absolutely! Office hours are open to all students. This is a great opportunity to learn about candidates, ask follow-up questions, and get a feel for their personality and approach.</p>
+            </div>
+
+            <div class="faq-item">
+                <h3 class="faq-question">What if I have concerns about how I was treated by a candidate?</h3>
+                <p class="faq-answer">Please report any inappropriate behavior to the Election Committee. We take all concerns seriously and investigate thoroughly. Your feedback helps ensure a fair and respectful election process.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block content %}{% endblock %}
+{% block pagination %}{% endblock %}

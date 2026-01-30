@@ -1,0 +1,13 @@
+# ignore keys
+keys/
+
+# python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*~
+
+# logs
+logs/
+secrets.env

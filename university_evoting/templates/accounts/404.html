@@ -1,0 +1,29 @@
+{% extends 'accounts/univote_base_modern.html' %}
+{% block title %}Page Not Found (404){% endblock %}
+
+{% block extra_css %}
+<style>
+body { background:#f8fafc; font-family:'Segoe UI',Tahoma,Arial,sans-serif; color:#0f172a; }
+.error-wrapper { min-height: 100vh; display:flex; align-items:center; justify-content:center; padding:32px; }
+.card { background:#fff; padding:32px; border-radius:14px; box-shadow:0 10px 30px rgba(0,0,0,0.08); max-width:720px; width:100%; text-align:center; }
+.title { font-size:28px; margin-bottom:10px; font-weight:800; }
+.subtitle { color:#475569; margin-bottom:20px; }
+.actions { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+.btn { border:none; border-radius:10px; padding:12px 18px; font-weight:700; cursor:pointer; }
+.primary { background:#0ea34a; color:#fff; }
+.secondary { background:#e2e8f0; color:#0f172a; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="error-wrapper">
+  <div class="card">
+    <div class="title">Page Not Found (404)</div>
+    <div class="subtitle">The page you requested could not be found.</div>
+    <div class="actions">
+      <button class="btn primary" onclick="window.location.href='/'">Go Home</button>
+      <button class="btn secondary" onclick="window.location.href='{% url 'accounts:voting-home' %}'">Open Dashboard</button>
+    </div>
+  </div>
+</div>
+{% endblock %}

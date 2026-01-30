@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vote Submitted - University eVoting System</title>
+    <!-- Lightweight icon set for buttons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SzlrxWUlpfuzQ+pcUCosxcglQRNAq/DZjVsC0lE40xsADsfeQoEypE+enwcOiGjk/bSuGGKHEyjSoQ1zVisanQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        :root {
+            --primary-green: #00b359;
+            --secondary-green: #009d4d;
+            --dark-green: #007a3d;
+            --light-green: #e6f7f0;
+            --very-light-green: #f0faf6;
+            --background: #f5f7fa;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border-color: #e2e8f0;
+            --success: #10b981;
+            --error: #ef4444;
+            --info: #3b82f6;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        @keyframes slideInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes bounce { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+
+        .container { max-width: 650px; margin: 0 auto; padding: 40px 20px; }
+
+        #notificationContainer { position: fixed; top: 20px; right: 20px; z-index: 1000; max-width: 400px; }
+
+        .submitted-card {
+            background: white;
+            border-radius: 16px;
+            padding: 50px;
+            box-shadow: var(--shadow);
+            border-top: 4px solid var(--primary-green);
+            animation: slideInUp 0.6s ease-out;
+        }
+
+        .success-icon {
+            width: 100px; height: 100px;
+            background: var(--primary-green);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 3em; color: white;
+            margin: 0 auto 30px;
+            animation: bounce 2s ease-in-out;
+        }
+
+        .submitted-title { font-size: 2.2em; color: var(--text); margin-bottom: 15px; text-align: center; font-weight: 700; }
+        .submitted-subtitle { font-size: 1.1em; color: var(--text-light); text-align: center; margin-bottom: 35px; }
+
+        .submission-details {
+            background: linear-gradient(135deg, var(--light-green) 0%, var(--very-light-green) 100%);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .detail-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid rgba(0, 179, 89, 0.1); }
+        .detail-row:last-child { border-bottom: none; }
+        .detail-label { font-weight: 600; color: var(--primary-green); }
+        .detail-value { color: var(--text); font-weight: 500; }
+
+        .email-notice {
+            background: linear-gradient(135deg, var(--light-green) 0%, var(--very-light-green) 100%);
+            border-left: 4px solid var(--primary-green);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        .email-notice h3 { color: var(--primary-green); margin-bottom: 10px; font-size: 1em; }
+        .email-notice p { color: var(--text-light); font-size: 0.95em; line-height: 1.5; }
+        .email-address { color: var(--primary-green); font-weight: 600; margin-top: 8px; }
+
+        .action-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px; }
+
+        .btn {
+            padding: 16px 20px; border: none; border-radius: 10px;
+            cursor: pointer; font-size: 0.95em; font-weight: 600;
+            transition: var(--transition); display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            text-decoration: none;
+        }
+        .btn-primary { background: var(--primary-green); color: white; }
+        .btn-primary:hover { background: var(--secondary-green); transform: translateY(-3px); box-shadow: 0 10px 25px rgba(0, 179, 89, 0.2); }
+        .btn-secondary { background: white; color: var(--primary-green); border: 2px solid var(--primary-green); }
+        .btn-secondary:hover { background: var(--light-green); transform: translateY(-3px); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .notification {
+            padding: 14px 18px; border-radius: 10px; margin-bottom: 12px;
+            display: flex; align-items: center; gap: 12px; animation: slideInUp 0.3s ease-out;
+        }
+        .notification.success { background: rgba(16,185,129,0.15); color: var(--primary-green); border-left: 4px solid var(--primary-green); }
+        .notification.error { background: rgba(239,68,68,0.15); color: #991b1b; border-left: 4px solid var(--error); }
+        .notification.info { background: rgba(59,130,246,0.15); color: #1e40af; border-left: 4px solid var(--info); }
+
+        .info-box {
+            background: linear-gradient(135deg, var(--light-green) 0%, var(--very-light-green) 100%);
+            border-left: 4px solid var(--primary-green);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+        .info-box h3 { color: var(--primary-green); margin-bottom: 10px; font-size: 1em; }
+        .info-box p { color: var(--text-light); font-size: 0.95em; line-height: 1.5; }
+        .info-box a { color: var(--primary-green); text-decoration: none; font-weight: 600; }
+        .info-box a:hover { text-decoration: underline; }
+
+        @media (max-width: 600px) {
+            .container { padding: 20px 15px; }
+            .submitted-card { padding: 30px 20px; }
+            .submitted-title { font-size: 1.6em; }
+            .action-buttons { grid-template-columns: 1fr; }
+            #notificationContainer { left: 10px; right: 10px; max-width: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="notificationContainer"></div>
+
+        <div class="submitted-card">
+            <div class="success-icon">✓</div>
+
+            <h1 class="submitted-title">Vote Successfully Submitted</h1>
+            <p class="submitted-subtitle">Thank you for participating in the democratic process.</p>
+
+            <div class="submission-details">
+                <div class="detail-row">
+                    <span class="detail-label">Election:</span>
+                    <span class="detail-value" id="electionName">University Election 2026</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Your Vote:</span>
+                    <span class="detail-value" id="candidateName">Selected Candidate</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Submission Time:</span>
+                    <span class="detail-value" id="submissionTime">Pending...</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Status:</span>
+                    <span class="detail-value" style="color: var(--primary-green);">✓ Confirmed</span>
+                </div>
+            </div>
+
+            <div class="email-notice">
+                <h3>Email Confirmation Sent</h3>
+                <p>A detailed voting receipt has been sent to your registered email address.</p>
+                <p class="email-address" id="emailAddress">Retrieving email...</p>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-secondary" id="resendBtn">
+                    <i class="fas fa-envelope"></i> Resend Email
+                </button>
+                <a href="/accounts/election-list/" class="btn btn-primary">
+                    <i class="fas fa-home"></i> Go Home
+                </a>
+            </div>
+
+            <div class="info-box">
+                <h3><i class="fas fa-shield-alt"></i> Important Information</h3>
+                <p>
+                    Your vote has been recorded anonymously. Save your receipt for future reference.
+                    <a href="/help-center/">Visit our Help Center</a> for more information.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // Vote submission confirmation logic (runs entirely on this page)
+    class VoteSubmittedController {
+        constructor() {
+            this.state = {
+                csrfToken: '',
+                electionName: 'University Election 2026',
+                candidateName: 'Selected Candidate',
+                userEmail: 'user@university.edu',
+                submissionTime: new Date().toLocaleString(),
+                isResending: false,
+                apiBaseUrl: '/api/accounts'
+            };
+            this.init();
+        }
+
+        init() {
+            this.getCsrfToken();
+            this.loadVoteData();
+            this.setupEventListeners();
+            this.trackPageView();
+        }
+
+        getCsrfToken() {
+            const token = document.cookie.split(';').find(c => c.trim().startsWith('csrftoken='))?.split('=')[1];
+            this.state.csrfToken = token || '';
+        }
+
+        loadVoteData() {
+            try {
+                const electionName = sessionStorage.getItem('election_name') || this.state.electionName;
+                const candidateName = sessionStorage.getItem('candidate_name') || this.state.candidateName;
+                const userEmail = sessionStorage.getItem('user_email') || this.state.userEmail;
+
+                this.state.electionName = electionName;
+                this.state.candidateName = candidateName;
+                this.state.userEmail = userEmail;
+
+                document.getElementById('electionName').textContent = electionName;
+                document.getElementById('candidateName').textContent = candidateName;
+                document.getElementById('emailAddress').textContent = userEmail;
+                document.getElementById('submissionTime').textContent = this.state.submissionTime;
+            } catch (error) {
+                console.error('Error loading vote data:', error);
+                this.showNotification('Could not load vote details. Using defaults.', 'info');
+            }
+        }
+
+        setupEventListeners() {
+            const resendBtn = document.getElementById('resendBtn');
+            if (resendBtn) {
+                resendBtn.addEventListener('click', () => this.resendEmail());
+            }
+        }
+
+        async resendEmail() {
+            if (this.state.isResending) {
+                this.showNotification('Email resend in progress...', 'info');
+                return;
+            }
+
+            this.state.isResending = true;
+            const btn = document.getElementById('resendBtn');
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+            btn.disabled = true;
+
+            try {
+                const response = await fetch(`${this.state.apiBaseUrl}/email/resend-receipt/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': this.state.csrfToken
+                    },
+                    body: JSON.stringify({
+                        email: this.state.userEmail,
+                        election_name: this.state.electionName,
+                        candidate_name: this.state.candidateName,
+                        timestamp: this.state.submissionTime
+                    }),
+                    credentials: 'same-origin'
+                });
+
+                if (response.ok) {
+                    this.showNotification('✓ Email resent successfully!', 'success');
+                } else {
+                    throw new Error('Failed to resend email');
+                }
+            } catch (error) {
+                this.showNotification(`Could not resend email: ${error.message}. Please try again.`, 'error');
+            } finally {
+                this.state.isResending = false;
+                btn.innerHTML = originalHTML;
+                btn.disabled = false;
+            }
+        }
+
+        showNotification(message, type = 'info') {
+            const container = document.getElementById('notificationContainer');
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            const iconMap = { success: 'fas fa-check-circle', error: 'fas fa-exclamation-circle', info: 'fas fa-info-circle' };
+            notification.innerHTML = `<i class="${iconMap[type]}"></i><span>${message}</span>`;
+            container.appendChild(notification);
+            if (type !== 'info') {
+                setTimeout(() => { notification.style.opacity = '0'; setTimeout(() => notification.remove(), 300); }, 4000);
+            }
+        }
+
+        trackPageView() {
+            // fire-and-forget analytics; ignore failures
+            fetch(`${this.state.apiBaseUrl}/analytics/`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': this.state.csrfToken },
+                body: JSON.stringify({
+                    action: 'page_view',
+                    page: 'vote_submitted',
+                    election: this.state.electionName,
+                    candidate: this.state.candidateName,
+                    timestamp: new Date().toISOString(),
+                    user_agent: navigator.userAgent
+                }),
+                keepalive: true,
+                credentials: 'same-origin'
+            }).catch(() => {});
+        }
+    }
+
+    // Bootstrap controller on DOM ready
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => new VoteSubmittedController());
+    } else {
+        new VoteSubmittedController();
+    }
+    </script>
+</body>
+</html>

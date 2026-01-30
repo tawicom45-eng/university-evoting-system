@@ -1,0 +1,52 @@
+{% extends "accounts/univote_base_modern.html" %}
+{% load static %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <div>
+      <p class="text-uppercase text-muted small mb-1">Admin Portal</p>
+      <h2 class="mb-0">Support Tickets</h2>
+    </div>
+    <span class="badge bg-success-subtle text-success px-3 py-2">Live</span>
+  </div>
+  <div class="card shadow-sm border-0">
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Subject</th><th>User</th><th>Portal</th><th>Category</th><th>Priority</th><th>Status</th><th>Updated</th><th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for t in tickets %}
+              <tr>
+                <td class="fw-semibold">{{ t.subject }}</td>
+                <td>{{ t.user }}</td>
+                <td><span class="badge bg-light text-success">{{ t.portal|title }}</span></td>
+                <td>{{ t.category|title }}</td>
+                <td><span class="badge {% if t.priority == 'high' %}bg-danger text-white{% elif t.priority == 'medium' %}bg-warning text-dark{% else %}bg-success-subtle text-success{% endif %}">{{ t.priority|title }}</span></td>
+                <td>{{ t.status|title }}</td>
+                <td>{{ t.updated_at }}</td>
+                <td>
+                  <form method="post" action="{% url 'admin-ticket-update' t.id %}" class="d-flex gap-2">
+                    {% csrf_token %}
+                    <select name="status" class="form-select form-select-sm">
+                      {% for s in status_choices %}
+                        <option value="{{ s.0 }}" {% if s.0 == t.status %}selected{% endif %}>{{ s.1 }}</option>
+                      {% endfor %}
+                    </select>
+                    <button class="btn btn-success btn-sm">Update</button>
+                  </form>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="8" class="text-center text-muted py-4">No tickets</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

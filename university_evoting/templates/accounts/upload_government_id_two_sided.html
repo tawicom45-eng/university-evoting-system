@@ -1,0 +1,656 @@
+{% extends 'accounts/univote_base_modern.html' %}
+{% load static %}
+
+{% block title %}Upload Government ID - Identity Verification{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #00b359;
+        --primary-dark: #009d4d;
+        --light: #e6f7f0;
+        --border: #d0e8e0;
+        --text: #1e293b;
+        --text-light: #64748b;
+        --bg: #f8fafc;
+        --white: #ffffff;
+        --warning: #f59e0b;
+        --danger: #ef4444;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        background: linear-gradient(135deg, var(--light) 0%, #f0fdf9 100%);
+        min-height: 100vh;
+    }
+
+    .upload-container {
+        max-width: 1000px;
+        margin: 40px auto;
+        padding: 20px;
+    }
+
+    .upload-card {
+        background: var(--white);
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        border: 2px solid var(--border);
+    }
+
+    .upload-header {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        color: var(--white);
+        padding: 40px 20px;
+        text-align: center;
+    }
+
+    .upload-header h1 {
+        margin: 0 0 10px;
+        font-size: 2em;
+        font-weight: 700;
+    }
+
+    .upload-header p {
+        margin: 0;
+        opacity: 0.95;
+        font-size: 1.05em;
+    }
+
+    .upload-content {
+        padding: 40px;
+    }
+
+    .instructions {
+        background: var(--light);
+        border-left: 4px solid var(--primary);
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 40px;
+    }
+
+    .instructions h3 {
+        margin: 0 0 15px;
+        color: var(--primary-dark);
+        font-size: 1.1em;
+    }
+
+    .instructions ul {
+        margin: 0;
+        padding-left: 20px;
+    }
+
+    .instructions li {
+        margin: 8px 0;
+        color: var(--text);
+        line-height: 1.6;
+    }
+
+    .form-section {
+        margin-bottom: 40px;
+    }
+
+    .form-section h3 {
+        color: var(--text);
+        font-size: 1.2em;
+        margin: 0 0 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid var(--border);
+    }
+
+    .upload-group {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 30px;
+        margin-bottom: 30px;
+    }
+
+    .upload-box {
+        border: 3px dashed var(--border);
+        border-radius: 12px;
+        padding: 40px 20px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        background: var(--bg);
+        position: relative;
+    }
+
+    .upload-box:hover {
+        border-color: var(--primary);
+        background: var(--light);
+        transform: translateY(-3px);
+    }
+
+    .upload-box input[type="file"] {
+        display: none;
+    }
+
+    .upload-icon {
+        font-size: 3em;
+        color: var(--primary);
+        margin-bottom: 10px;
+    }
+
+    .upload-label {
+        display: block;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 8px;
+        font-size: 1.1em;
+    }
+
+    .upload-hint {
+        color: var(--text-light);
+        font-size: 0.9em;
+        line-height: 1.6;
+    }
+
+    .file-input-label {
+        color: var(--primary);
+        text-decoration: underline;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .file-name {
+        margin-top: 10px;
+        padding: 10px;
+        background: var(--white);
+        border-radius: 6px;
+        color: var(--text-light);
+        font-size: 0.9em;
+        word-break: break-all;
+    }
+
+    .preview-image {
+        max-width: 100%;
+        max-height: 200px;
+        margin-top: 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+    }
+
+    .form-checkbox {
+        margin-top: 30px;
+        padding: 20px;
+        background: var(--bg);
+        border-radius: 8px;
+    }
+
+    .checkbox-group {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 15px;
+    }
+
+    .checkbox-group input[type="checkbox"] {
+        margin-top: 4px;
+        width: 20px;
+        height: 20px;
+        cursor: pointer;
+        accent-color: var(--primary);
+    }
+
+    .checkbox-group label {
+        cursor: pointer;
+        color: var(--text);
+        line-height: 1.6;
+        font-size: 0.95em;
+        flex: 1;
+    }
+
+    .button-group {
+        display: flex;
+        gap: 15px;
+        margin-top: 40px;
+        justify-content: center;
+    }
+
+    .btn {
+        padding: 14px 40px;
+        border: none;
+        border-radius: 8px;
+        font-size: 1em;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .btn-primary {
+        background: var(--primary);
+        color: var(--white);
+    }
+
+    .btn-primary:hover {
+        background: var(--primary-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0, 179, 89, 0.3);
+    }
+
+    .btn-secondary {
+        background: var(--white);
+        color: var(--primary);
+        border: 2px solid var(--primary);
+    }
+
+    .btn-secondary:hover {
+        background: var(--light);
+        transform: translateY(-2px);
+    }
+
+    .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .image-requirements {
+        background: var(--white);
+        border: 2px solid var(--border);
+        border-radius: 8px;
+        padding: 20px;
+        margin-top: 30px;
+    }
+
+    .image-requirements h4 {
+        margin: 0 0 15px;
+        color: var(--text);
+        font-size: 1em;
+    }
+
+    .requirements-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 15px;
+    }
+
+    .requirement-item {
+        display: flex;
+        gap: 10px;
+        font-size: 0.9em;
+        color: var(--text-light);
+    }
+
+    .requirement-icon {
+        color: var(--primary);
+        font-weight: 700;
+        min-width: 20px;
+    }
+
+    .progress-section {
+        background: var(--light);
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 30px;
+    }
+
+    .progress-item {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 12px 0;
+    }
+
+    .progress-status {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        color: var(--white);
+        font-size: 0.9em;
+    }
+
+    .progress-status.pending {
+        background: var(--border);
+    }
+
+    .progress-status.done {
+        background: var(--primary);
+    }
+
+    .progress-label {
+        flex: 1;
+        color: var(--text);
+        font-weight: 500;
+    }
+
+    @media (max-width: 768px) {
+        .upload-container {
+            margin: 20px auto;
+            padding: 10px;
+        }
+
+        .upload-content {
+            padding: 20px;
+        }
+
+        .upload-group {
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .upload-header {
+            padding: 25px 15px;
+        }
+
+        .upload-header h1 {
+            font-size: 1.5em;
+        }
+
+        .button-group {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+
+    .error-message {
+        background: #fee;
+        border-left: 4px solid var(--danger);
+        color: #c33;
+        padding: 15px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+    }
+
+    .success-message {
+        background: #efe;
+        border-left: 4px solid var(--primary);
+        color: #3a3;
+        padding: 15px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+    }
+
+    .info-banner {
+        background: #e3f2fd;
+        border-left: 4px solid #2196f3;
+        color: #1565c0;
+        padding: 15px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+    }
+
+    .info-banner-icon {
+        font-size: 1.3em;
+        flex-shrink: 0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="upload-container">
+    <div class="upload-card">
+        <div class="upload-header">
+            <h1><i class="fas fa-id-card"></i> Upload Your Government ID</h1>
+            <p>Please upload both front and back sides of your ID card for verification</p>
+        </div>
+
+        <div class="upload-content">
+            {% if messages %}
+                {% for message in messages %}
+                    {% if message.tags == 'error' %}
+                        <div class="error-message">
+                            <i class="fas fa-exclamation-circle"></i> {{ message }}
+                        </div>
+                    {% elif message.tags == 'success' %}
+                        <div class="success-message">
+                            <i class="fas fa-check-circle"></i> {{ message }}
+                        </div>
+                    {% else %}
+                        <div class="info-banner">
+                            <div class="info-banner-icon"><i class="fas fa-info-circle"></i></div>
+                            <div>{{ message }}</div>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+
+            <!-- Progress Indicator -->
+            <div class="progress-section">
+                <div class="progress-item">
+                    <div class="progress-status pending" id="step-1">1</div>
+                    <div class="progress-label">Upload Front Side</div>
+                </div>
+                <div class="progress-item">
+                    <div class="progress-status pending" id="step-2">2</div>
+                    <div class="progress-label">Upload Back Side</div>
+                </div>
+                <div class="progress-item">
+                    <div class="progress-status pending" id="step-3">3</div>
+                    <div class="progress-label">Review & Submit</div>
+                </div>
+            </div>
+
+            <!-- Instructions -->
+            <div class="instructions">
+                <h3><i class="fas fa-lightbulb"></i> Before You Start</h3>
+                <ul>
+                    <li>Use a smartphone or camera to take clear, well-lit photos</li>
+                    <li>Make sure the entire ID card is visible in the frame</li>
+                    <li>Avoid shadows, glare, and reflections</li>
+                    <li>The card should be straight and centered</li>
+                    <li>Text on the card must be clearly readable</li>
+                </ul>
+            </div>
+
+            <form method="post" enctype="multipart/form-data" class="upload-form">
+                {% csrf_token %}
+
+                <!-- Front and Back Upload -->
+                <div class="form-section">
+                    <h3>ID Card Images</h3>
+                    <div class="upload-group">
+                        <!-- Front Side -->
+                        <div class="upload-box" onclick="document.getElementById('id_front_image').click()">
+                            <div class="upload-icon">📷</div>
+                            <span class="upload-label">Front Side</span>
+                            <div class="upload-hint">
+                                Click to select or drag and drop<br>
+                                Shows: Name, ID Number, Photo
+                            </div>
+                            <input type="file" id="id_front_image" name="front_image" accept="image/*" required>
+                            <div class="file-name" id="front-file-name"></div>
+                            <img id="front-preview" class="preview-image" style="display:none;">
+                        </div>
+
+                        <!-- Back Side -->
+                        <div class="upload-box" onclick="document.getElementById('id_back_image').click()">
+                            <div class="upload-icon">📷</div>
+                            <span class="upload-label">Back Side</span>
+                            <div class="upload-hint">
+                                Click to select or drag and drop<br>
+                                Shows: Security features, Hologram
+                            </div>
+                            <input type="file" id="id_back_image" name="back_image" accept="image/*" required>
+                            <div class="file-name" id="back-file-name"></div>
+                            <img id="back-preview" class="preview-image" style="display:none;">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Image Requirements -->
+                <div class="image-requirements">
+                    <h4><i class="fas fa-check-circle"></i> Image Requirements</h4>
+                    <div class="requirements-list">
+                        <div class="requirement-item">
+                            <span class="requirement-icon">✓</span>
+                            <span>JPG or PNG format</span>
+                        </div>
+                        <div class="requirement-item">
+                            <span class="requirement-icon">✓</span>
+                            <span>Maximum 5MB per image</span>
+                        </div>
+                        <div class="requirement-item">
+                            <span class="requirement-icon">✓</span>
+                            <span>Minimum 400x300 pixels</span>
+                        </div>
+                        <div class="requirement-item">
+                            <span class="requirement-icon">✓</span>
+                            <span>Clear and well-lit</span>
+                        </div>
+                        <div class="requirement-item">
+                            <span class="requirement-icon">✓</span>
+                            <span>Entire card visible</span>
+                        </div>
+                        <div class="requirement-item">
+                            <span class="requirement-icon">✓</span>
+                            <span>Text must be readable</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Consent Checkboxes -->
+                <div class="form-checkbox">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="consent_two_sided" name="consent_two_sided" required>
+                        <label for="consent_two_sided">
+                            I understand that both sides of my ID card are required for proper verification
+                        </label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="consent_data_usage" name="consent_data_usage" required>
+                        <label for="consent_data_usage">
+                            I consent to the use of my ID information for identity verification purposes only. 
+                            My data will be handled securely and in accordance with privacy policies.
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="button-group">
+                    <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary" id="submit-btn">
+                        <i class="fas fa-upload"></i> Verify Identity
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const frontInput = document.getElementById('id_front_image');
+    const backInput = document.getElementById('id_back_image');
+
+    // Front image handler
+    frontInput.addEventListener('change', function(e) {
+        handleFileSelect(e, 'front');
+        updateProgress();
+    });
+
+    // Back image handler
+    backInput.addEventListener('change', function(e) {
+        handleFileSelect(e, 'back');
+        updateProgress();
+    });
+
+    // Drag and drop for front
+    setupDragDrop('id_front_image', 'front');
+    setupDragDrop('id_back_image', 'back');
+
+    function handleFileSelect(event, side) {
+        const file = event.target.files[0];
+        if (file) {
+            // Show file name
+            const fileNameEl = document.getElementById(side + '-file-name');
+            fileNameEl.textContent = '✓ ' + file.name + ' (' + (file.size / 1024 / 1024).toFixed(2) + ' MB)';
+            fileNameEl.style.color = '#00b359';
+
+            // Show preview
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const preview = document.getElementById(side + '-preview');
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function updateProgress() {
+        const hasFront = frontInput.files.length > 0;
+        const hasBack = backInput.files.length > 0;
+        const bothChecked = document.getElementById('consent_two_sided').checked && 
+                           document.getElementById('consent_data_usage').checked;
+
+        if (hasFront) {
+            document.getElementById('step-1').classList.add('done');
+        } else {
+            document.getElementById('step-1').classList.remove('done');
+        }
+
+        if (hasBack) {
+            document.getElementById('step-2').classList.add('done');
+        } else {
+            document.getElementById('step-2').classList.remove('done');
+        }
+
+        if (hasFront && hasBack && bothChecked) {
+            document.getElementById('step-3').classList.add('done');
+            document.getElementById('submit-btn').disabled = false;
+        } else {
+            document.getElementById('step-3').classList.remove('done');
+            document.getElementById('submit-btn').disabled = true;
+        }
+    }
+
+    function setupDragDrop(inputId, side) {
+        const input = document.getElementById(inputId);
+        const box = input.closest('.upload-box');
+
+        box.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            box.style.borderColor = '#00b359';
+            box.style.background = '#e6f7f0';
+        });
+
+        box.addEventListener('dragleave', function(e) {
+            box.style.borderColor = '#d0e8e0';
+            box.style.background = '#f8fafc';
+        });
+
+        box.addEventListener('drop', function(e) {
+            e.preventDefault();
+            box.style.borderColor = '#d0e8e0';
+            box.style.background = '#f8fafc';
+
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                input.files = files;
+                const event = new Event('change', { bubbles: true });
+                input.dispatchEvent(event);
+            }
+        });
+    }
+
+    // Update progress on checkbox change
+    document.getElementById('consent_two_sided').addEventListener('change', updateProgress);
+    document.getElementById('consent_data_usage').addEventListener('change', updateProgress);
+
+    // Initial progress update
+    updateProgress();
+});
+</script>
+{% endblock %}

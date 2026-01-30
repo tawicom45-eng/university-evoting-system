@@ -1,0 +1,66 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Security Questions - Verify Your Identity{% endblock %}
+
+{% block hero %}
+<style>
+  .sq-container { max-width:900px; margin:40px auto; }
+  .sq-card { background:#fff; border-radius:12px; padding:22px; box-shadow:0 8px 30px rgba(2,6,23,0.06); }
+  .sq-header { display:flex; align-items:center; gap:16px; }
+  .sq-title { font-size:1.5rem; margin:0; }
+  .sq-desc { color:#6b7280; margin-top:6px; }
+  .question { padding:12px; border-radius:8px; background:linear-gradient(180deg,#f8fafc, #ffffff); border:1px solid #eef2f7; margin-bottom:12px; }
+  .question label { display:block; font-weight:700; margin-bottom:6px; }
+  .question input { width:100%; padding:12px; border-radius:8px; border:1px solid #e6eef7; }
+  .actions { display:flex; gap:12px; margin-top:16px; }
+  .progress { height:10px; background:#e6f4ea; border-radius:999px; overflow:hidden; }
+  .progress > i { display:block; height:100%; background:linear-gradient(90deg,#10b981,#059669); }
+  @media (max-width:640px){ .sq-header{flex-direction:column;align-items:flex-start;} .actions{flex-direction:column;} }
+</style>
+
+<div class="sq-container">
+  <div class="sq-card">
+    <div class="sq-header">
+      <div style="font-size:2rem;">🛡️</div>
+      <div>
+        <h2 class="sq-title">Answer Security Questions</h2>
+        <div class="sq-desc">Provide answers to the questions below — an administrator will review them and notify you when your identity is approved.</div>
+      </div>
+    </div>
+
+    <div style="margin-top:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;">
+        <div style="width:70%;">
+          <div style="font-size:0.9rem;color:#6b7280;">You will be asked up to 10 questions. Provide accurate answers to help us verify your identity.</div>
+        </div>
+        <div style="width:28%;">
+          <div style="font-size:0.85rem;color:#374151;text-align:right;">Questions available: <strong>{{ questions|length }}</strong></div>
+          <div class="progress" aria-hidden="true" style="margin-top:8px;"><i style="width:{{ (questions|length|float / 10.0) | floatformat:2 }}%"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <form method="post" action="{% url 'accounts:security-questions-submit' %}" style="margin-top:18px;">
+      {% csrf_token %}
+      <div>
+        {% if questions and questions|length > 0 %}
+          {% for q in questions %}
+            <div class="question">
+              <label for="{{ q.id }}">{{ forloop.counter }}. {{ q.text }}</label>
+              <input id="{{ q.id }}" name="{{ q.id }}" type="text" placeholder="Your answer" autocomplete="off" required />
+            </div>
+          {% endfor %}
+        {% else %}
+          <div style="padding:18px;background:#fff6f3;border:1px solid #fee2e2;border-radius:8px;color:#7f1d1d;">No security questions configured. Please contact support or try another verification method.</div>
+        {% endif %}
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" type="submit">Submit Answers</button>
+        <a class="btn btn-secondary" href="{% url 'accounts:verify-identity' %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

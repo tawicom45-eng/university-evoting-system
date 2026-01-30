@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Committee Alert</title>
+  <style>
+    :root{--brand:#064e3b;--accent:#10b981;--bg:#f8fafc;--text:#0f172a;--muted:#4b5563}
+    body{margin:0;background:var(--bg);font-family:Segoe UI,Roboto,Arial,sans-serif;color:var(--text)}
+    .container{max-width:600px;margin:28px auto;padding:20px}
+    .card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 12px 30px rgba(4,120,87,0.06)}
+    .header{background:linear-gradient(135deg,var(--brand),var(--accent));color:#fff;padding:20px;text-align:center}
+    .content{padding:18px}
+    .cta{display:inline-block;padding:10px 16px;background:linear-gradient(90deg,var(--accent),var(--brand));color:#fff;border-radius:8px;text-decoration:none;font-weight:700}
+    .detail{background:#f6fffb;border:1px solid #e6f4ee;padding:12px;border-radius:8px;margin-top:12px}
+    .footer{padding:12px;text-align:center;background:#fbfffb;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="header"><h2>Committee Alert</h2><p style="opacity:.95">Action required from committee</p></div>
+      <div class="content">
+        <p>Hi {{ recipient_name|default:"Committee Member" }},</p>
+        <p>{{ alert_message|default:"There is an item that requires your review and action." }}</p>
+        {% if details %}
+        <div class="detail">{{ details }}</div>
+        {% endif %}
+        <p style="text-align:center;margin-top:16px"><a class="cta" href="{{ action_url|default:'#' }}">Review</a></p>
+      </div>
+      <div class="footer">© {% now "Y" %} University eVoting System</div>
+    </div>
+  </div>
+</body>
+</html>

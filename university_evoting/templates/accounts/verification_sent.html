@@ -1,0 +1,599 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Verification Email Sent - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary-green: #00b359;
+        --secondary-green: #009d4d;
+        --light-green: #e6f7f0;
+        --very-light-green: #f0faf6;
+        --background: #f5f7fa;
+        --text: #1e293b;
+        --text-light: #64748b;
+        --border-color: #e2e8f0;
+        --success: #10b981;
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: var(--background);
+        color: var(--text);
+        line-height: 1.6;
+    }
+
+    @keyframes slideInUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes checkmark {
+        0% { transform: scale(0) rotate(-45deg); opacity: 0; }
+        100% { transform: scale(1) rotate(0); opacity: 1; }
+    }
+
+    .container {
+        max-width: 700px;
+        margin: 0 auto;
+        padding: 40px 20px;
+    }
+
+    .success-card {
+        background: white;
+        border-radius: 16px;
+        padding: 40px;
+        box-shadow: var(--shadow);
+        text-align: center;
+        animation: slideInUp 0.6s ease-out;
+        border-left: 5px solid var(--success);
+        margin-bottom: 25px;
+    }
+
+    .success-icon {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 20px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(16, 185, 129, 0.05) 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3em;
+        animation: checkmark 0.6s ease-out 0.2s both;
+    }
+
+    .success-title {
+        font-size: 1.8em;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 12px;
+    }
+
+    .success-text {
+        font-size: 0.95em;
+        color: var(--text-light);
+        margin-bottom: 20px;
+    }
+
+    .email-badge {
+        background: linear-gradient(135deg, var(--light-green) 0%, var(--very-light-green) 100%);
+        border-left: 4px solid var(--primary-green);
+        border-radius: 8px;
+        padding: 15px 20px;
+        margin: 20px 0;
+        font-size: 0.9em;
+        color: var(--text);
+        font-weight: 600;
+    }
+
+    .next-steps {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: var(--shadow);
+        margin-bottom: 25px;
+    }
+
+    .steps-title {
+        font-size: 1.1em;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .steps-list {
+        list-style: none;
+    }
+
+    .step-item {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 12px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .step-item:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+    }
+
+    .step-num {
+        min-width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: var(--primary-green);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85em;
+        font-weight: 700;
+    }
+
+    .step-text {
+        color: var(--text-light);
+        font-size: 0.9em;
+    }
+
+    .action-buttons {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 12px;
+        margin: 25px 0;
+    }
+
+    .btn {
+        padding: 12px 20px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 0.9em;
+        font-weight: 600;
+        transition: var(--transition);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        text-decoration: none;
+    }
+
+    .btn-primary {
+        background: var(--primary-green);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: var(--secondary-green);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0, 179, 89, 0.3);
+    }
+
+    .btn-secondary {
+        background: white;
+        color: var(--primary-green);
+        border: 2px solid var(--primary-green);
+    }
+
+    .btn-secondary:hover {
+        background: var(--light-green);
+    }
+
+    .info-box {
+        background: linear-gradient(135deg, var(--light-green) 0%, var(--very-light-green) 100%);
+        border-left: 4px solid var(--primary-green);
+        border-radius: 8px;
+        padding: 20px;
+        font-size: 0.85em;
+        color: var(--text-light);
+    }
+
+    .notification {
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.9em;
+        animation: slideInUp 0.3s ease-out;
+    }
+
+    .notification.success {
+        background: rgba(16, 185, 129, 0.15);
+        color: #047857;
+        border-left: 4px solid #10b981;
+    }
+
+    .notification.info {
+        background: rgba(59, 130, 246, 0.15);
+        color: #1e40af;
+        border-left: 4px solid #3b82f6;
+    }
+
+    @media (max-width: 600px) {
+        .container {
+            padding: 30px 15px;
+        }
+
+        .success-card {
+            padding: 30px 20px;
+        }
+
+        .success-title {
+            font-size: 1.4em;
+        }
+
+        .action-buttons {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block hero %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verification Email Sent</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container" data-page="verification_sent">
+        <!-- Notifications -->
+        <div id="notificationContainer"></div>
+
+        <!-- Success Card -->
+        <div class="success-card">
+            <div class="success-icon">✓</div>
+            <h1 class="success-title">Email Sent Successfully</h1>
+            <p class="success-text">We've sent a verification link to your email address.</p>
+            <div class="email-badge">
+                📧 <span id="emailAddress">user@university.edu</span>
+            </div>
+        </div>
+
+        <!-- Next Steps -->
+        <div class="next-steps">
+            <div class="steps-title"><i class="fas fa-list-check" style="color: var(--primary-green);"></i> Next Steps</div>
+            <ul class="steps-list">
+                <li class="step-item">
+                    <div class="step-num">1</div>
+                    <div class="step-text">Check your email for a message from <strong>noreply@university.edu</strong></div>
+                </li>
+                <li class="step-item">
+                    <div class="step-num">2</div>
+                    <div class="step-text">Click the <strong>"Verify Email"</strong> link in the email</div>
+                </li>
+                <li class="step-item">
+                    <div class="step-num">3</div>
+                    <div class="step-text">Complete your registration and start voting</div>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <button class="btn btn-primary" type="button" 
+                onclick="if(verificationSentController) { verificationSentController.openEmail(); } else { alert('Opening email...'); } return false;">
+                <i class="fas fa-inbox"></i> Open Email
+            </button>
+            <button class="btn btn-secondary" type="button"
+                onclick="if(verificationSentController) { verificationSentController.changeEmail(); } else { window.location.href='/accounts/register/'; } return false;">
+                <i class="fas fa-edit"></i> Change Email
+            </button>
+        </div>
+
+        <!-- Info Box -->
+        <div class="info-box">
+            <strong><i class="fas fa-info-circle"></i> Didn't receive it?</strong> Check your spam folder. The link expires in 24 hours. You can request a new email if needed.
+        </div>
+    </div>
+
+    <script>
+        /**
+         * VerificationSentController - Manages email sent confirmation
+         * Features: Email provider detection, smart email opening, navigation, analytics
+         */
+        class VerificationSentController {
+            constructor() {
+                this.state = {
+                    csrfToken: '',
+                    email: this.getEmailFromUrl() || 'user@university.edu',
+                    sentAt: new Date(),
+                    isProcessing: false
+                };
+                this.init();
+            }
+
+            getEmailFromUrl() {
+                const params = new URLSearchParams(window.location.search);
+                return params.get('email') || null;
+            }
+
+            init() {
+                console.log('VerificationSentController initializing...');
+                this.getCsrfToken();
+                
+                // Display email
+                const emailEl = document.getElementById('emailAddress');
+                if (emailEl) {
+                    emailEl.textContent = this.state.email;
+                }
+
+                // Setup event listeners for all buttons
+                this.setupButtonHandlers();
+                this.setupKeyboardShortcuts();
+                this.trackPageView();
+                
+                console.log('✅ Controller fully initialized');
+            }
+
+            getCsrfToken() {
+                try {
+                    const token = document.querySelector('input[name="csrfmiddlewaretoken"]')?.value ||
+                                  document.cookie.split(';').find(c => c.trim().startsWith('csrftoken='))?.split('=')[1];
+                    this.state.csrfToken = token || '';
+                } catch (e) {
+                    console.log('CSRF token not found, using empty string');
+                }
+            }
+
+            setupButtonHandlers() {
+                try {
+                    // Open Email button
+                    const openEmailBtns = document.querySelectorAll('button[onclick*="openEmail"]');
+                    openEmailBtns.forEach(btn => {
+                        btn.addEventListener('click', (e) => {
+                            e.preventDefault();
+                            this.openEmail();
+                            return false;
+                        });
+                    });
+
+                    // Change Email button
+                    const changeEmailBtns = document.querySelectorAll('button[onclick*="changeEmail"]');
+                    changeEmailBtns.forEach(btn => {
+                        btn.addEventListener('click', (e) => {
+                            e.preventDefault();
+                            this.changeEmail();
+                            return false;
+                        });
+                    });
+
+                    console.log('✅ Button handlers attached');
+                } catch (e) {
+                    console.error('Error setting up button handlers:', e);
+                }
+            }
+
+            setupKeyboardShortcuts() {
+                document.addEventListener('keydown', (e) => {
+                    if (e.altKey) {
+                        if (e.key === 'e') {
+                            this.openEmail();
+                        }
+                        if (e.key === 'c') {
+                            this.changeEmail();
+                        }
+                    }
+                });
+            }
+
+            openEmail() {
+                if (this.state.isProcessing) {
+                    this.showNotification('Operation in progress...', 'info');
+                    return;
+                }
+
+                this.state.isProcessing = true;
+                
+                try {
+                    this.logUserInteraction('open_email_requested', { email: this.state.email });
+                    const emailProvider = this.getEmailProvider(this.state.email);
+                    
+                    const urls = {
+                        gmail: 'https://mail.google.com/mail/',
+                        outlook: 'https://outlook.live.com/',
+                        yahoo: 'https://mail.yahoo.com/',
+                        default: 'mailto:' + this.state.email
+                    };
+                    
+                    const url = urls[emailProvider] || urls.default;
+                    this.showNotification('Opening email provider...', 'info');
+                    
+                    setTimeout(() => {
+                        try {
+                            const win = window.open(url, '_blank');
+                            if (!win) {
+                                this.showNotification('Pop-up blocked. Please allow pop-ups.', 'info');
+                            } else {
+                                this.logUserInteraction('email_opened', { provider: emailProvider });
+                            }
+                        } catch (e) {
+                            console.error('Error opening email:', e);
+                            this.showNotification('Could not open email provider.', 'info');
+                        }
+                        this.state.isProcessing = false;
+                    }, 500);
+                } catch (e) {
+                    console.error('Open email error:', e);
+                    this.showNotification('Error opening email.', 'info');
+                    this.state.isProcessing = false;
+                }
+            }
+
+            getEmailProvider(email) {
+                try {
+                    const domain = email.split('@')[1]?.toLowerCase() || '';
+                    if (domain.includes('gmail') || domain === 'gmail.com') return 'gmail';
+                    if (domain.includes('outlook') || domain.includes('hotmail') || domain === 'outlook.com') return 'outlook';
+                    if (domain.includes('yahoo') || domain === 'yahoo.com') return 'yahoo';
+                    return 'default';
+                } catch (e) {
+                    return 'default';
+                }
+            }
+
+            changeEmail() {
+                if (this.state.isProcessing) {
+                    this.showNotification('Operation in progress...', 'info');
+                    return;
+                }
+
+                this.state.isProcessing = true;
+                
+                try {
+                    this.logUserInteraction('change_email_initiated', { 
+                        current_email: this.state.email,
+                        timestamp: new Date().toISOString()
+                    });
+                    
+                    this.showNotification('Redirecting to registration...', 'info');
+                    
+                    setTimeout(() => {
+                        window.location.href = '/accounts/register/';
+                    }, 500);
+                } catch (e) {
+                    console.error('Change email error:', e);
+                    this.showNotification('Error navigating to registration.', 'info');
+                    this.state.isProcessing = false;
+                }
+            }
+
+            navigateTo(url) {
+                if (!url || typeof url !== 'string') {
+                    console.error('Invalid URL:', url);
+                    return;
+                }
+
+                if (this.state.isProcessing) return;
+                this.state.isProcessing = true;
+
+                try {
+                    this.logUserInteraction('navigation', { destination: url });
+                    setTimeout(() => {
+                        window.location.href = url;
+                    }, 300);
+                } catch (e) {
+                    console.error('Navigation error:', e);
+                    this.state.isProcessing = false;
+                }
+            }
+
+            showNotification(message, type = 'info') {
+                try {
+                    const container = document.getElementById('notificationContainer');
+                    if (!container) return;
+
+                    const notification = document.createElement('div');
+                    notification.className = `notification ${type}`;
+
+                    const icons = { 
+                        success: 'fa-check-circle', 
+                        info: 'fa-info-circle',
+                        error: 'fa-exclamation-circle'
+                    };
+                    
+                    notification.innerHTML = `<i class="fas ${icons[type] || icons.info}"></i> <span>${message}</span>`;
+
+                    container.appendChild(notification);
+
+                    setTimeout(() => {
+                        try {
+                            notification.style.opacity = '0';
+                            setTimeout(() => notification.remove(), 300);
+                        } catch (e) {}
+                    }, 4000);
+                } catch (e) {
+                    console.error('Notification error:', e);
+                }
+            }
+
+            trackPageView() {
+                this.logUserInteraction('page_view', { 
+                    page: 'verification_sent', 
+                    email: this.state.email,
+                    timestamp: new Date().toISOString()
+                });
+            }
+
+            logUserInteraction(action, data = {}) {
+                try {
+                    const payload = {
+                        action: action,
+                        page: 'verification_sent',
+                        timestamp: new Date().toISOString(),
+                        user_agent: navigator.userAgent,
+                        ...data
+                    };
+
+                    if (navigator.sendBeacon) {
+                        navigator.sendBeacon('/api/accounts/analytics/', JSON.stringify(payload));
+                    } else {
+                        // Fallback to fetch
+                        fetch('/api/accounts/analytics/', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRFToken': this.state.csrfToken
+                            },
+                            body: JSON.stringify(payload),
+                            keepalive: true
+                        }).catch(() => {});
+                    }
+                } catch (e) {
+                    console.log('Analytics logging failed (non-blocking):', e.message);
+                }
+            }
+
+            destroy() {
+                // Cleanup on page unload
+                console.log('Cleaning up VerificationSentController');
+            }
+        }
+
+        let verificationSentController;
+        
+        // Initialize when DOM is ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => {
+                verificationSentController = new VerificationSentController();
+                console.log('✅ Verification sent page fully loaded');
+            });
+        } else {
+            verificationSentController = new VerificationSentController();
+            console.log('✅ Verification sent page already loaded');
+        }
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            if (verificationSentController) {
+                verificationSentController.destroy();
+            }
+        });
+
+        // Expose globally for debugging
+        window.verificationSentController = verificationSentController || null;
+    </script>
+</body>
+</html>
+{% endblock %}
+
+{% block content %}{% endblock %}
+{% block pagination %}{% endblock %}

@@ -1,0 +1,384 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Committee Announcements - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+
+    .content-wrapper {
+        animation: fadeIn 0.6s ease-out;
+    }
+
+    .page-header {
+        background: linear-gradient(135deg, #10b981 0%, #0891b2 100%);
+        color: #ffffff;
+        padding: 50px 40px;
+        border-radius: 12px;
+        margin-bottom: 40px;
+        box-shadow: 0 6px 20px rgba(16, 185, 129, 0.2);
+        text-align: center;
+    }
+
+    .page-header h1 {
+        font-size: 40px;
+        margin: 0 0 10px 0;
+        font-weight: 700;
+        color: #ffffff;
+        letter-spacing: -0.5px;
+    }
+
+    .page-header p {
+        font-size: 15px;
+        opacity: 0.95;
+        margin: 0;
+        font-weight: 500;
+        color: #ffffff;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 16px;
+        margin-bottom: 40px;
+        animation: slideUp 0.6s ease-out 0.1s both;
+    }
+
+    .stat-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 20px;
+        text-align: center;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, #10b981 0%, #0891b2 100%);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(16, 185, 129, 0.15);
+        border-color: #10b981;
+    }
+
+    .stat-value {
+        font-size: 28px;
+        font-weight: 700;
+        color: #10b981;
+        margin-bottom: 6px;
+    }
+
+    .stat-label {
+        font-size: 12px;
+        color: #64748b;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+    }
+
+    .announcements-section {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 28px;
+        margin-bottom: 24px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        animation: slideUp 0.6s ease-out both;
+    }
+
+    .section-title {
+        font-size: 22px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0 0 24px 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-bottom: 2px solid #10b981;
+        padding-bottom: 12px;
+    }
+
+    .section-title i {
+        color: #10b981;
+        font-size: 24px;
+    }
+
+    .announcement-card {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-left: 3px solid #10b981;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 16px;
+        transition: all 0.3s ease;
+    }
+
+    .announcement-card:hover {
+        box-shadow: 0 6px 16px rgba(16, 185, 129, 0.12);
+        border-left-color: #0891b2;
+        transform: translateX(2px);
+    }
+
+    .announcement-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 12px;
+        gap: 16px;
+    }
+
+    .announcement-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0;
+        flex: 1;
+    }
+
+    .announcement-date {
+        font-size: 12px;
+        color: #64748b;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .announcement-content {
+        font-size: 14px;
+        color: #475569;
+        line-height: 1.6;
+        margin-bottom: 12px;
+    }
+
+    .announcement-type {
+        display: inline-block;
+        background: linear-gradient(135deg, #10b981 0%, #0891b2 100%);
+        color: white;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        margin-right: 8px;
+    }
+
+    .announcements-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .btn {
+        padding: 12px 32px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+        border: 2px solid transparent;
+    }
+
+    .btn-primary {
+        background: #10b981;
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(16, 185, 129, 0.3);
+        background: #059669;
+    }
+
+    .btn-secondary {
+        background: #ffffff;
+        color: #10b981;
+        border: 2px solid #10b981;
+        font-weight: 700;
+    }
+
+    .btn-secondary:hover {
+        background: #f0fdf4;
+        transform: translateY(-2px);
+        border-color: #059669;
+        color: #059669;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 12px;
+        margin-top: 24px;
+        flex-wrap: wrap;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+        to {
+            opacity: 1;
+        }
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .page-header {
+            padding: 40px 30px;
+        }
+
+        .page-header h1 {
+            font-size: 32px;
+        }
+
+        .page-header p {
+            font-size: 14px;
+        }
+
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .announcements-section {
+            padding: 20px;
+        }
+
+        .announcement-header {
+            flex-direction: column;
+        }
+
+        .announcement-date {
+            width: 100%;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .page-header h1 {
+            font-size: 26px;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .btn {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block hero %}
+<div class="page-container" data-page="committee_announcements">
+    <div class="content-wrapper">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1>Committee Announcements</h1>
+            <p>Stay updated with the latest announcements, decisions, and important notices from election committees</p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value">{{ total_announcements|default:"24" }}</div>
+                <div class="stat-label">Total Announcements</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ active_committees|default:"8" }}</div>
+                <div class="stat-label">Active Committees</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ pending_items|default:"5" }}</div>
+                <div class="stat-label">Pending Items</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ last_update|default:"Today" }}</div>
+                <div class="stat-label">Last Updated</div>
+            </div>
+        </div>
+
+        <!-- Recent Announcements -->
+        <div class="announcements-section">
+            <h2 class="section-title">
+                <i class="fas fa-bullhorn"></i> Recent Announcements
+            </h2>
+            <div class="announcements-list">
+                <div class="announcement-card">
+                    <div class="announcement-header">
+                        <div>
+                            <h3 class="announcement-title">Election Results Officially Released</h3>
+                            <p class="announcement-content">The official election results have been verified and released by the Election Commission. All candidates and voters can now access detailed results and breakdowns.</p>
+                            <span class="announcement-type">Official</span>
+                        </div>
+                        <div class="announcement-date">Jan 26, 2026</div>
+                    </div>
+                </div>
+
+                <div class="announcement-card">
+                    <div class="announcement-header">
+                        <div>
+                            <h3 class="announcement-title">Candidate Verification Period Extended</h3>
+                            <p class="announcement-content">Due to high demand, the candidate verification period has been extended by 48 hours. All candidates must complete verification by January 28, 2026.</p>
+                            <span class="announcement-type">Update</span>
+                        </div>
+                        <div class="announcement-date">Jan 25, 2026</div>
+                    </div>
+                </div>
+
+                <div class="announcement-card">
+                    <div class="announcement-header">
+                        <div>
+                            <h3 class="announcement-title">Committee Meeting Scheduled</h3>
+                            <p class="announcement-content">The Election Review Committee will hold a meeting on January 29, 2026 at 2:00 PM. All committee members are required to attend to discuss election procedures and candidate appeals.</p>
+                            <span class="announcement-type">Meeting</span>
+                        </div>
+                        <div class="announcement-date">Jan 24, 2026</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <a href="#" class="btn btn-primary">View All Announcements</a>
+                <a href="#" class="btn btn-secondary">Subscribe to Updates</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block content %}{% endblock %}
+{% block pagination %}
+
+{% endblock %}

@@ -1,0 +1,1034 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Committee Dispute Management - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+
+    .content-wrapper {
+        animation: fadeIn 0.6s ease-out;
+    }
+
+    .breadcrumb-nav {
+        margin-bottom: 20px;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .breadcrumb-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #0891b2;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        padding: 8px 16px;
+        background: rgba(8, 145, 178, 0.1);
+        border-radius: 6px;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(8, 145, 178, 0.2);
+    }
+
+    .breadcrumb-link:hover {
+        background: rgba(8, 145, 178, 0.15);
+        border-color: #0891b2;
+        transform: translateX(-2px);
+    }
+
+    .breadcrumb-link i {
+        font-size: 13px;
+    }
+
+    .page-title {
+        font-size: 36px;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .page-title i {
+        color: #ef4444;
+        font-size: 40px;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 16px;
+        margin-bottom: 32px;
+        animation: slideUp 0.6s ease-out 0.1s both;
+    }
+
+    .stat-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 22px;
+        text-align: center;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #ef4444 0%, #f97316 100%);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 12px 24px rgba(239, 68, 68, 0.15);
+        border-color: #ef4444;
+    }
+
+    .stat-value {
+        font-size: 32px;
+        font-weight: 700;
+        color: #ef4444;
+        margin-bottom: 6px;
+    }
+
+    .stat-label {
+        font-size: 12px;
+        color: #64748b;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+    }
+
+    .section-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 24px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        animation: slideUp 0.6s ease-out both;
+    }
+
+    .section-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0 0 20px 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-bottom: 2px solid #ef4444;
+        padding-bottom: 12px;
+    }
+
+    .section-title i {
+        color: #ef4444;
+        font-size: 22px;
+    }
+
+    .filter-controls {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+    }
+
+    .filter-btn {
+        padding: 8px 16px;
+        border: 1px solid #e2e8f0;
+        background: white;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #64748b;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .filter-btn.active {
+        background: #ef4444;
+        color: white;
+        border-color: #ef4444;
+    }
+
+    .filter-btn:hover {
+        border-color: #ef4444;
+        color: #ef4444;
+    }
+
+    .dispute-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-left: 3px solid #ef4444;
+        border-radius: 10px;
+        margin-bottom: 12px;
+        transition: all 0.3s ease;
+    }
+
+    .dispute-row:hover {
+        box-shadow: 0 6px 16px rgba(239, 68, 68, 0.12);
+        background: #ffffff;
+    }
+
+    .dispute-info {
+        flex: 1;
+    }
+
+    .dispute-id {
+        font-size: 12px;
+        color: #94a3b8;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        margin-bottom: 4px;
+    }
+
+    .dispute-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0 0 6px 0;
+    }
+
+    .dispute-meta {
+        font-size: 13px;
+        color: #64748b;
+        margin: 0;
+    }
+
+    .dispute-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .status-badge {
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        white-space: nowrap;
+    }
+
+    .status-open {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .status-in-progress {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .status-resolved {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .status-escalated {
+        background: #fce7f3;
+        color: #831843;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 8px;
+    }
+
+    .btn {
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: 1px solid transparent;
+        font-family: inherit;
+    }
+
+    .btn i {
+        font-size: 13px;
+    }
+
+    .btn-resolve {
+        background: #10b981;
+        color: white;
+        border: 1px solid #10b981;
+    }
+
+    .btn-resolve:hover {
+        background: #059669;
+        border-color: #059669;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        transform: translateY(-1px);
+    }
+
+    .btn-escalate {
+        background: #ef4444;
+        color: white;
+        border: 1px solid #ef4444;
+    }
+
+    .btn-escalate:hover {
+        background: #dc2626;
+        border-color: #dc2626;
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        transform: translateY(-1px);
+    }
+
+    .btn-comment {
+        background: #ffffff;
+        color: #0891b2;
+        border: 1px solid #0891b2;
+    }
+
+    .btn-comment:hover {
+        background: #ecf0ff;
+        box-shadow: 0 4px 12px rgba(8, 145, 178, 0.2);
+        transform: translateY(-1px);
+    }
+
+    .priority-high {
+        color: #dc2626;
+        font-weight: 700;
+    }
+
+    .priority-medium {
+        color: #f97316;
+        font-weight: 700;
+    }
+
+    .priority-low {
+        color: #22c55e;
+        font-weight: 700;
+    }
+
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 9999;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.5);
+        animation: fadeIn 0.3s ease;
+    }
+
+    .modal-content {
+        background-color: white;
+        margin: 5% auto;
+        padding: 30px;
+        border-radius: 12px;
+        width: 90%;
+        max-width: 600px;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+        animation: slideUp 0.3s ease;
+    }
+
+    .modal-header {
+        font-size: 20px;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 2px solid #ef4444;
+        padding-bottom: 12px;
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        font-size: 24px;
+        color: #64748b;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .modal-close:hover {
+        color: #0f172a;
+        transform: rotate(90deg);
+    }
+
+    .form-group {
+        margin-bottom: 16px;
+    }
+
+    .form-label {
+        display: block;
+        font-weight: 600;
+        color: #0f172a;
+        margin-bottom: 6px;
+        font-size: 13px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+        font-size: 14px;
+        font-family: inherit;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #ef4444;
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+    }
+
+    textarea.form-control {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    .modal-buttons {
+        display: flex;
+        gap: 12px;
+        margin-top: 24px;
+        justify-content: flex-end;
+    }
+
+    .btn-primary {
+        background: #ef4444;
+        color: white;
+        border: 1px solid #ef4444;
+        padding: 10px 24px;
+    }
+
+    .btn-primary:hover {
+        background: #dc2626;
+        border-color: #dc2626;
+    }
+
+    .btn-secondary {
+        background: white;
+        color: #ef4444;
+        border: 1px solid #ef4444;
+        padding: 10px 24px;
+    }
+
+    .btn-secondary:hover {
+        background: #fee2e2;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+        to {
+            opacity: 1;
+        }
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .page-title {
+            font-size: 24px;
+        }
+
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .dispute-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .dispute-actions {
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        .action-buttons {
+            width: 100%;
+        }
+
+        .btn {
+            flex: 1;
+            justify-content: center;
+        }
+
+        .modal-content {
+            width: 95%;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .page-title {
+            font-size: 20px;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .section-card {
+            padding: 16px;
+        }
+
+        .dispute-row {
+            padding: 12px;
+        }
+
+        .filter-controls {
+            flex-direction: column;
+        }
+
+        .filter-btn {
+            width: 100%;
+        }
+
+        .breadcrumb-link {
+            font-size: 12px;
+            padding: 6px 12px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block hero %}
+<div class="page-container" data-page="committee_dispute_management">
+    <div class="content-wrapper">
+        <!-- Navigation Breadcrumb -->
+        <div class="breadcrumb-nav">
+            <a href="{% url 'committee_dashboard' %}" class="breadcrumb-link">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+
+        <!-- Page Title -->
+        <h1 class="page-title">
+            <i class="fas fa-exclamation-triangle"></i> Dispute Management
+        </h1>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card" data-target="12">
+                <div class="stat-value">0</div>
+                <div class="stat-label">Open Disputes</div>
+            </div>
+            <div class="stat-card" data-target="5">
+                <div class="stat-value">0</div>
+                <div class="stat-label">In Progress</div>
+            </div>
+            <div class="stat-card" data-target="28">
+                <div class="stat-value">0</div>
+                <div class="stat-label">Resolved</div>
+            </div>
+            <div class="stat-card" data-target="2">
+                <div class="stat-value">0</div>
+                <div class="stat-label">Escalated</div>
+            </div>
+        </div>
+
+        <!-- Open Disputes Section -->
+        <div class="section-card">
+            <h2 class="section-title">
+                <i class="fas fa-triangle-exclamation"></i> Open Disputes
+            </h2>
+
+            <div class="filter-controls">
+                <button class="filter-btn active">All (12)</button>
+                <button class="filter-btn">High Priority (5)</button>
+                <button class="filter-btn">Medium Priority (4)</button>
+                <button class="filter-btn">Low Priority (3)</button>
+            </div>
+
+            <div class="dispute-row">
+                <div class="dispute-info">
+                    <div class="dispute-id">DSP-001</div>
+                    <h3 class="dispute-title">Candidate Ballot Access Issue</h3>
+                    <p class="dispute-meta">Filed by: Sarah Johnson | Date: Jan 25, 2026 | Priority: <span class="priority-high">HIGH</span></p>
+                </div>
+                <div class="dispute-actions">
+                    <span class="status-badge status-open">Open</span>
+                    <div class="action-buttons">
+                        <button class="btn btn-comment" onclick="openCommentModal('DSP-001')"><i class="fas fa-comment"></i> Comment</button>
+                        <button class="btn btn-resolve" onclick="resolveDispute(event, 'DSP-001')"><i class="fas fa-check"></i> Resolve</button>
+                        <button class="btn btn-escalate" onclick="escalateDispute(event, 'DSP-001')"><i class="fas fa-arrow-up"></i> Escalate</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dispute-row">
+                <div class="dispute-info">
+                    <div class="dispute-id">DSP-002</div>
+                    <h3 class="dispute-title">Vote Counting Discrepancy</h3>
+                    <p class="dispute-meta">Filed by: Michael Chen | Date: Jan 25, 2026 | Priority: <span class="priority-high">HIGH</span></p>
+                </div>
+                <div class="dispute-actions">
+                    <span class="status-badge status-open">Open</span>
+                    <div class="action-buttons">
+                        <button class="btn btn-comment" onclick="openCommentModal('DSP-002')"><i class="fas fa-comment"></i> Comment</button>
+                        <button class="btn btn-resolve" onclick="resolveDispute(event, 'DSP-002')"><i class="fas fa-check"></i> Resolve</button>
+                        <button class="btn btn-escalate" onclick="escalateDispute(event, 'DSP-002')"><i class="fas fa-arrow-up"></i> Escalate</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dispute-row">
+                <div class="dispute-info">
+                    <div class="dispute-id">DSP-003</div>
+                    <h3 class="dispute-title">Campaign Finance Violation Claim</h3>
+                    <p class="dispute-meta">Filed by: Emily Rodriguez | Date: Jan 24, 2026 | Priority: <span class="priority-medium">MEDIUM</span></p>
+                </div>
+                <div class="dispute-actions">
+                    <span class="status-badge status-open">Open</span>
+                    <div class="action-buttons">
+                        <button class="btn btn-comment" onclick="openCommentModal('DSP-003')"><i class="fas fa-comment"></i> Comment</button>
+                        <button class="btn btn-resolve" onclick="resolveDispute(event, 'DSP-003')"><i class="fas fa-check"></i> Resolve</button>
+                        <button class="btn btn-escalate" onclick="escalateDispute(event, 'DSP-003')"><i class="fas fa-arrow-up"></i> Escalate</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dispute-row">
+                <div class="dispute-info">
+                    <div class="dispute-id">DSP-004</div>
+                    <h3 class="dispute-title">Campaign Material Standards Violation</h3>
+                    <p class="dispute-meta">Filed by: David Park | Date: Jan 23, 2026 | Priority: <span class="priority-low">LOW</span></p>
+                </div>
+                <div class="dispute-actions">
+                    <span class="status-badge status-open">Open</span>
+                    <div class="action-buttons">
+                        <button class="btn btn-comment" onclick="openCommentModal('DSP-004')"><i class="fas fa-comment"></i> Comment</button>
+                        <button class="btn btn-resolve" onclick="resolveDispute(event, 'DSP-004')"><i class="fas fa-check"></i> Resolve</button>
+                        <button class="btn btn-escalate" onclick="escalateDispute(event, 'DSP-004')"><i class="fas fa-arrow-up"></i> Escalate</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- In Progress Section -->
+        <div class="section-card">
+            <h2 class="section-title">
+                <i class="fas fa-spinner"></i> In Progress Disputes
+            </h2>
+
+            <div class="dispute-row">
+                <div class="dispute-info">
+                    <div class="dispute-id">DSP-005</div>
+                    <h3 class="dispute-title">Vote Tally Review - Presidential Race</h3>
+                    <p class="dispute-meta">Assigned to: Committee Review Board | Since: Jan 24, 2026</p>
+                </div>
+                <div class="dispute-actions">
+                    <span class="status-badge status-in-progress">In Progress</span>
+                    <div class="action-buttons">
+                        <button class="btn btn-comment" onclick="openCommentModal('DSP-005')"><i class="fas fa-comment"></i> Comment</button>
+                        <button class="btn btn-resolve" onclick="resolveDispute(event, 'DSP-005')"><i class="fas fa-check"></i> Resolve</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dispute-row">
+                <div class="dispute-info">
+                    <div class="dispute-id">DSP-006</div>
+                    <h3 class="dispute-title">Campaign Ethics Investigation</h3>
+                    <p class="dispute-meta">Assigned to: Ethics Committee | Since: Jan 22, 2026</p>
+                </div>
+                <div class="dispute-actions">
+                    <span class="status-badge status-in-progress">In Progress</span>
+                    <div class="action-buttons">
+                        <button class="btn btn-comment" onclick="openCommentModal('DSP-006')"><i class="fas fa-comment"></i> Comment</button>
+                        <button class="btn btn-resolve" onclick="resolveDispute(event, 'DSP-006')"><i class="fas fa-check"></i> Resolve</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recently Resolved Section -->
+        <div class="section-card">
+            <h2 class="section-title">
+                <i class="fas fa-check-circle"></i> Recently Resolved (Last 5)
+            </h2>
+
+            <div class="dispute-row">
+                <div class="dispute-info">
+                    <div class="dispute-id">DSP-007</div>
+                    <h3 class="dispute-title">Duplicate Vote Registration</h3>
+                    <p class="dispute-meta">Resolved: Jan 25, 2026 | Resolution: System error corrected, duplicate removed</p>
+                </div>
+                <div class="dispute-actions">
+                    <span class="status-badge status-resolved">Resolved</span>
+                </div>
+            </div>
+
+            <div class="dispute-row">
+                <div class="dispute-info">
+                    <div class="dispute-id">DSP-008</div>
+                    <h3 class="dispute-title">Vote Format Technical Issue</h3>
+                    <p class="dispute-meta">Resolved: Jan 24, 2026 | Resolution: Software patch deployed</p>
+                </div>
+                <div class="dispute-actions">
+                    <span class="status-badge status-resolved">Resolved</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Comment Modal -->
+<div id="commentModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <span>Add Comment to <span id="modalDisputeId">DSP-001</span></span>
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Comment:</label>
+            <textarea class="form-control" id="commentText" placeholder="Enter your comment..."></textarea>
+        </div>
+        <div class="modal-buttons">
+            <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="submitComment()">Submit Comment</button>
+        </div>
+    </div>
+</div>
+
+<!-- Resolve Modal -->
+<div id="resolveModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <span>Resolve Dispute <span id="resolveDisputeId">DSP-001</span></span>
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Resolution Summary:</label>
+            <textarea class="form-control" id="resolutionText" placeholder="Describe how this dispute was resolved..."></textarea>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Resolution Status:</label>
+            <select class="form-control" id="resolutionStatus">
+                <option value="accepted">Dispute Accepted as Valid</option>
+                <option value="rejected">Dispute Rejected - No Merit</option>
+                <option value="partial">Partial Resolution - Shared Responsibility</option>
+            </select>
+        </div>
+        <div class="modal-buttons">
+            <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="submitResolution()">Resolve Dispute</button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+{% block content %}{% endblock %}
+{% block pagination %}{% endblock %}
+
+<script>
+    // ===== CONFIGURATION =====
+    const API_BASE_URL = '/api/committee/disputes';
+    let currentDisputeId = null;
+    let currentModalType = null;
+
+    // ===== UTILITY FUNCTIONS =====
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    const csrftoken = getCookie('csrftoken');
+
+    function showNotification(message, type = 'info') {
+        const notification = document.createElement('div');
+        notification.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 16px 24px;
+            background: ${type === 'success' ? '#10b981' : type === 'error' ? '#ef4444' : '#0891b2'};
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 10000;
+            animation: slideIn 0.3s ease;
+            font-weight: 600;
+            max-width: 400px;
+        `;
+        notification.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i> ${message}`;
+        document.body.appendChild(notification);
+
+        setTimeout(() => {
+            notification.style.animation = 'slideOut 0.3s ease';
+            setTimeout(() => notification.remove(), 300);
+        }, 5000);
+    }
+
+    function animateCounter(element, target) {
+        const increment = target / 60;
+        let current = 0;
+
+        function updateCounter() {
+            current += increment;
+            if (current >= target) {
+                element.textContent = target;
+            } else {
+                element.textContent = Math.floor(current);
+                requestAnimationFrame(updateCounter);
+            }
+        }
+        updateCounter();
+    }
+
+    // ===== MODAL FUNCTIONS =====
+    function openCommentModal(disputeId) {
+        currentDisputeId = disputeId;
+        currentModalType = 'comment';
+        document.getElementById('modalDisputeId').textContent = disputeId;
+        document.getElementById('commentModal').style.display = 'block';
+        document.getElementById('commentText').value = '';
+        document.getElementById('commentText').focus();
+    }
+
+    function openResolveModal(disputeId) {
+        currentDisputeId = disputeId;
+        currentModalType = 'resolve';
+        document.getElementById('resolveDisputeId').textContent = disputeId;
+        document.getElementById('resolveModal').style.display = 'block';
+        document.getElementById('resolutionText').value = '';
+        document.getElementById('resolutionStatus').value = 'accepted';
+    }
+
+    function closeModal() {
+        document.getElementById('commentModal').style.display = 'none';
+        document.getElementById('resolveModal').style.display = 'none';
+        currentDisputeId = null;
+        currentModalType = null;
+    }
+
+    // ===== DISPUTE ACTIONS =====
+    async function submitComment() {
+        const comment = document.getElementById('commentText').value.trim();
+        if (!comment) {
+            showNotification('Please enter a comment', 'error');
+            return;
+        }
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/${currentDisputeId}/comment/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken
+                },
+                body: JSON.stringify({ comment: comment })
+            });
+
+            if (!response.ok) throw new Error('Failed to submit comment');
+            
+            const data = await response.json();
+            if (data.success) {
+                showNotification('Comment added successfully!', 'success');
+                closeModal();
+                // Refresh dispute list
+                setTimeout(() => location.reload(), 1000);
+            } else {
+                throw new Error(data.message);
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            showNotification('Error adding comment: ' + error.message, 'error');
+        }
+    }
+
+    async function submitResolution() {
+        const resolution = document.getElementById('resolutionText').value.trim();
+        const status = document.getElementById('resolutionStatus').value;
+
+        if (!resolution) {
+            showNotification('Please enter a resolution summary', 'error');
+            return;
+        }
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/${currentDisputeId}/resolve/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken
+                },
+                body: JSON.stringify({ resolution: resolution, status: status })
+            });
+
+            if (!response.ok) throw new Error('Failed to resolve dispute');
+            
+            const data = await response.json();
+            if (data.success) {
+                showNotification('Dispute resolved successfully!', 'success');
+                closeModal();
+                setTimeout(() => location.reload(), 1000);
+            } else {
+                throw new Error(data.message);
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            showNotification('Error resolving dispute: ' + error.message, 'error');
+        }
+    }
+
+    async function resolveDispute(event, disputeId) {
+        event.preventDefault();
+        openResolveModal(disputeId);
+    }
+
+    async function escalateDispute(event, disputeId) {
+        event.preventDefault();
+        if (!confirm('Are you sure you want to escalate this dispute?')) return;
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/${disputeId}/escalate/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken
+                },
+                body: JSON.stringify({ action: 'escalate' })
+            });
+
+            if (!response.ok) throw new Error('Failed to escalate dispute');
+            
+            const data = await response.json();
+            if (data.success) {
+                showNotification('Dispute escalated successfully!', 'success');
+                setTimeout(() => location.reload(), 1000);
+            } else {
+                throw new Error(data.message);
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            showNotification('Error escalating dispute: ' + error.message, 'error');
+        }
+    }
+
+    // ===== INITIALIZATION =====
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Dispute Management Page Initialized');
+
+        // Animate stat cards
+        const statCards = document.querySelectorAll('.stat-card');
+        statCards.forEach(card => {
+            const target = parseInt(card.dataset.target);
+            const valueElement = card.querySelector('.stat-value');
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        animateCounter(valueElement, target);
+                        observer.unobserve(card);
+                    }
+                });
+            });
+
+            observer.observe(card);
+
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-6px) scale(1.02)';
+            });
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0) scale(1)';
+            });
+        });
+
+        // Filter button functionality
+        document.querySelectorAll('.filter-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+                this.classList.add('active');
+                console.log('Filtered by:', this.textContent);
+                showNotification('Filtering disputes...', 'info');
+            });
+        });
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const commentModal = document.getElementById('commentModal');
+            const resolveModal = document.getElementById('resolveModal');
+            if (event.target === commentModal) commentModal.style.display = 'none';
+            if (event.target === resolveModal) resolveModal.style.display = 'none';
+        };
+    });
+
+    // Add animation styles
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(400px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                opacity: 1;
+                transform: translateX(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(400px);
+            }
+        }
+    `;
+    document.head.appendChild(style);
+
+    // Export for testing
+    window.disputeAPI = {
+        comment: openCommentModal,
+        resolve: openResolveModal,
+        escalate: escalateDispute,
+        closeModal: closeModal
+    };
+</script>

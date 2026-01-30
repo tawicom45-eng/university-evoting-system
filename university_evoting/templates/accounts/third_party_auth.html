@@ -1,0 +1,103 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Third Party Authentication - University eVoting System</title>
+  <style>
+    :root {
+      --primary-green: #10b981;
+      --secondary-green: #059669;
+      --light-green: #ecfdf3;
+      --very-light-green: #f0faf6;
+      --background: #f8faf8;
+      --text: #065f46;
+      --text-light: #475569;
+      --border-color: #eef6ee;
+      --shadow: 0 10px 30px rgba(2, 6, 23, 0.06);
+      --transition: all 0.3s ease;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--background);
+      color: var(--text);
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <main id="main-content">
+    <style>
+  .tp-container{max-width:1100px;margin:36px auto;padding:28px;background:#fff;border-radius:12px;box-shadow:0 10px 30px rgba(2,6,23,.06);display:grid;grid-template-columns:1fr 420px;gap:28px}
+  .tp-hero{padding:8px}
+  .tp-hero h1{margin:0 0 12px;font-size:1.8rem}
+  .tp-hero p{color:#475569}
+  .providers{display:grid;gap:12px}
+  .provider{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:10px;border:1px solid #e6f4ee;background:linear-gradient(90deg,#fbfffdf,#f2faf5)}
+  .provider .left{display:flex;gap:12px;align-items:center}
+  .provider .icon{width:44px;height:44px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:#065f46;background:#ecfdf3}
+  .provider .meta{display:flex;flex-direction:column}
+  .provider .meta .name{font-weight:700}
+  .provider .actions{display:flex;gap:8px}
+  .btn{padding:10px 14px;border-radius:8px;border:0;cursor:pointer;text-decoration:none;color:#fff}
+  .btn-ghost{background:transparent;color:#065f46;border:1px solid rgba(6,95,70,.08)}
+  .btn-primary{background:linear-gradient(90deg,#10b981,#059669)}
+  @media(max-width:900px){.tp-container{grid-template-columns:1fr;}}
+    </style>
+
+    <div class="tp-container">
+  <section class="tp-hero">
+    <h1>Sign in with a provider</h1>
+    <p>Use an external identity provider for fast, secure access. You can also <a href="/accounts/login/">sign in here</a> if you already have an account.</p>
+
+    <div style="height:18px"></div>
+    <div class="providers">
+      <div class="provider">
+        <div class="left">
+          <div class="icon">SSO</div>
+          <div class="meta"><div class="name">University SSO</div><div class="desc">Sign in with campus credentials</div></div>
+        </div>
+        <div class="actions">
+          <a class="btn btn-primary" href="/accounts/authenticate/sso/">Use SSO</a>
+        </div>
+      </div>
+    </div>
+
+    <p style="margin-top:18px;color:#6b7280">Don't have an account? <a href="/accounts/register/">Register</a> • <a href="/accounts/forget-password/">Forgot password?</a></p>
+  </section>
+
+  <aside style="padding:12px">
+    <div style="border-radius:10px;padding:18px;background:#f8faf8;border:1px solid #eef6ee">
+      <h3 style="margin-top:0">Need help signing in?</h3>
+      <p style="color:#475569">If you can't sign in with a provider, use the standard login page:</p>
+      <p><a class="btn btn-primary" href="/accounts/login/">Sign in here</a></p>
+      <hr style="margin:14px 0;border-color:#eef6ee" />
+      <p style="color:#475569;font-size:0.95rem">Contact support at <a href="mailto:kiprutovictor39@gmail.com">kiprutovictor39@gmail.com</a> for provider configuration issues.</p>
+    </div>
+  </aside>
+</div>
+
+<!-- Contact details below the page -->
+<div style="max-width:1100px;margin:18px auto;padding:18px 24px;background:transparent;color:#0f172a;border-radius:10px;font-size:0.95rem">
+  <h4 style="margin:0 0 8px">Contact & Support</h4>
+  <p style="margin:0 0 6px">Email: <a href="mailto:kiprutovictor39@gmail.com">kiprutovictor39@gmail.com</a></p>
+  <p style="margin:0 0 6px">Phone: +254723484552</p>
+  <p style="margin:0 0 6px">Office Hours: Mon–Fri, 09:00–17:00</p>
+  <p style="margin:0;color:#6b7280">For SSO issues, include your campus username and a brief description of the problem.</p>
+</div>
+    </div>
+  </main>
+
+  <script src="{% static 'accounts/js/api_helpers.js' %}"></script>
+  <script src="{% static 'accounts/js/init_pages.js' %}"></script>
+</body>
+</html>
+

@@ -1,0 +1,526 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}SMS Verification - Identity Verification{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #00b359;
+        --secondary: #009d4d;
+        --light-bg: #e6f7f0;
+        --background: #f5f7fa;
+        --text: #1e293b;
+        --text-light: #64748b;
+        --error: #dc2626;
+        --warning: #f59e0b;
+        --success: #10b981;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background: var(--background);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    @keyframes slideInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .container {
+        max-width: 500px;
+        margin: 0 auto;
+        padding: 40px 20px;
+    }
+
+    .verification-card {
+        background: white;
+        border-radius: 12px;
+        padding: 40px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        animation: slideInUp 0.6s ease-out;
+        border-top: 4px solid var(--primary);
+    }
+
+    .phone-icon {
+        font-size: 2.5em;
+        margin-bottom: 15px;
+        color: var(--primary);
+    }
+
+    h1 {
+        font-size: 1.6em;
+        color: var(--text);
+        margin-bottom: 10px;
+        font-weight: 700;
+    }
+
+    .subtitle {
+        color: var(--text-light);
+        font-size: 0.95em;
+        margin-bottom: 30px;
+        line-height: 1.5;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--text);
+        font-weight: 600;
+        font-size: 0.95em;
+    }
+
+    .phone-input-wrapper {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .country-code {
+        background: #f3f4f6;
+        padding: 12px 12px;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        font-weight: 600;
+        color: var(--text);
+        white-space: nowrap;
+    }
+
+    input[type="tel"],
+    input[type="text"],
+    input[type="email"] {
+        width: 100%;
+        padding: 12px 16px;
+        border: 2px solid #e5e7eb;
+        border-radius: 8px;
+        font-size: 1em;
+        transition: border-color 0.3s, box-shadow 0.3s;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    input[type="tel"]:focus,
+    input[type="text"]:focus,
+    input[type="email"]:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(0, 179, 89, 0.1);
+    }
+
+    input[type="tel"]:invalid {
+        border-color: var(--error);
+    }
+
+    .format-hint {
+        font-size: 0.85em;
+        color: var(--text-light);
+        margin-top: 6px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .format-hint.error {
+        color: var(--error);
+    }
+
+    .format-hint.success {
+        color: var(--success);
+    }
+
+    .error-message {
+        background: #fee2e2;
+        color: var(--error);
+        padding: 12px;
+        border-radius: 6px;
+        border-left: 3px solid var(--error);
+        margin-bottom: 20px;
+        font-size: 0.9em;
+        display: none;
+    }
+
+    .error-message.show {
+        display: block;
+    }
+
+    .success-message {
+        background: #dcfce7;
+        color: var(--success);
+        padding: 12px;
+        border-radius: 6px;
+        border-left: 3px solid var(--success);
+        margin-bottom: 20px;
+        font-size: 0.9em;
+        display: none;
+    }
+
+    .success-message.show {
+        display: block;
+    }
+
+    .info-box {
+        background: var(--light-bg);
+        padding: 12px;
+        border-radius: 8px;
+        border-left: 3px solid var(--primary);
+        margin-bottom: 20px;
+        font-size: 0.9em;
+        color: var(--text);
+    }
+
+    .info-box strong {
+        color: var(--secondary);
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 30px;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        flex: 1;
+        min-width: 140px;
+        padding: 12px 24px;
+        border: none;
+        border-radius: 8px;
+        font-size: 1em;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+    }
+
+    .btn-primary {
+        background: var(--primary);
+        color: white;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+        background: var(--secondary);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 179, 89, 0.3);
+    }
+
+    .btn-primary:disabled {
+        background: #cbd5e1;
+        cursor: not-allowed;
+        opacity: 0.6;
+    }
+
+    .btn-secondary {
+        background: white;
+        color: var(--primary);
+        border: 2px solid var(--primary);
+    }
+
+    .btn-secondary:hover {
+        background: var(--light-bg);
+        transform: translateY(-2px);
+    }
+
+    .loading-spinner {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        border-top-color: white;
+        animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    .btn-primary.loading {
+        position: relative;
+        color: transparent;
+    }
+
+    .btn-primary.loading .spinner {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+    }
+
+    .provider-badge {
+        display: inline-block;
+        background: #f3f4f6;
+        color: var(--text);
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.85em;
+        font-weight: 600;
+        margin-top: 8px;
+    }
+
+    .provider-badge.safaricom { background: #ff6600; color: white; }
+    .provider-badge.airtel { background: #ff0000; color: white; }
+    .provider-badge.vodafone { background: #e4191d; color: white; }
+    .provider-badge.telkom { background: #ff6600; color: white; }
+    .provider-badge.equity { background: #ff4444; color: white; }
+
+    .back-link {
+        text-align: center;
+        margin-top: 20px;
+    }
+
+    .back-link a {
+        color: var(--primary);
+        text-decoration: none;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: color 0.3s;
+    }
+
+    .back-link a:hover {
+        color: var(--secondary);
+    }
+
+    @media (max-width: 600px) {
+        .verification-card {
+            padding: 30px 20px;
+        }
+
+        h1 {
+            font-size: 1.4em;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+            min-width: auto;
+        }
+
+        .phone-input-wrapper {
+            flex-direction: column;
+        }
+
+        .country-code {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block hero %}
+<div class="container">
+    <div class="verification-card">
+        <div class="phone-icon">📱</div>
+        <h1>SMS Verification</h1>
+        <p class="subtitle">Enter your Kenyan phone number to receive a verification code via SMS.</p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="{% if message.tags %}{{ message.tags }}{% endif %}-message show">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <div id="errorMessage" class="error-message"></div>
+        <div id="successMessage" class="success-message"></div>
+
+        <div class="info-box">
+            <strong>ℹ️ Note:</strong> We accept Kenyan phone numbers from major providers: Safaricom, Airtel, Vodafone, Telkom, and Equity.
+        </div>
+
+        <form id="smsVerificationForm" method="POST" action="{% url 'sms-send-code' %}" novalidate>
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="phoneNumber">Kenyan Phone Number</label>
+                <div class="phone-input-wrapper">
+                    <div class="country-code">🇰🇪 +254</div>
+                    <input 
+                        type="tel"
+                        id="phoneNumber"
+                        name="phone_number"
+                        placeholder="722 123 456"
+                        pattern="[0-9\s\-\(\)]+"
+                        required
+                        autocomplete="tel"
+                        inputmode="tel"
+                    />
+                </div>
+                <div class="format-hint" id="formatHint">
+                    ✓ Format: 0XXXXXXXXX or +254XXXXXXXXX
+                </div>
+                <div class="provider-badge" id="providerBadge" style="display: none;"></div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="sendCodeBtn">
+                    <span>Send Code via SMS</span>
+                </button>
+                <a href="{% url 'verify-identity' %}" class="btn btn-secondary">
+                    Back
+                </a>
+            </div>
+        </form>
+
+        <div class="back-link">
+            <a href="{% url 'verify-identity' %}">← Choose Different Method</a>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('smsVerificationForm');
+    const phoneInput = document.getElementById('phoneNumber');
+    const formatHint = document.getElementById('formatHint');
+    const providerBadge = document.getElementById('providerBadge');
+    const errorMessage = document.getElementById('errorMessage');
+    const successMessage = document.getElementById('successMessage');
+    const sendCodeBtn = document.getElementById('sendCodeBtn');
+
+    // Phone number validation and formatting
+    phoneInput.addEventListener('input', function() {
+        let value = this.value.trim();
+        
+        // Remove all non-numeric characters for processing
+        let cleaned = value.replace(/[^\d+]/g, '');
+        
+        if (!cleaned) {
+            formatHint.textContent = '✓ Format: 0XXXXXXXXX or +254XXXXXXXXX';
+            formatHint.classList.remove('error', 'success');
+            providerBadge.style.display = 'none';
+            return;
+        }
+
+        // Attempt to validate format
+        try {
+            // Check format
+            if (cleaned.startsWith('+254') && cleaned.length === 13) {
+                formatHint.innerHTML = '✓ Valid format: +254' + cleaned.slice(4);
+                formatHint.classList.remove('error');
+                formatHint.classList.add('success');
+                checkNetwork(cleaned);
+            } else if (cleaned.startsWith('254') && cleaned.length === 12) {
+                formatHint.innerHTML = '✓ Valid format: +' + cleaned;
+                formatHint.classList.remove('error');
+                formatHint.classList.add('success');
+                checkNetwork('+' + cleaned);
+            } else if (cleaned.startsWith('0') && cleaned.length === 10) {
+                let formatted = '+254' + cleaned.slice(1);
+                formatHint.innerHTML = '✓ Valid format: ' + formatted;
+                formatHint.classList.remove('error');
+                formatHint.classList.add('success');
+                checkNetwork(formatted);
+            } else if (cleaned.length > 0) {
+                formatHint.textContent = '✗ Invalid format';
+                formatHint.classList.remove('success');
+                formatHint.classList.add('error');
+                providerBadge.style.display = 'none';
+            }
+        } catch (e) {
+            formatHint.textContent = '✗ Invalid phone number';
+            formatHint.classList.remove('success');
+            formatHint.classList.add('error');
+            providerBadge.style.display = 'none';
+        }
+    });
+
+    function checkNetwork(phoneNumber) {
+        // Check against known Kenyan networks
+        const networks = {
+            '+25472': { name: 'Safaricom', class: 'safaricom' },
+            '+25473': { name: 'Safaricom', class: 'safaricom' },
+            '+25474': { name: 'Safaricom', class: 'safaricom' },
+            '+25475': { name: 'Safaricom', class: 'safaricom' },
+            '+25476': { name: 'Safaricom', class: 'safaricom' },
+            '+25477': { name: 'Safaricom', class: 'safaricom' },
+            '+25478': { name: 'Safaricom', class: 'safaricom' },
+            '+25479': { name: 'Safaricom', class: 'safaricom' },
+            '+25470': { name: 'Airtel', class: 'airtel' },
+            '+25474': { name: 'Vodafone', class: 'vodafone' },
+            '+25477': { name: 'Telkom', class: 'telkom' },
+            '+25479': { name: 'Equity', class: 'equity' },
+        };
+
+        for (const [prefix, network] of Object.entries(networks)) {
+            if (phoneNumber.startsWith(prefix)) {
+                providerBadge.textContent = network.name;
+                providerBadge.className = 'provider-badge ' + network.class;
+                providerBadge.style.display = 'inline-block';
+                return;
+            }
+        }
+
+        providerBadge.style.display = 'none';
+    }
+
+    // Form submission
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        let phoneNumber = phoneInput.value.trim();
+        
+        // Final validation
+        let cleaned = phoneNumber.replace(/[^\d+]/g, '');
+        if (!cleaned.startsWith('+254') && !cleaned.startsWith('254') && !cleaned.startsWith('0')) {
+            showError('Please enter a valid Kenyan phone number.');
+            return;
+        }
+
+        if ((cleaned.startsWith('+254') && cleaned.length !== 13) ||
+            (cleaned.startsWith('254') && cleaned.length !== 12) ||
+            (cleaned.startsWith('0') && cleaned.length !== 10)) {
+            showError('Phone number must be 10 digits (0XXXXXXXXX) or +254XXXXXXXXX format.');
+            return;
+        }
+
+        // Show loading state
+        sendCodeBtn.disabled = true;
+        sendCodeBtn.classList.add('loading');
+        sendCodeBtn.innerHTML = '<span class="spinner loading-spinner"></span>';
+
+        // Submit form (actual submission will happen)
+        setTimeout(() => {
+            form.submit();
+        }, 500);
+    });
+
+    function showError(message) {
+        errorMessage.textContent = message;
+        errorMessage.classList.add('show');
+        successMessage.classList.remove('show');
+        sendCodeBtn.disabled = false;
+        sendCodeBtn.classList.remove('loading');
+    }
+
+    function showSuccess(message) {
+        successMessage.textContent = message;
+        successMessage.classList.add('show');
+        errorMessage.classList.remove('show');
+    }
+
+    // Focus on input on load
+    phoneInput.focus();
+});
+</script>
+{% endblock %}
+
+{% block content %}{% endblock %}
+{% block pagination %}{% endblock %}

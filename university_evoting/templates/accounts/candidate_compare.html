@@ -1,0 +1,548 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Candidate Compare - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+
+    .content-wrapper {
+        animation: fadeIn 0.6s ease-out;
+    }
+
+    .page-header {
+        background: linear-gradient(135deg, var(--accent) 0%, #0d9488 50%, #0891b2 100%);
+        color: white;
+        padding: 60px 40px;
+        border-radius: 12px;
+        margin-bottom: 50px;
+        box-shadow: 0 8px 32px rgba(16, 185, 129, 0.3);
+        text-align: center;
+    }
+
+    .page-header h1 {
+        font-size: 42px;
+        margin: 0 0 12px 0;
+        font-weight: 700;
+    }
+
+    .page-header p {
+        font-size: 18px;
+        opacity: 0.98;
+        margin: 0;
+        font-weight: 500;
+    }
+
+    .comparison-intro {
+        background: white;
+        border: 2px solid var(--border);
+        border-radius: 14px;
+        padding: 32px;
+        margin-bottom: 40px;
+        animation: slideUp 0.6s ease-out 0.1s both;
+    }
+
+    .comparison-intro h2 {
+        color: var(--primary);
+        font-size: 26px;
+        margin: 0 0 16px 0;
+        font-weight: 700;
+    }
+
+    .comparison-intro p {
+        color: var(--text-secondary);
+        font-size: 15px;
+        line-height: 1.8;
+        margin: 0 0 20px 0;
+    }
+
+    .comparison-controls {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .comparison-table-wrapper {
+        background: white;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        margin-bottom: 40px;
+        animation: slideUp 0.6s ease-out 0.2s both;
+    }
+
+    .comparison-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 15px;
+    }
+
+    .comparison-table thead {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(8, 145, 178, 0.1) 100%);
+        border-bottom: 2px solid var(--border);
+    }
+
+    .comparison-table th {
+        padding: 24px;
+        text-align: left;
+        color: var(--primary);
+        font-weight: 700;
+        font-size: 16px;
+        border-right: 1px solid var(--border);
+    }
+
+    .comparison-table th:last-child {
+        border-right: none;
+    }
+
+    .comparison-table th:first-child {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(8, 145, 178, 0.08) 100%);
+        font-weight: 700;
+    }
+
+    .comparison-table td {
+        padding: 20px 24px;
+        border-right: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        color: var(--text-secondary);
+    }
+
+    .comparison-table td:last-child {
+        border-right: none;
+    }
+
+    .comparison-table tbody tr:hover {
+        background: rgba(16, 185, 129, 0.05);
+    }
+
+    .comparison-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .category-label {
+        font-weight: 700;
+        color: var(--primary);
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(8, 145, 178, 0.05) 100%);
+    }
+
+    .checkmark {
+        color: var(--accent);
+        font-weight: 700;
+        font-size: 18px;
+    }
+
+    .cross {
+        color: var(--error-red);
+        font-weight: 700;
+        font-size: 18px;
+    }
+
+    .candidate-header {
+        background: linear-gradient(135deg, var(--accent), #0d9488);
+        color: white;
+        font-weight: 700;
+        text-align: center;
+    }
+
+    .features-section {
+        margin-top: 50px;
+    }
+
+    .features-title {
+        color: var(--primary);
+        font-size: 28px;
+        font-weight: 700;
+        margin-bottom: 32px;
+        text-align: center;
+        padding-bottom: 16px;
+        border-bottom: 3px solid var(--accent);
+    }
+
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 24px;
+        animation: slideUp 0.6s ease-out 0.3s both;
+    }
+
+    .feature-card {
+        background: white;
+        border: 2px solid var(--border);
+        border-radius: 14px;
+        padding: 28px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .feature-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 5px;
+        background: linear-gradient(90deg, var(--accent) 0%, #0891b2 100%);
+    }
+
+    .feature-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 16px 32px rgba(16, 185, 129, 0.2);
+        border-color: var(--accent);
+    }
+
+    .feature-card a {
+        text-decoration: none;
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+        color: inherit;
+    }
+
+    .feature-icon {
+        font-size: 48px;
+        color: var(--accent);
+        margin-bottom: 16px;
+        width: 60px;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(8, 145, 178, 0.08));
+        border-radius: 12px;
+        transition: all 0.3s ease;
+    }
+
+    .feature-card:hover .feature-icon {
+        background: linear-gradient(135deg, var(--accent), #0d9488);
+        color: white;
+        transform: scale(1.1);
+    }
+
+    .feature-name {
+        color: var(--primary);
+        font-size: 18px;
+        font-weight: 700;
+        margin: 0 0 12px 0;
+    }
+
+    .feature-description {
+        color: var(--text-secondary);
+        font-size: 14px;
+        line-height: 1.6;
+        margin: 0 0 16px 0;
+        flex-grow: 1;
+    }
+
+    .feature-action {
+        color: var(--accent);
+        font-size: 14px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+        margin-top: auto;
+    }
+
+    .feature-card:hover .feature-action {
+        gap: 12px;
+        color: #0d9488;
+    }
+
+    .feature-action::after {
+        content: '→';
+        transition: transform 0.3s ease;
+    }
+
+    .feature-card:hover .feature-action::after {
+        transform: translateX(4px);
+    }
+
+    .btn {
+        display: inline-block;
+        padding: 12px 24px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 15px;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: none;
+        text-align: center;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--accent) 0%, #0d9488 100%);
+        color: white;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-secondary {
+        background: white;
+        color: var(--accent);
+        border: 2px solid var(--accent);
+    }
+
+    .btn-secondary:hover {
+        background: rgba(16, 185, 129, 0.1);
+        transform: translateY(-2px);
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .page-container {
+            padding: 20px 12px;
+        }
+
+        .page-header {
+            padding: 40px 24px;
+        }
+
+        .page-header h1 {
+            font-size: 32px;
+        }
+
+        .page-header p {
+            font-size: 16px;
+        }
+
+        .comparison-table-wrapper {
+            overflow-x: auto;
+        }
+
+        .comparison-table {
+            font-size: 13px;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 16px 12px;
+        }
+
+        .comparison-table th {
+            font-size: 14px;
+        }
+
+        .features-grid {
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .features-title {
+            font-size: 24px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .page-header h1 {
+            font-size: 26px;
+        }
+
+        .page-header p {
+            font-size: 14px;
+        }
+
+        .comparison-table {
+            font-size: 12px;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 12px 8px;
+        }
+
+        .features-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .comparison-controls {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block hero %}
+<div class="page-container" data-page="candidate_compare">
+    <div class="content-wrapper">
+        <div class="page-header">
+            <h1>Candidate Comparison Tool</h1>
+            <p>Make informed decisions by comparing candidates across key criteria</p>
+        </div>
+        
+        <div class="comparison-intro">
+            <h2>Compare Candidates Side-by-Side</h2>
+            <p>Use this comprehensive comparison tool to evaluate candidates across multiple dimensions including their positions on key issues, experience, endorsements, and platform priorities. This data-driven approach helps you make the most informed voting decision possible.</p>
+            <div class="comparison-controls">
+                <a href="#" class="btn btn-primary">Select Candidates</a>
+                <a href="#" class="btn btn-secondary">View Detailed Platforms</a>
+            </div>
+        </div>
+
+        <!-- Comparison Table -->
+        <div class="comparison-table-wrapper">
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Criteria</th>
+                        <th class="candidate-header">Candidate A</th>
+                        <th class="candidate-header">Candidate B</th>
+                        <th class="candidate-header">Candidate C</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="category-label">Years of Experience</td>
+                        <td>8+ years</td>
+                        <td>5+ years</td>
+                        <td>10+ years</td>
+                    </tr>
+                    <tr>
+                        <td class="category-label">Education Level</td>
+                        <td>Master's Degree</td>
+                        <td>Bachelor's Degree</td>
+                        <td>Master's Degree</td>
+                    </tr>
+                    <tr>
+                        <td class="category-label">Campus Involvement</td>
+                        <td><span class="checkmark">✓</span></td>
+                        <td><span class="checkmark">✓</span></td>
+                        <td><span class="checkmark">✓</span></td>
+                    </tr>
+                    <tr>
+                        <td class="category-label">Student Rights Advocacy</td>
+                        <td><span class="checkmark">✓</span></td>
+                        <td><span class="checkmark">✓</span></td>
+                        <td><span class="checkmark">✓</span></td>
+                    </tr>
+                    <tr>
+                        <td class="category-label">Academic Integrity Support</td>
+                        <td><span class="checkmark">✓</span></td>
+                        <td><span class="cross">✗</span></td>
+                        <td><span class="checkmark">✓</span></td>
+                    </tr>
+                    <tr>
+                        <td class="category-label">Campus Safety Focus</td>
+                        <td><span class="checkmark">✓</span></td>
+                        <td><span class="checkmark">✓</span></td>
+                        <td><span class="checkmark">✓</span></td>
+                    </tr>
+                    <tr>
+                        <td class="category-label">Financial Transparency</td>
+                        <td><span class="checkmark">✓</span></td>
+                        <td><span class="checkmark">✓</span></td>
+                        <td><span class="cross">✗</span></td>
+                    </tr>
+                    <tr>
+                        <td class="category-label">Community Engagement</td>
+                        <td><span class="checkmark">✓</span></td>
+                        <td><span class="checkmark">✓</span></td>
+                        <td><span class="checkmark">✓</span></td>
+                    </tr>
+                    <tr>
+                        <td class="category-label">Endorsements Count</td>
+                        <td>24</td>
+                        <td>18</td>
+                        <td>31</td>
+                    </tr>
+                    <tr>
+                        <td class="category-label">Public Speaking Experience</td>
+                        <td>Extensive</td>
+                        <td>Moderate</td>
+                        <td>Extensive</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Features Section -->
+        <div class="features-section">
+            <h2 class="features-title">Comparison Features</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <a href="#detailed-metrics">
+                        <div class="feature-icon"><i class="fas fa-chart-bar"></i></div>
+                        <h3 class="feature-name">Detailed Metrics</h3>
+                        <p class="feature-description">Compare candidates across 20+ different evaluation criteria including experience, education level, leadership skills, and key qualifications.</p>
+                        <span class="feature-action">View Metrics</span>
+                    </a>
+                </div>
+                <div class="feature-card">
+                    <a href="#issue-breakdown">
+                        <div class="feature-icon"><i class="fas fa-bullseye"></i></div>
+                        <h3 class="feature-name">Issue Breakdown</h3>
+                        <p class="feature-description">See exactly where each candidate stands on 15+ key issues that matter to students and the university community.</p>
+                        <span class="feature-action">View Issues</span>
+                    </a>
+                </div>
+                <div class="feature-card">
+                    <a href="#track-record">
+                        <div class="feature-icon"><i class="fas fa-chart-line"></i></div>
+                        <h3 class="feature-name">Track Record</h3>
+                        <p class="feature-description">Review each candidate's past accomplishments, projects completed, and measurable community impact over their career.</p>
+                        <span class="feature-action">View Record</span>
+                    </a>
+                </div>
+                <div class="feature-card">
+                    <a href="#endorsements">
+                        <div class="feature-icon"><i class="fas fa-handshake"></i></div>
+                        <h3 class="feature-name">Endorsements</h3>
+                        <p class="feature-description">See who has endorsed each candidate and read why. Get perspectives from faculty, staff, and student organizations.</p>
+                        <span class="feature-action">View Endorsements</span>
+                    </a>
+                </div>
+                <div class="feature-card">
+                    <a href="#statements">
+                        <div class="feature-icon"><i class="fas fa-comments"></i></div>
+                        <h3 class="feature-name">Statement Analysis</h3>
+                        <p class="feature-description">Read full campaign statements and detailed position papers from each candidate on critical issues and their vision.</p>
+                        <span class="feature-action">Read Statements</span>
+                    </a>
+                </div>
+                <div class="feature-card">
+                    <a href="#achievements">
+                        <div class="feature-icon"><i class="fas fa-trophy"></i></div>
+                        <h3 class="feature-name">Achievements</h3>
+                        <p class="feature-description">Compare the verified achievements, awards, and recognitions each candidate has earned in their respective fields and roles.</p>
+                        <span class="feature-action">View Achievements</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block content %}{% endblock %}
+{% block pagination %}{% endblock %}

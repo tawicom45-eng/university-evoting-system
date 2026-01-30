@@ -1,0 +1,423 @@
+{% extends "accounts/univote_base_modern.html" %}
+{% load static %}
+
+{% block title %}Voting Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+  :root {
+    --vp-bg: #0f172a;
+    --vp-card: #111827;
+    --vp-muted: #94a3b8;
+    --vp-accent: #10b981;
+    --vp-danger: #f43f5e;
+  }
+  body { background: linear-gradient(135deg, #0b1220 0%, #0f172a 40%, #0b1220 100%); color: #e2e8f0; }
+  .vp-shell { min-height: 100vh; display: flex; flex-direction: column; gap: 18px; padding: 18px; }
+  .vp-header {
+    background: var(--vp-card);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+  }
+  .vp-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: 0.5px; font-size: 18px; }
+  .vp-pill { padding: 6px 10px; border-radius: 999px; background: rgba(16,185,129,0.14); color: #a7f3d0; font-weight: 700; font-size: 11px; }
+  .vp-spacer { flex: 1; }
+  .vp-actions { display: flex; align-items: center; gap: 10px; }
+  .vp-icon-btn {
+    position: relative;
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(255,255,255,0.04);
+    color: #e2e8f0;
+    display: grid; place-items: center;
+    transition: all 0.2s ease;
+  }
+  .vp-icon-btn:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.14); transform: translateY(-1px); }
+  .vp-badge {
+    position: absolute; top: 6px; right: 6px;
+    min-width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--vp-danger);
+    color: white;
+    font-size: 10px;
+    display: grid; place-items: center;
+    padding: 0 4px;
+  }
+  .vp-profile {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 6px 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .vp-profile:hover { border-color: rgba(255,255,255,0.14); }
+  .vp-avatar {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #34d399, #06b6d4);
+    color: #0b1220;
+    font-weight: 800;
+    display: grid; place-items: center;
+    text-transform: uppercase;
+  }
+  .vp-name { font-weight: 700; line-height: 1.2; }
+  .vp-role { font-size: 12px; color: var(--vp-muted); }
+  .vp-dropdown {
+    position: absolute; right: 0; top: 52px;
+    background: #0b1220;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    min-width: 220px;
+    padding: 8px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+    display: none;
+    z-index: 50;
+  }
+  .vp-dropdown.show { display: block; }
+  .vp-dropdown a {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: 10px;
+    color: #e2e8f0; text-decoration: none; font-weight: 600;
+  }
+  .vp-dropdown a:hover { background: rgba(255,255,255,0.05); }
+  .vp-main {
+    background: rgba(17,24,39,0.7);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 18px 30px rgba(0,0,0,0.35);
+  }
+  /* Minimal pop modal */
+  .vp-modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(15,23,42,0.65);
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 2500;
+  }
+  .vp-modal-overlay.show { display: flex; }
+  .vp-modal {
+    width: 420px;
+    background: #fff;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.25);
+  }
+  .vp-modal-header {
+    background: #e7f5ef;
+    padding: 14px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+    color: #0f172a;
+  }
+  .vp-modal-header h3 { margin: 0; font-weight: 800; font-size: 17px; display: flex; align-items: center; gap: 10px; }
+  .vp-modal-body {
+    padding: 30px 20px;
+    text-align: center;
+    color: #475569;
+    background: #fff;
+  }
+  .vp-modal-close {
+    border: none; background: transparent; color: #0f172a; cursor: pointer; font-size: 16px;
+  }
+</style>
+
+<!-- Notification popup template -->
+<template id="vpNotificationPopup">
+  <div class="vp-notify-overlay" style="position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:flex-end;padding:18px;z-index:2000;pointer-events:none;">
+    <div class="vp-notify" style="pointer-events:auto;width:360px;max-height:540px;background:#fff;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,0.15);overflow:hidden;display:flex;flex-direction:column;">
+      <div style="padding:14px 16px;background:linear-gradient(135deg,#0ea5e9,#10b981);color:#fff;display:flex;align-items:center;justify-content:space-between;">
+        <div style="font-weight:800;">Notifications</div>
+        <div style="min-width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,0.2);display:grid;place-items:center;font-weight:800;" id="vpNotifyCount">0</div>
+      </div>
+      <div id="vpNotifyList" style="padding:12px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;">
+      </div>
+      <div style="display:flex;gap:8px;padding:12px;background:#f8fafc;border-top:1px solid #e2e8f0;">
+        <button id="vpMarkAllRead" style="flex:1;padding:10px 12px;border:none;border-radius:10px;background:#e2e8f0;font-weight:700;color:#0f172a;cursor:pointer;">Mark All Read</button>
+        <a href="/accounts/notifications/" style="flex:1;text-align:center;padding:10px 12px;border-radius:10px;background:#0ea5e9;color:white;font-weight:700;text-decoration:none;">View All</a>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- Simple modals for notifications & messages -->
+<div class="vp-modal-overlay" id="vpModalNotify">
+  <div class="vp-modal">
+    <div class="vp-modal-header">
+      <h3><i class="fas fa-bell"></i> Election Notifications</h3>
+      <button class="vp-modal-close" data-close="#vpModalNotify">&times;</button>
+    </div>
+    <div class="vp-modal-body" id="vpModalNotifyBody">
+      No notifications.
+    </div>
+  </div>
+ </div>
+
+<div class="vp-modal-overlay" id="vpModalMessages">
+  <div class="vp-modal">
+    <div class="vp-modal-header">
+      <h3><i class="fas fa-envelope"></i> Messages</h3>
+      <button class="vp-modal-close" data-close="#vpModalMessages">&times;</button>
+    </div>
+    <div class="vp-modal-body" id="vpModalMessagesBody">
+      No messages.
+    </div>
+  </div>
+</div>
+
+<!-- Messages popup template -->
+<template id="vpMessagePopup">
+  <div class="vp-notify-overlay" style="position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:flex-end;padding:18px;z-index:2000;pointer-events:none;">
+    <div class="vp-notify" style="pointer-events:auto;width:380px;max-height:540px;background:#fff;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,0.15);overflow:hidden;display:flex;flex-direction:column;">
+      <div style="padding:14px 16px;background:linear-gradient(135deg,#3b82f6,#6366f1);color:#fff;display:flex;align-items:center;justify-content:space-between;">
+        <div style="font-weight:800;">Messages</div>
+        <div style="min-width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,0.2);display:grid;place-items:center;font-weight:800;" id="vpMsgCount">0</div>
+      </div>
+      <div id="vpMsgList" style="padding:12px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;">
+      </div>
+      <div style="display:flex;gap:8px;padding:12px;background:#f8fafc;border-top:1px solid #e2e8f0;">
+        <button id="vpMarkMsgRead" style="flex:1;padding:10px 12px;border:none;border-radius:10px;background:#e2e8f0;font-weight:700;color:#0f172a;cursor:pointer;">Mark All Read</button>
+        <a href="/accounts/messages/" style="flex:1;text-align:center;padding:10px 12px;border-radius:10px;background:#3b82f6;color:white;font-weight:700;text-decoration:none;">Inbox</a>
+      </div>
+    </div>
+  </div>
+</template>
+{% endblock %}
+
+{% block content %}
+<div class="vp-shell">
+  <header class="vp-header">
+    <div class="vp-brand">
+      <i class="fas fa-vote-yea"></i>
+      <span>eVoting Portal</span>
+      <span class="vp-pill">Live</span>
+    </div>
+
+    <div class="vp-spacer"></div>
+
+    <div class="vp-actions">
+      <button class="vp-icon-btn" id="btnNotifications" aria-label="Notifications">
+        <i class="fas fa-bell"></i>
+        <span class="vp-badge" id="notifBadge">3</span>
+      </button>
+      <button class="vp-icon-btn" id="btnMessages" aria-label="Messages">
+        <i class="fas fa-envelope"></i>
+        <span class="vp-badge" id="msgBadge">5</span>
+      </button>
+      <div class="vp-profile" id="profileToggle">
+        <div class="vp-avatar" id="profileAvatar">JD</div>
+        <div>
+          <div class="vp-name" id="profileName">John Doe</div>
+          <div class="vp-role" id="profileRole">Student</div>
+        </div>
+        <i class="fas fa-chevron-down" style="color: var(--vp-muted);"></i>
+        <div class="vp-dropdown" id="profileMenu">
+          <a href="/accounts/profile/"><i class="fas fa-user"></i>Profile</a>
+          <a href="/accounts/notifications/"><i class="fas fa-bell"></i>Notifications</a>
+          <a href="/accounts/messages/"><i class="fas fa-envelope"></i>Messages</a>
+          <a href="/accounts/logout/"><i class="fas fa-sign-out-alt"></i>Sign out</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="vp-main">
+    {% block voting_content %}
+    <!-- Page-specific voting content goes here -->
+    {% endblock %}
+  </main>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (() => {
+    const profileToggle = document.getElementById('profileToggle');
+    const profileMenu = document.getElementById('profileMenu');
+    const notifBadge = document.getElementById('notifBadge');
+    const msgBadge = document.getElementById('msgBadge');
+
+    if (profileToggle && profileMenu) {
+      profileToggle.addEventListener('click', () => {
+        profileMenu.classList.toggle('show');
+      });
+      document.addEventListener('click', (e) => {
+        if (!profileToggle.contains(e.target)) profileMenu.classList.remove('show');
+      });
+    }
+
+    // Simple mock to clear badges on click
+    const clearBadge = (badge) => { if (badge) badge.style.display = 'none'; };
+    document.getElementById('btnNotifications')?.addEventListener('click', () => clearBadge(notifBadge));
+    document.getElementById('btnMessages')?.addEventListener('click', () => clearBadge(msgBadge));
+  })();
+
+  // Notifications popup (bell click)
+  (() => {
+    const sampleNotifications = [
+      { title: 'Election Started', desc: 'Student Representative election is now open', ago: '5m ago', color: '#d1fae5' },
+      { title: 'System Update', desc: 'Voting system maintenance completed successfully', ago: '30m ago', color: '#e0f2fe' },
+      { title: 'Security Alert', desc: 'Your password was changed from a new location', ago: '2h ago', color: '#fee2e2' },
+      { title: 'Voting Reminder', desc: 'Only 2 hours left to vote in Committee election', ago: '4h ago', color: '#ecfdf3' },
+      { title: 'Unusual Activity Detected', desc: 'Multiple failed login attempts on your account', ago: '1d ago', color: '#fef3c7' }
+    ];
+
+    function renderPopup(notifs) {
+      const tpl = document.getElementById('vpNotificationPopup');
+      if (!tpl) return;
+      const overlay = tpl.content.firstElementChild.cloneNode(true);
+      const list = overlay.querySelector('#vpNotifyList');
+      const count = overlay.querySelector('#vpNotifyCount');
+      const markBtn = overlay.querySelector('#vpMarkAllRead');
+
+      count.textContent = notifs.length;
+      notifs.forEach(n => {
+        const item = document.createElement('div');
+        item.style.display = 'grid';
+        item.style.gridTemplateColumns = '48px 1fr';
+        item.style.gap = '10px';
+        item.style.padding = '10px';
+        item.style.border = '1px solid #e2e8f0';
+        item.style.borderRadius = '12px';
+        item.style.background = '#f8fafc';
+
+        const icon = document.createElement('div');
+        icon.style.width = '100%';
+        icon.style.height = '48px';
+        icon.style.borderRadius = '12px';
+        icon.style.background = n.color;
+        icon.style.display = 'grid';
+        icon.style.placeItems = 'center';
+        icon.innerHTML = '<i class="fas fa-bell" style="color:#0f172a"></i>';
+
+        const body = document.createElement('div');
+        body.innerHTML = `<div style="font-weight:800;color:#0f172a;">${n.title}</div>
+                          <div style="color:#475569;font-size:13px;margin:2px 0 4px;">${n.desc}</div>
+                          <div style="color:#94a3b8;font-size:12px;">${n.ago}</div>`;
+        item.append(icon, body);
+        list.appendChild(item);
+      });
+
+      markBtn.addEventListener('click', () => {
+        list.querySelectorAll('div').forEach(div => div.style.opacity = 0.5);
+        count.textContent = '0';
+      });
+
+      document.body.appendChild(overlay);
+      function close(e){
+        if (!overlay.contains(e.target) || e.target.classList.contains('vp-notify-overlay')) {
+          overlay.remove();
+          document.removeEventListener('click', close);
+        }
+      }
+      setTimeout(()=>document.addEventListener('click', close), 0);
+    }
+
+    const triggers = [document.getElementById('btnNotifications'), document.getElementById('vhNotifBtn')];
+    triggers.forEach(btn => {
+      if (btn) btn.addEventListener('click', (e)=>{
+        e.stopPropagation();
+        renderPopup(sampleNotifications);
+        // also show minimal modal requested
+        document.getElementById('vpModalNotify')?.classList.add('show');
+      });
+    });
+  })();
+
+  // Messages popup (envelope click)
+  (() => {
+    const sampleMessages = [
+      { from: 'Elections Office', subject: 'Reminder: Presidential debate tonight', preview: 'Join the live stream at 7pm...', ago: '1h ago', color: '#e0f2fe' },
+      { from: 'Registrar', subject: 'Voter eligibility confirmed', preview: 'You are cleared to vote in all active elections.', ago: '3h ago', color: '#ecfdf3' },
+      { from: 'Security', subject: 'New login from Chrome', preview: 'If this wasn’t you, update your password.', ago: '5h ago', color: '#fee2e2' },
+      { from: 'Campaign Update', subject: 'Candidate forum replay', preview: 'Watch the recorded Q&A with candidates.', ago: '1d ago', color: '#fef3c7' }
+    ];
+
+    function renderMsgPopup(items){
+      const tpl = document.getElementById('vpMessagePopup');
+      if (!tpl) return;
+      const overlay = tpl.content.firstElementChild.cloneNode(true);
+      const list = overlay.querySelector('#vpMsgList');
+      const count = overlay.querySelector('#vpMsgCount');
+      const markBtn = overlay.querySelector('#vpMarkMsgRead');
+
+      count.textContent = items.length;
+      items.forEach(m => {
+        const item = document.createElement('div');
+        item.style.display = 'grid';
+        item.style.gridTemplateColumns = '44px 1fr';
+        item.style.gap = '10px';
+        item.style.padding = '10px';
+        item.style.border = '1px solid #e2e8f0';
+        item.style.borderRadius = '12px';
+        item.style.background = '#f8fafc';
+
+        const avatar = document.createElement('div');
+        avatar.style.width = '100%';
+        avatar.style.height = '44px';
+        avatar.style.borderRadius = '12px';
+        avatar.style.background = m.color;
+        avatar.style.display = 'grid';
+        avatar.style.placeItems = 'center';
+        avatar.innerHTML = `<span style="font-weight:800;color:#0f172a;font-size:14px;">${m.from.slice(0,2).toUpperCase()}</span>`;
+
+        const body = document.createElement('div');
+        body.innerHTML = `<div style="font-weight:800;color:#0f172a;">${m.subject}</div>
+                          <div style="color:#475569;font-size:13px;margin:2px 0 4px;">${m.preview}</div>
+                          <div style="color:#94a3b8;font-size:12px;">${m.ago} · ${m.from}</div>`;
+
+        item.append(avatar, body);
+        list.appendChild(item);
+      });
+
+      markBtn.addEventListener('click', () => {
+        list.querySelectorAll('div').forEach(div => div.style.opacity = 0.5);
+        count.textContent = '0';
+      });
+
+      document.body.appendChild(overlay);
+      function close(e){
+        if (!overlay.contains(e.target) || e.target.classList.contains('vp-notify-overlay')) {
+          overlay.remove();
+          document.removeEventListener('click', close);
+        }
+      }
+      setTimeout(()=>document.addEventListener('click', close), 0);
+    }
+
+    const triggers = [document.getElementById('btnMessages'), document.getElementById('vhMsgBtn')];
+    triggers.forEach(btn => {
+      if (btn) btn.addEventListener('click', (e)=>{
+        e.stopPropagation();
+        renderMsgPopup(sampleMessages);
+        document.getElementById('vpModalMessages')?.classList.add('show');
+      });
+    });
+  })();
+
+  // Modal close handlers
+  (() => {
+    const overlays = [document.getElementById('vpModalNotify'), document.getElementById('vpModalMessages')];
+    overlays.forEach(ov => {
+      if (!ov) return;
+      ov.addEventListener('click', (e)=> {
+        if (e.target === ov) ov.classList.remove('show');
+      });
+    });
+    document.querySelectorAll('.vp-modal-close').forEach(btn=>{
+      btn.addEventListener('click', (e)=>{
+        const target = btn.getAttribute('data-close');
+        if (target) document.querySelector(target)?.classList.remove('show');
+        else btn.closest('.vp-modal-overlay')?.classList.remove('show');
+      });
+    });
+  })();
+</script>
+{% endblock %}

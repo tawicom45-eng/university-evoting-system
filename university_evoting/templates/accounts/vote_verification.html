@@ -1,0 +1,711 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Vote Verification - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+:root {
+    --primary-green: #00b359;
+    --secondary-green: #009d4d;
+    --dark-green: #007a3d;
+    --light-green: #e6f7f0;
+    --very-light-green: #f0faf6;
+    --background: #f5f7fa;
+    --text: #1e293b;
+    --text-light: #64748b;
+    --border-color: #e2e8f0;
+    --success: #10b981;
+    --error: #ef4444;
+    --warning: #f59e0b;
+    --info: #3b82f6;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--background);
+    color: var(--text);
+    line-height: 1.6;
+}
+
+@keyframes slideInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes checkmark {
+    0% { transform: scale(0); opacity: 0; }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+.container {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 40px 20px;
+}
+
+#notificationContainer {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1000;
+    max-width: 400px;
+}
+
+.verification-card {
+    background: white;
+    border-radius: 16px;
+    padding: 50px;
+    box-shadow: var(--shadow);
+    border-top: 4px solid var(--primary-green);
+    animation: slideInUp 0.6s ease-out;
+}
+
+.verification-header {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.verification-icon {
+    width: 120px;
+    height: 120px;
+    background: var(--primary-green);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3em;
+    color: white;
+    margin: 0 auto 25px;
+    animation: checkmark 0.8s ease-out;
+}
+
+.verification-title {
+    font-size: 2em;
+    color: var(--text);
+    margin-bottom: 10px;
+    font-weight: 700;
+}
+
+.verification-subtitle {
+    font-size: 1em;
+    color: var(--text-light);
+}
+
+.receipt-id-section {
+    background: linear-gradient(135deg, var(--light-green) 0%, var(--very-light-green) 100%);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 25px;
+    text-align: center;
+}
+
+.receipt-id-label {
+    font-size: 0.85em;
+    color: var(--primary-green);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.receipt-id-value {
+    font-size: 1.5em;
+    color: var(--text);
+    font-weight: 700;
+    font-family: 'Courier New', monospace;
+    letter-spacing: 2px;
+}
+
+.verification-details {
+    background: linear-gradient(135deg, var(--light-green) 0%, var(--very-light-green) 100%);
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 25px;
+}
+
+.detail-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(0, 179, 89, 0.1);
+}
+
+.detail-item:last-child {
+    border-bottom: none;
+}
+
+.detail-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    color: var(--primary-green);
+}
+
+.detail-icon {
+    font-size: 1.2em;
+}
+
+.detail-value {
+    color: var(--text);
+    font-weight: 500;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.85em;
+    font-weight: 600;
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--primary-green);
+}
+
+.action-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.btn {
+    padding: 16px 20px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.95em;
+    font-weight: 600;
+    transition: var(--transition);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+}
+
+.btn-primary {
+    background: var(--primary-green);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: var(--secondary-green);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(0, 179, 89, 0.2);
+}
+
+.btn-secondary {
+    background: white;
+    color: var(--primary-green);
+    border: 2px solid var(--primary-green);
+}
+
+.btn-secondary:hover {
+    background: var(--light-green);
+    transform: translateY(-3px);
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.notification {
+    padding: 14px 18px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    animation: slideInUp 0.3s ease-out;
+}
+
+.notification.success {
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--primary-green);
+    border-left: 4px solid var(--primary-green);
+}
+
+.notification.error {
+    background: rgba(239, 68, 68, 0.15);
+    color: #991b1b;
+    border-left: 4px solid var(--error);
+}
+
+.notification.info {
+    background: rgba(59, 130, 246, 0.15);
+    color: #1e40af;
+    border-left: 4px solid var(--info);
+}
+
+.info-box {
+    background: linear-gradient(135deg, var(--light-green) 0%, var(--very-light-green) 100%);
+    border-left: 4px solid var(--primary-green);
+    border-radius: 10px;
+    padding: 20px;
+}
+
+.info-box h3 {
+    color: var(--primary-green);
+    margin-bottom: 10px;
+    font-size: 1em;
+}
+
+.info-box p {
+    color: var(--text-light);
+    font-size: 0.95em;
+    line-height: 1.5;
+}
+
+.info-box a {
+    color: var(--primary-green);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.info-box a:hover {
+    text-decoration: underline;
+}
+
+.checkmark-list {
+    list-style: none;
+}
+
+.checkmark-list li {
+    padding: 8px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-light);
+    font-size: 0.95em;
+}
+
+.checkmark-list li:before {
+    content: '✓';
+    color: var(--primary-green);
+    font-weight: 700;
+    font-size: 1.2em;
+}
+
+@media (max-width: 600px) {
+    .container {
+        padding: 20px 15px;
+    }
+
+    .verification-card {
+        padding: 30px 20px;
+    }
+
+    .verification-title {
+        font-size: 1.5em;
+    }
+
+    .action-buttons {
+        grid-template-columns: 1fr;
+    }
+
+    #notificationContainer {
+        left: 10px;
+        right: 10px;
+        max-width: none;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container" data-page="vote_verification">
+    <div id="notificationContainer"></div>
+
+    <div class="verification-card">
+        <div class="verification-header">
+            <div class="verification-icon">✓</div>
+            <h1 class="verification-title">Verify Your Vote</h1>
+            <p class="verification-subtitle">Confirm your vote was recorded correctly</p>
+        </div>
+
+        <div class="receipt-id-section">
+            <div class="receipt-id-label">Receipt ID</div>
+            <div class="receipt-id-value" id="receiptId">RCP-2026-01-00001</div>
+        </div>
+
+        <div class="verification-details">
+            <div class="detail-item">
+                <span class="detail-label">
+                    <span class="detail-icon">📋</span>
+                    Election
+                </span>
+                <span class="detail-value" id="electionName">University Election 2026</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">
+                    <span class="detail-icon">✓</span>
+                    Your Vote
+                </span>
+                <span class="detail-value" id="candidateName">Candidate Name</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">
+                    <span class="detail-icon">⏱️</span>
+                    Verified On
+                </span>
+                <span class="detail-value" id="verificationTime">Checking...</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">
+                    <span class="detail-icon">🔐</span>
+                    Status
+                </span>
+                <span class="status-badge" id="verificationStatus">Pending...</span>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <button class="btn btn-secondary" id="downloadBtn">
+                <i class="fas fa-download"></i> Download Proof
+            </button>
+            <button class="btn btn-primary" id="verifyBtn">
+                <i class="fas fa-shield-alt"></i> Verify Vote
+            </button>
+        </div>
+
+        <div class="info-box">
+            <h3><i class="fas fa-check-circle"></i> Verification Process</h3>
+            <ul class="checkmark-list">
+                <li>Your vote is encrypted and secure</li>
+                <li>Verification doesn't change your vote</li>
+                <li>Results available after election closes</li>
+                <li>Contact support for discrepancies</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<script>
+/**
+ * VoteVerificationController - Manages vote verification and proof functionality
+ * Features: Vote verification, proof download, status checking, analytics
+ */
+class VoteVerificationController {
+    constructor() {
+        this.state = {
+            csrfToken: '',
+            receiptId: '',
+            electionName: 'University Election 2026',
+            candidateName: 'Candidate Name',
+            verificationStatus: 'pending',
+            isVerifying: false,
+            isDownloading: false,
+            verificationTime: new Date().toLocaleString(),
+            apiBaseUrl: '/api/accounts'
+        };
+        this.init();
+    }
+
+    init() {
+        console.log('VoteVerificationController initializing...');
+        this.getCsrfToken();
+        this.generateReceiptId();
+        this.loadReceiptData();
+        this.setupEventListeners();
+        this.trackPageView();
+        this.logUserInteraction('page_load', { page: 'vote_verification' });
+    }
+
+    getCsrfToken() {
+        const token = document.querySelector('input[name="csrfmiddlewaretoken"]')?.value ||
+                      document.cookie.split(';')
+                        .find(c => c.trim().startsWith('csrftoken='))
+                        ?.split('=')[1];
+        this.state.csrfToken = token || '';
+        console.log('CSRF Token acquired:', this.state.csrfToken ? 'yes' : 'no');
+    }
+
+    generateReceiptId() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const random = String(Math.floor(Math.random() * 100000)).padStart(5, '0');
+        const receiptId = `RCP-${year}-${month}-${random}`;
+        this.state.receiptId = receiptId;
+        document.getElementById('receiptId').textContent = receiptId;
+    }
+
+    loadReceiptData() {
+        try {
+            const electionName = sessionStorage.getItem('election_name') || 'University Election 2026';
+            const candidateName = sessionStorage.getItem('candidate_name') || 'Candidate Name';
+
+            this.state.electionName = electionName;
+            this.state.candidateName = candidateName;
+
+            document.getElementById('electionName').textContent = electionName;
+            document.getElementById('candidateName').textContent = candidateName;
+            document.getElementById('verificationTime').textContent = this.state.verificationTime;
+
+            console.log('Receipt data loaded');
+        } catch (error) {
+            console.error('Error loading receipt data:', error);
+            this.showNotification('Could not load receipt data.', 'info');
+        }
+    }
+
+    setupEventListeners() {
+        const verifyBtn = document.getElementById('verifyBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+
+        if (verifyBtn) verifyBtn.addEventListener('click', () => this.verifyVote());
+        if (downloadBtn) downloadBtn.addEventListener('click', () => this.downloadProof());
+
+        document.addEventListener('keydown', (e) => {
+            if (e.altKey && e.key === 'v') this.verifyVote();
+            if (e.altKey && e.key === 'd') this.downloadProof();
+        });
+    }
+
+    async verifyVote() {
+        if (this.state.isVerifying) {
+            this.showNotification('Verification in progress...', 'info');
+            return;
+        }
+
+        this.state.isVerifying = true;
+        const btn = document.getElementById('verifyBtn');
+        const originalHTML = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verifying...';
+        btn.disabled = true;
+
+        try {
+            const response = await fetch(`${this.state.apiBaseUrl}/vote/verify/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': this.state.csrfToken
+                },
+                body: JSON.stringify({
+                    receipt_id: this.state.receiptId,
+                    election_name: this.state.electionName,
+                    candidate_name: this.state.candidateName
+                }),
+                credentials: 'same-origin'
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                this.state.verificationStatus = 'verified';
+                document.getElementById('verificationStatus').textContent = '✓ Verified';
+                document.getElementById('verificationStatus').style.background = 'rgba(16, 185, 129, 0.15)';
+                
+                this.showNotification('✓ Your vote has been verified successfully!', 'success');
+                this.logUserInteraction('vote_verified', {
+                    receipt_id: this.state.receiptId,
+                    election: this.state.electionName
+                });
+            } else {
+                throw new Error('Verification failed');
+            }
+        } catch (error) {
+            console.error('Verification error:', error);
+            this.state.verificationStatus = 'error';
+            document.getElementById('verificationStatus').textContent = '⚠ Error';
+            document.getElementById('verificationStatus').style.background = 'rgba(239, 68, 68, 0.15)';
+            document.getElementById('verificationStatus').style.color = '#991b1b';
+            
+            this.showNotification(
+                `Verification error: ${error.message}. Please try again.`,
+                'error'
+            );
+            this.logUserInteraction('vote_verify_failed', {
+                error: error.message,
+                receipt_id: this.state.receiptId
+            });
+        } finally {
+            this.state.isVerifying = false;
+            btn.innerHTML = originalHTML;
+            btn.disabled = false;
+        }
+    }
+
+    async downloadProof() {
+        if (this.state.isDownloading) {
+            this.showNotification('Download in progress...', 'info');
+            return;
+        }
+
+        this.state.isDownloading = true;
+        const btn = document.getElementById('downloadBtn');
+        const originalHTML = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Downloading...';
+        btn.disabled = true;
+
+        try {
+            const response = await fetch(`${this.state.apiBaseUrl}/vote/download-proof/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': this.state.csrfToken
+                },
+                body: JSON.stringify({
+                    receipt_id: this.state.receiptId,
+                    election_name: this.state.electionName,
+                    candidate_name: this.state.candidateName,
+                    verification_status: this.state.verificationStatus
+                }),
+                credentials: 'same-origin'
+            });
+
+            if (response.ok) {
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `vote-proof-${this.state.receiptId}.pdf`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                window.URL.revokeObjectURL(url);
+
+                this.showNotification('✓ Proof downloaded successfully!', 'success');
+                this.logUserInteraction('proof_downloaded', {
+                    receipt_id: this.state.receiptId
+                });
+            } else {
+                throw new Error('Failed to download proof');
+            }
+        } catch (error) {
+            console.error('Download error:', error);
+            this.showNotification(
+                `Download error: ${error.message}. Please try again.`,
+                'error'
+            );
+            this.logUserInteraction('proof_download_failed', {
+                error: error.message,
+                receipt_id: this.state.receiptId
+            });
+        } finally {
+            this.state.isDownloading = false;
+            btn.innerHTML = originalHTML;
+            btn.disabled = false;
+        }
+    }
+
+    showNotification(message, type = 'info') {
+        const container = document.getElementById('notificationContainer');
+        const notification = document.createElement('div');
+        notification.className = `notification ${type}`;
+
+        const iconMap = {
+            'success': 'fas fa-check-circle',
+            'error': 'fas fa-exclamation-circle',
+            'info': 'fas fa-info-circle'
+        };
+
+        notification.innerHTML = `
+            <i class="${iconMap[type]}"></i>
+            <span>${message}</span>
+        `;
+
+        container.appendChild(notification);
+
+        if (type !== 'info') {
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                setTimeout(() => notification.remove(), 300);
+            }, 4000);
+        }
+    }
+
+    trackPageView() {
+        this.logUserInteraction('page_view', {
+            page: 'vote_verification',
+            receipt_id: this.state.receiptId,
+            timestamp: new Date().toISOString()
+        });
+    }
+
+    logUserInteraction(action, data = {}) {
+        const payload = {
+            action: action,
+            page: 'vote_verification',
+            timestamp: new Date().toISOString(),
+            user_agent: navigator.userAgent,
+            ...data
+        };
+
+        if (navigator.sendBeacon) {
+            try {
+                navigator.sendBeacon(
+                    `${this.state.apiBaseUrl}/analytics/`,
+                    JSON.stringify(payload)
+                );
+            } catch (e) {
+                console.log('sendBeacon failed, using fetch');
+                this.logWithFetch(payload);
+            }
+        } else {
+            this.logWithFetch(payload);
+        }
+    }
+
+    logWithFetch(payload) {
+        fetch(`${this.state.apiBaseUrl}/analytics/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': this.state.csrfToken
+            },
+            body: JSON.stringify(payload),
+            keepalive: true,
+            credentials: 'same-origin'
+        }).catch(e => console.log('Analytics logging error:', e.message));
+    }
+
+    destroy() {
+        console.log('VoteVerificationController destroyed');
+    }
+}
+
+// Initialize on document ready
+let voteVerificationController;
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+        voteVerificationController = new VoteVerificationController();
+    });
+} else {
+    voteVerificationController = new VoteVerificationController();
+}
+
+window.addEventListener('unload', () => {
+    if (voteVerificationController) voteVerificationController.destroy();
+});
+</script>
+{% endblock %}
+
+{% block extra_js %}{% endblock %}

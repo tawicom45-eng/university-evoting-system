@@ -1,0 +1,447 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}{{ candidate.name }} - Candidate Details{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-container {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 40px 20px;
+    }
+
+    .content-wrapper {
+        animation: fadeIn 0.6s ease-out;
+    }
+
+    .hero-header {
+        background: linear-gradient(135deg, var(--accent) 0%, #0d9488 50%, #0891b2 100%);
+        color: white;
+        padding: 80px 40px;
+        border-radius: 14px;
+        margin-bottom: 40px;
+        box-shadow: 0 8px 32px rgba(16, 185, 129, 0.3);
+        text-align: center;
+        min-height: 300px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .hero-avatar {
+        width: 120px;
+        height: 120px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 56px;
+        font-weight: 700;
+        margin: 0 auto 24px;
+        border: 3px solid rgba(255, 255, 255, 0.4);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    }
+
+    .hero-header h1 {
+        font-size: 42px;
+        margin: 0 0 16px 0;
+        font-weight: 700;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .hero-header p {
+        font-size: 18px;
+        opacity: 0.95;
+        margin: 8px 0;
+        font-weight: 500;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: uppercase;
+        margin-top: 12px;
+        background: rgba(255, 255, 255, 0.2);
+        border: 2px solid rgba(255, 255, 255, 0.4);
+    }
+
+    .section-card {
+        background: white;
+        border: 2px solid var(--border);
+        border-radius: 14px;
+        padding: 32px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        animation: slideUp 0.6s ease-out both;
+    }
+
+    .section-card:nth-child(2) { animation-delay: 0.1s; }
+    .section-card:nth-child(3) { animation-delay: 0.2s; }
+    .section-card:nth-child(4) { animation-delay: 0.3s; }
+    .section-card:nth-child(5) { animation-delay: 0.4s; }
+    .section-card:nth-child(6) { animation-delay: 0.5s; }
+    .section-card:nth-child(7) { animation-delay: 0.6s; }
+
+    .section-title {
+        color: var(--primary);
+        font-size: 20px;
+        font-weight: 700;
+        margin: 0 0 20px 0;
+        padding-bottom: 12px;
+        border-bottom: 3px solid var(--accent);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .section-title i {
+        font-size: 22px;
+        color: var(--accent);
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+    }
+
+    .info-card {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.05) 0%, rgba(8, 145, 178, 0.05) 100%);
+        padding: 16px;
+        border-radius: 10px;
+        border-left: 4px solid var(--accent);
+    }
+
+    .info-label {
+        color: var(--text-secondary);
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 700;
+        margin-bottom: 6px;
+        display: block;
+    }
+
+    .info-value {
+        color: var(--primary);
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    .bio-text {
+        color: var(--text-secondary);
+        font-size: 15px;
+        line-height: 1.8;
+        margin: 0;
+    }
+
+    .issues-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 12px;
+    }
+
+    .issue-badge {
+        background: linear-gradient(135deg, var(--accent) 0%, #0d9488 100%);
+        color: white;
+        padding: 10px 14px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 13px;
+        text-align: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 45px;
+    }
+
+    .issue-badge i {
+        font-size: 14px;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 16px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin: 0;
+        padding: 0;
+    }
+
+    .btn {
+        padding: 12px 28px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 14px;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+        min-width: auto;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--accent) 0%, #0d9488 100%);
+        color: white;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-secondary {
+        background: white;
+        color: var(--accent);
+        border: 2px solid var(--accent);
+    }
+
+    .btn-secondary:hover {
+        background: rgba(16, 185, 129, 0.1);
+        transform: translateY(-2px);
+    }
+
+    .btn-danger {
+        background: #ef4444;
+        color: white;
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
+    }
+
+    .btn-danger:hover {
+        background: #dc2626;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(239, 68, 68, 0.3);
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .page-container {
+            padding: 20px 12px;
+        }
+
+        .hero-header {
+            padding: 40px 24px;
+        }
+
+        .hero-header h1 {
+            font-size: 28px;
+        }
+
+        .section-card {
+            padding: 24px;
+        }
+
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .issues-list {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .action-buttons {
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .hero-header {
+            padding: 30px 16px;
+        }
+
+        .hero-avatar {
+            width: 80px;
+            height: 80px;
+            font-size: 36px;
+        }
+
+        .hero-header h1 {
+            font-size: 24px;
+        }
+
+        .section-title {
+            font-size: 18px;
+        }
+
+        .issues-list {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-container" data-page="candidate_details">
+    <div class="content-wrapper">
+        <!-- Hero Header -->
+        <div class="hero-header">
+            <div class="hero-avatar">{{ candidate.name|first|upper|default:"C" }}</div>
+            <h1>{{ candidate.name|default:"Candidate Name" }}</h1>
+            <p><strong>{{ candidate.position.name|default:"Position Title" }}</strong></p>
+            <p style="margin-bottom: 16px;">{{ candidate.position.election.name|default:"Election Name" }}</p>
+            <span class="status-badge">
+                {% if candidate.approved %}
+                    ✓ Approved
+                {% else %}
+                    ⏳ Pending Review
+                {% endif %}
+            </span>
+        </div>
+
+        <!-- Candidate Information -->
+        <div class="section-card">
+            <h2 class="section-title">
+                <i class="fas fa-user"></i> Candidate Information
+            </h2>
+            <div class="info-grid">
+                <div class="info-card">
+                    <span class="info-label">Full Name</span>
+                    <div class="info-value">{{ candidate.name|default:"John Davidson" }}</div>
+                </div>
+                <div class="info-card">
+                    <span class="info-label">Running For</span>
+                    <div class="info-value">{{ candidate.position.name|default:"President" }}</div>
+                </div>
+                <div class="info-card">
+                    <span class="info-label">Election</span>
+                    <div class="info-value">{{ candidate.position.election.name|default:"Student Election 2026" }}</div>
+                </div>
+                <div class="info-card">
+                    <span class="info-label">Application Status</span>
+                    <div class="info-value">{% if candidate.approved %}Approved{% else %}Pending Review{% endif %}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- About the Candidate -->
+        <div class="section-card">
+            <h2 class="section-title">
+                <i class="fas fa-file-alt"></i> About the Candidate
+            </h2>
+            <p class="bio-text">
+                A dedicated student leader committed to advancing campus initiatives and representing the interests of all students. With a strong background in student affairs and community engagement, this candidate brings both experience and fresh perspectives to the table. Passionate about transparency, accountability, and creating meaningful change in our university community.
+            </p>
+        </div>
+
+        <!-- Key Campaign Issues -->
+        <div class="section-card">
+            <h2 class="section-title">
+                <i class="fas fa-star"></i> Campaign Focus Areas
+            </h2>
+            <div class="issues-list">
+                <div class="issue-badge"><i class="fas fa-book"></i> Academic Resources</div>
+                <div class="issue-badge"><i class="fas fa-coins"></i> Budget Accountability</div>
+                <div class="issue-badge"><i class="fas fa-users"></i> Student Voices</div>
+                <div class="issue-badge"><i class="fas fa-campus"></i> Campus Improvement</div>
+                <div class="issue-badge"><i class="fas fa-heart"></i> Wellbeing Support</div>
+                <div class="issue-badge"><i class="fas fa-handshake"></i> Community Ties</div>
+            </div>
+        </div>
+
+        <!-- Platform Promises -->
+        <div class="section-card">
+            <h2 class="section-title">
+                <i class="fas fa-lightbulb"></i> Key Promises
+            </h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div style="padding: 16px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(8, 145, 178, 0.08) 100%); border-radius: 8px; border-left: 3px solid var(--accent);">
+                    <strong style="color: var(--primary);">Transparency First</strong>
+                    <p style="color: var(--text-secondary); font-size: 14px; margin: 8px 0 0 0;">Monthly budget reports and open forum sessions with all students.</p>
+                </div>
+                <div style="padding: 16px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(8, 145, 178, 0.08) 100%); border-radius: 8px; border-left: 3px solid var(--accent);">
+                    <strong style="color: var(--primary);">Student Input Matters</strong>
+                    <p style="color: var(--text-secondary); font-size: 14px; margin: 8px 0 0 0;">Regular surveys and town halls to gather student feedback.</p>
+                </div>
+                <div style="padding: 16px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(8, 145, 178, 0.08) 100%); border-radius: 8px; border-left: 3px solid var(--accent);">
+                    <strong style="color: var(--primary);">Campus Improvements</strong>
+                    <p style="color: var(--text-secondary); font-size: 14px; margin: 8px 0 0 0;">Enhanced facilities, extended library hours, and better dining options.</p>
+                </div>
+                <div style="padding: 16px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(8, 145, 178, 0.08) 100%); border-radius: 8px; border-left: 3px solid var(--accent);">
+                    <strong style="color: var(--primary);">Mental Health Focus</strong>
+                    <p style="color: var(--text-secondary); font-size: 14px; margin: 8px 0 0 0;">More counseling resources and peer support programs.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Election Details -->
+        <div class="section-card">
+            <h2 class="section-title">
+                <i class="fas fa-calendar-alt"></i> Election Timeline
+            </h2>
+            <div class="info-grid">
+                <div class="info-card">
+                    <span class="info-label">Election Name</span>
+                    <div class="info-value">{{ candidate.position.election.name }}</div>
+                </div>
+                <div class="info-card">
+                    <span class="info-label">Voting Starts</span>
+                    <div class="info-value">{{ candidate.position.election.start_time|date:"M d, Y" }}</div>
+                </div>
+                <div class="info-card">
+                    <span class="info-label">Voting Ends</span>
+                    <div class="info-value">{{ candidate.position.election.end_time|date:"M d, Y" }}</div>
+                </div>
+                <div class="info-card">
+                    <span class="info-label">Vote Status</span>
+                    <div class="info-value">Open to All</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="section-card">
+            <div class="action-buttons">
+                <a href="{% url 'accounts:admin-candidate-management' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to List
+                </a>
+                {% if not candidate.approved %}
+                    <button onclick="location.href='#'" class="btn btn-primary">
+                        <i class="fas fa-check"></i> Approve Candidate
+                    </button>
+                {% endif %}
+                <a href="{% url 'accounts:candidate-delete-confirm' candidate.id %}" class="btn btn-danger">
+                    <i class="fas fa-trash"></i> Delete
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block hero %}{% endblock %}
+{% block pagination %}{% endblock %}
+
+{% block hero %}{% endblock %}
+{% block pagination %}{% endblock %}

@@ -1,0 +1,598 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Navigation - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .breadcrumbs-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+
+    .breadcrumbs-hero {
+        background: linear-gradient(135deg, var(--accent) 0%, #0d9488 50%, #0891b2 100%);
+        color: white;
+        padding: 60px 40px;
+        border-radius: 12px;
+        margin-bottom: 50px;
+        box-shadow: 0 8px 32px rgba(16, 185, 129, 0.3);
+        animation: slideDown 0.5s ease-out;
+        text-align: center;
+    }
+
+    .breadcrumbs-hero h1 {
+        font-size: 42px;
+        margin: 0 0 16px 0;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+    }
+
+    .breadcrumbs-hero i {
+        font-size: 48px;
+        display: inline-block;
+    }
+
+    .breadcrumbs-hero p {
+        font-size: 18px;
+        opacity: 0.98;
+        margin: 0;
+        font-weight: 500;
+    }
+
+    .breadcrumbs-section {
+        margin-bottom: 60px;
+        animation: fadeIn 0.6s ease-out both;
+    }
+
+    .breadcrumbs-section:nth-child(2) { animation-delay: 0.1s; }
+    .breadcrumbs-section:nth-child(3) { animation-delay: 0.2s; }
+    .breadcrumbs-section:nth-child(4) { animation-delay: 0.3s; }
+    .breadcrumbs-section:nth-child(5) { animation-delay: 0.4s; }
+    .breadcrumbs-section:nth-child(6) { animation-delay: 0.5s; }
+
+    .section-header {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        margin-bottom: 32px;
+        padding-bottom: 18px;
+        border-bottom: 4px solid var(--accent);
+    }
+
+    .section-icon {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, var(--accent) 0%, #0d9488 100%);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 32px;
+        flex-shrink: 0;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+    }
+
+    .section-icon i {
+        display: inline-block;
+        width: 32px;
+        height: 32px;
+        line-height: 32px;
+    }
+
+    .section-header h2 {
+        color: var(--primary);
+        font-size: 28px;
+        margin: 0;
+        font-weight: 700;
+    }
+
+    .breadcrumbs-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 24px;
+        margin-bottom: 20px;
+    }
+
+    .breadcrumb-item {
+        background: white;
+        border: 2px solid var(--border);
+        border-radius: 14px;
+        padding: 32px 24px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        text-align: center;
+    }
+
+    .breadcrumb-item::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 5px;
+        background: linear-gradient(90deg, var(--accent) 0%, #0891b2 100%);
+    }
+
+    .breadcrumb-item:hover {
+        transform: translateY(-12px);
+        box-shadow: 0 16px 32px rgba(16, 185, 129, 0.25);
+        border-color: var(--accent);
+    }
+
+    .breadcrumb-item a {
+        text-decoration: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .breadcrumb-icon {
+        font-size: 56px;
+        color: var(--accent);
+        width: 90px;
+        height: 90px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(8, 145, 178, 0.12));
+        border-radius: 14px;
+        margin: 0 auto;
+        line-height: 56px;
+    }
+
+    .breadcrumb-icon i {
+        display: inline-block;
+        width: 56px;
+        text-align: center;
+    }
+
+    .breadcrumb-label {
+        color: var(--primary);
+        font-weight: 700;
+        font-size: 18px;
+        line-height: 1.3;
+    }
+
+    .breadcrumb-desc {
+        color: var(--text-secondary);
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .breadcrumbs-map {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(8, 145, 178, 0.1) 100%);
+        border: 2px solid rgba(16, 185, 129, 0.4);
+        border-radius: 14px;
+        padding: 36px;
+        margin-top: 32px;
+    }
+
+    .map-title {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: var(--accent);
+        font-size: 20px;
+        font-weight: 700;
+        margin-bottom: 24px;
+    }
+
+    .map-title i {
+        font-size: 26px;
+        display: inline-block;
+    }
+
+    .breadcrumb-path {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin-bottom: 0;
+        font-size: 15px;
+        justify-content: center;
+    }
+
+    .breadcrumb-path span {
+        padding: 12px 18px;
+        background: white;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+        border-radius: 10px;
+        color: var(--primary);
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+    }
+
+    .breadcrumb-path span i {
+        color: var(--accent);
+        font-size: 16px;
+        display: inline-block;
+    }
+
+    .breadcrumb-path i.separator {
+        color: var(--accent);
+        font-size: 18px;
+        display: inline-block;
+    }
+
+    .section-divider {
+        height: 2px;
+        background: linear-gradient(90deg, transparent, var(--accent), transparent);
+        margin: 60px 0;
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(15px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .breadcrumbs-container {
+            padding: 20px 12px;
+        }
+
+        .breadcrumbs-hero {
+            padding: 40px 24px;
+        }
+
+        .breadcrumbs-hero h1 {
+            font-size: 32px;
+            gap: 12px;
+        }
+
+        .breadcrumbs-hero i {
+            font-size: 36px;
+        }
+
+        .breadcrumbs-hero p {
+            font-size: 16px;
+        }
+
+        .breadcrumbs-grid {
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px;
+        }
+
+        .breadcrumb-item {
+            padding: 24px 16px;
+        }
+
+        .breadcrumb-icon {
+            width: 70px;
+            height: 70px;
+            font-size: 42px;
+            line-height: 42px;
+        }
+
+        .breadcrumb-icon i {
+            width: 42px;
+        }
+
+        .breadcrumb-label {
+            font-size: 16px;
+        }
+
+        .breadcrumb-desc {
+            font-size: 13px;
+        }
+
+        .section-header h2 {
+            font-size: 22px;
+        }
+
+        .section-icon {
+            width: 50px;
+            height: 50px;
+            font-size: 26px;
+        }
+
+        .section-icon i {
+            width: 26px;
+            height: 26px;
+            line-height: 26px;
+        }
+
+        .breadcrumbs-map {
+            padding: 24px;
+        }
+
+        .map-title {
+            font-size: 18px;
+            gap: 10px;
+        }
+
+        .map-title i {
+            font-size: 22px;
+        }
+
+        .breadcrumb-path {
+            font-size: 13px;
+        }
+
+        .breadcrumb-path span {
+            padding: 10px 14px;
+            font-size: 13px;
+        }
+
+        .breadcrumb-path span i {
+            font-size: 14px;
+        }
+
+        .breadcrumb-path i.separator {
+            font-size: 16px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .breadcrumbs-hero h1 {
+            font-size: 24px;
+        }
+
+        .breadcrumbs-hero i {
+            font-size: 28px;
+        }
+
+        .breadcrumbs-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .section-header {
+            gap: 12px;
+        }
+
+        .section-header h2 {
+            font-size: 18px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="breadcrumbs-container">
+    <!-- Hero Section -->
+    <div class="breadcrumbs-hero">
+        <h1><i class="fas fa-sitemap"></i> Navigation Map</h1>
+        <p>Explore all sections and pages of the voting system</p>
+    </div>
+
+    <!-- Voting Section -->
+    <div class="breadcrumbs-section">
+        <div class="section-header">
+            <div class="section-icon"><i class="fas fa-vote-yea"></i></div>
+            <h2>Voting</h2>
+        </div>
+        <div class="breadcrumbs-grid">
+            <div class="breadcrumb-item">
+                <a href="{% url 'accounts:voting-home' %}">
+                    <div class="breadcrumb-icon"><i class="fas fa-home"></i></div>
+                    <div class="breadcrumb-label">Home</div>
+                    <div class="breadcrumb-desc">Main voting page</div>
+                </a>
+            </div>
+            <div class="breadcrumb-item">
+                <a href="{% url 'ballot_preview' %}">
+                    <div class="breadcrumb-icon"><i class="fas fa-ballot"></i></div>
+                    <div class="breadcrumb-label">Ballot Preview</div>
+                    <div class="breadcrumb-desc">Review before voting</div>
+                </a>
+            </div>
+            <div class="breadcrumb-item">
+                <a href="{% url 'voting_booth' %}">
+                    <div class="breadcrumb-icon"><i class="fas fa-check-circle"></i></div>
+                    <div class="breadcrumb-label">Voting Booth</div>
+                    <div class="breadcrumb-desc">Cast your votes</div>
+                </a>
+            </div>
+            <div class="breadcrumb-item">
+                <a href="{% url 'vote_confirmation' %}">
+                    <div class="breadcrumb-icon"><i class="fas fa-check-double"></i></div>
+                    <div class="breadcrumb-label">Confirmation</div>
+                    <div class="breadcrumb-desc">Confirm your ballot</div>
+                </a>
+            </div>
+        </div>
+
+        <div class="breadcrumbs-map">
+            <div class="map-title"><i class="fas fa-arrow-right"></i> Voting Flow</div>
+            <div class="breadcrumb-path">
+                <span><i class="fas fa-home"></i> Home</span>
+                <i class="fas fa-chevron-right separator"></i>
+                <span><i class="fas fa-ballot"></i> Preview</span>
+                <i class="fas fa-chevron-right separator"></i>
+                <span><i class="fas fa-check-circle"></i> Booth</span>
+                <i class="fas fa-chevron-right separator"></i>
+                <span><i class="fas fa-check-double"></i> Confirm</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <!-- Elections Section -->
+    <div class="breadcrumbs-section">
+        <div class="section-header">
+            <div class="section-icon"><i class="fas fa-calendar-alt"></i></div>
+            <h2>Elections</h2>
+        </div>
+        <div class="breadcrumbs-grid">
+            <div class="breadcrumb-item">
+                <a href="{% url 'election_list' %}">
+                    <div class="breadcrumb-icon"><i class="fas fa-list"></i></div>
+                    <div class="breadcrumb-label">Elections</div>
+                    <div class="breadcrumb-desc">View all elections</div>
+                </a>
+            </div>
+            <div class="breadcrumb-item">
+                <a href="{% url 'election_calendar' %}">
+                    <div class="breadcrumb-icon"><i class="fas fa-calendar"></i></div>
+                    <div class="breadcrumb-label">Calendar</div>
+                    <div class="breadcrumb-desc">Election dates</div>
+                </a>
+            </div>
+            <div class="breadcrumb-item">
+                <a href="{% url 'voting_results' %}">
+                    <div class="breadcrumb-icon"><i class="fas fa-chart-bar"></i></div>
+                    <div class="breadcrumb-label">Results</div>
+                    <div class="breadcrumb-desc">Voting results</div>
+                </a>
+            </div>
+            <div class="breadcrumb-item">
+                <a href="{% url 'appeal_form' %}">
+                    <div class="breadcrumb-icon"><i class="fas fa-exclamation-circle"></i></div>
+                    <div class="breadcrumb-label">Appeals</div>
+                    <div class="breadcrumb-desc">File an appeal</div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <!-- Candidates Section -->
+    <div class="breadcrumbs-section">
+        <div class="section-header">
+            <div class="section-icon"><i class="fas fa-users"></i></div>
+            <h2>Candidates</h2>
+        </div>
+        <div class="breadcrumbs-grid">
+            <div class="breadcrumb-item">
+                <a href="{% url 'candidate_list' %}">
+                    <div class="breadcrumb-icon"><i class="fas fa-users"></i></div>
+                    <div class="breadcrumb-label">All Candidates</div>
+                    <div class="breadcrumb-desc">View candidates</div>
+                </a>
+            </div>
+            <div class="breadcrumb-item">
+                <a href="{% url 'candidate_platform' %}">
+                    <div class="breadcrumb-icon"><i class="fas fa-bullhorn"></i></div>
+                    <div class="breadcrumb-label">Platforms</div>
+                    <div class="breadcrumb-desc">Read platforms</div>
+                </a>
+            </div>
+            <div class="breadcrumb-item">
+                <a href="{% url 'candidate_details' %}">
+                    <div class="breadcrumb-icon"><i class="fas fa-user-circle"></i></div>
+                    <div class="breadcrumb-label">Details</div>
+                    <div class="breadcrumb-desc">Full profiles</div>
+                </a>
+            </div>
+            <div class="breadcrumb-item">
+                <a href="{% url 'candidate_endorsements' %}">
+                    <div class="breadcrumb-icon"><i class="fas fa-thumbs-up"></i></div>
+                    <div class="breadcrumb-label">Endorsements</div>
+                    <div class="breadcrumb-desc">View support</div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <!-- Account Section -->
+    <div class="breadcrumbs-section">
+        <div class="section-header">
+            <div class="section-icon"><i class="fas fa-user"></i></div>
+            <h2>Account</h2>
+        </div>
+        <div class="breadcrumbs-grid">
+            <div class="breadcrumb-item">
+                <a href="{% url 'profile' %}">
+                    <div class="breadcrumb-icon"><i class="fas fa-user-cog"></i></div>
+                    <div class="breadcrumb-label">Profile</div>
+                    <div class="breadcrumb-desc">Manage account</div>
+                </a>
+            </div>
+            <div class="breadcrumb-item">
+                <a href="{% url 'account_security' %}">
+                    <div class="breadcrumb-icon"><i class="fas fa-lock"></i></div>
+                    <div class="breadcrumb-label">Security</div>
+                    <div class="breadcrumb-desc">Security settings</div>
+                </a>
+            </div>
+            <div class="breadcrumb-item">
+                <a href="{% url 'voting_history' %}">
+                    <div class="breadcrumb-icon"><i class="fas fa-history"></i></div>
+                    <div class="breadcrumb-label">History</div>
+                    <div class="breadcrumb-desc">Voting history</div>
+                </a>
+            </div>
+            <div class="breadcrumb-item">
+                <a href="{% url 'logout' %}">
+                    <div class="breadcrumb-icon"><i class="fas fa-sign-out-alt"></i></div>
+                    <div class="breadcrumb-label">Logout</div>
+                    <div class="breadcrumb-desc">Sign out</div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <!-- Info Section -->
+    <div class="breadcrumbs-section">
+        <div class="section-header">
+            <div class="section-icon"><i class="fas fa-info-circle"></i></div>
+            <h2>Information</h2>
+        </div>
+        <div class="breadcrumbs-grid">
+            <div class="breadcrumb-item">
+                <a href="{% url 'accessible_voting' %}">
+                    <div class="breadcrumb-icon"><i class="fas fa-universal-access"></i></div>
+                    <div class="breadcrumb-label">Accessibility</div>
+                    <div class="breadcrumb-desc">Accessibility info</div>
+                </a>
+            </div>
+            <div class="breadcrumb-item">
+                <a href="{% url 'voting_guidelines' %}">
+                    <div class="breadcrumb-icon"><i class="fas fa-book"></i></div>
+                    <div class="breadcrumb-label">Guidelines</div>
+                    <div class="breadcrumb-desc">Voting guidelines</div>
+                </a>
+            </div>
+            <div class="breadcrumb-item">
+                <a href="{% url 'faq' %}">
+                    <div class="breadcrumb-icon"><i class="fas fa-question-circle"></i></div>
+                    <div class="breadcrumb-label">FAQ</div>
+                    <div class="breadcrumb-desc">Common questions</div>
+                </a>
+            </div>
+            <div class="breadcrumb-item">
+                <a href="{% url 'contact_us' %}">
+                    <div class="breadcrumb-icon"><i class="fas fa-envelope"></i></div>
+                    <div class="breadcrumb-label">Contact</div>
+                    <div class="breadcrumb-desc">Get help</div>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block pagination %}{% endblock %}

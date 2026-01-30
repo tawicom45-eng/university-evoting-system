@@ -1,0 +1,946 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Offline - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary-blue: #0066cc;
+        --secondary-green: #00b359;
+        --light-bg: #f5f7fa;
+        --white: #ffffff;
+        --border: #e0e6f0;
+        --text-primary: #1a1a2e;
+        --text-secondary: #6b7280;
+        --red: #dc3545;
+        --yellow: #ffc107;
+        --gray: #9ca3af;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background-color: var(--light-bg);
+        color: var(--text-primary);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .offline-container {
+        max-width: 900px;
+        width: 100%;
+        padding: 20px;
+    }
+
+    /* ===== MAIN CARD ===== */
+    .offline-card {
+        background: var(--white);
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        animation: cardSlideIn 0.5s ease;
+    }
+
+    @keyframes cardSlideIn {
+        from {
+            opacity: 0;
+            transform: translateY(30px) scale(0.95);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    .offline-header {
+        background: linear-gradient(135deg, var(--primary-blue), var(--secondary-green));
+        padding: 50px 40px;
+        text-align: center;
+        color: var(--white);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .offline-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -20%;
+        width: 400px;
+        height: 400px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        animation: float 8s ease-in-out infinite;
+    }
+
+    .offline-header::after {
+        content: '';
+        position: absolute;
+        bottom: -30%;
+        left: -10%;
+        width: 300px;
+        height: 300px;
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 50%;
+        animation: float 10s ease-in-out infinite reverse;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(30px); }
+    }
+
+    .offline-icon {
+        font-size: 80px;
+        margin-bottom: 20px;
+        animation: iconPulse 2s ease infinite;
+        position: relative;
+        z-index: 1;
+    }
+
+    @keyframes iconPulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+    }
+
+    .offline-header h1 {
+        font-size: 42px;
+        font-weight: 700;
+        margin-bottom: 10px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .offline-header p {
+        font-size: 18px;
+        opacity: 0.95;
+        position: relative;
+        z-index: 1;
+        line-height: 1.5;
+    }
+
+    /* ===== STATUS INDICATOR ===== */
+    .status-indicator {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 20px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .status-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #ff6b6b;
+        animation: statusPulse 1.5s ease infinite;
+    }
+
+    @keyframes statusPulse {
+        0% { opacity: 1; }
+        50% { opacity: 0.5; }
+        100% { opacity: 1; }
+    }
+
+    .status-text {
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    /* ===== CONTENT SECTION ===== */
+    .offline-content {
+        padding: 50px 40px;
+        animation: contentFadeIn 0.6s ease 0.2s both;
+    }
+
+    @keyframes contentFadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .content-section {
+        margin-bottom: 40px;
+    }
+
+    .content-section:last-child {
+        margin-bottom: 0;
+    }
+
+    .section-title {
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .section-title i {
+        color: var(--primary-blue);
+        font-size: 26px;
+    }
+
+    /* ===== INFO BOX ===== */
+    .info-box {
+        background-color: #f0f6ff;
+        border-left: 4px solid var(--primary-blue);
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        line-height: 1.6;
+    }
+
+    .info-box p {
+        color: var(--text-secondary);
+        font-size: 15px;
+    }
+
+    /* ===== FEATURES GRID ===== */
+    .offline-features {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+        margin-bottom: 30px;
+    }
+
+    .feature-card {
+        background: var(--light-bg);
+        padding: 20px;
+        border-radius: 12px;
+        text-align: center;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-5px);
+        border-color: var(--primary-blue);
+        background: #f0f6ff;
+    }
+
+    .feature-icon {
+        font-size: 40px;
+        color: var(--primary-blue);
+        margin-bottom: 12px;
+    }
+
+    .feature-title {
+        font-weight: 600;
+        color: var(--text-primary);
+        font-size: 15px;
+        margin-bottom: 8px;
+    }
+
+    .feature-desc {
+        font-size: 13px;
+        color: var(--text-secondary);
+        line-height: 1.4;
+    }
+
+    /* ===== RECONNECTION TIMER ===== */
+    .reconnection-timer {
+        background: linear-gradient(135deg, rgba(0, 102, 204, 0.05), rgba(0, 179, 89, 0.05));
+        border: 2px solid var(--border);
+        padding: 30px;
+        border-radius: 12px;
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .timer-label {
+        font-size: 14px;
+        color: var(--text-secondary);
+        margin-bottom: 10px;
+        font-weight: 600;
+    }
+
+    .timer-display {
+        font-size: 48px;
+        font-weight: 700;
+        color: var(--primary-blue);
+        font-family: 'Courier New', monospace;
+        margin-bottom: 10px;
+    }
+
+    .timer-message {
+        font-size: 13px;
+        color: var(--text-secondary);
+    }
+
+    /* ===== TIPS & TROUBLESHOOTING ===== */
+    .tips-list {
+        list-style: none;
+        padding: 0;
+    }
+
+    .tips-list li {
+        padding: 15px;
+        background: var(--light-bg);
+        border-radius: 8px;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        transition: all 0.2s ease;
+    }
+
+    .tips-list li:hover {
+        background: #eef2f8;
+        transform: translateX(5px);
+    }
+
+    .tips-list li:last-child {
+        margin-bottom: 0;
+    }
+
+    .tips-icon {
+        color: var(--primary-blue);
+        font-size: 18px;
+        flex-shrink: 0;
+        margin-top: 2px;
+    }
+
+    .tips-content {
+        flex: 1;
+    }
+
+    .tips-title {
+        font-weight: 600;
+        color: var(--text-primary);
+        font-size: 15px;
+        margin-bottom: 4px;
+    }
+
+    .tips-desc {
+        font-size: 13px;
+        color: var(--text-secondary);
+        line-height: 1.5;
+    }
+
+    /* ===== ACTION BUTTONS ===== */
+    .action-buttons {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 12px;
+        margin-top: 30px;
+    }
+
+    .btn {
+        padding: 14px 24px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 15px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        text-decoration: none;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--primary-blue), var(--secondary-green));
+        color: var(--white);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0, 102, 204, 0.3);
+    }
+
+    .btn-secondary {
+        background: var(--light-bg);
+        color: var(--text-primary);
+        border: 2px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+        background: var(--border);
+        transform: translateY(-3px);
+    }
+
+    /* ===== FOOTER ===== */
+    .offline-footer {
+        background: var(--light-bg);
+        padding: 30px 40px;
+        text-align: center;
+        border-top: 1px solid var(--border);
+        animation: contentFadeIn 0.6s ease 0.4s both;
+    }
+
+    .footer-title {
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 15px;
+    }
+
+    .contact-info {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .contact-link {
+        color: var(--primary-blue);
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.2s ease;
+    }
+
+    .contact-link:hover {
+        color: var(--secondary-green);
+        text-decoration: underline;
+    }
+
+    /* ===== NETWORK STATUS BANNER ===== */
+    #networkStatusBanner {
+        position: fixed;
+        bottom: -80px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: var(--white);
+        padding: 16px 30px;
+        border-radius: 12px 12px 0 0;
+        z-index: 10000;
+        transition: all 0.4s ease;
+        box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.1);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        animation: bannerSlideUp 0.5s ease forwards;
+        max-width: 500px;
+    }
+
+    @keyframes bannerSlideUp {
+        to {
+            bottom: 0;
+        }
+    }
+
+    #networkStatusBanner.show {
+        animation: bannerSlideUp 0.5s ease forwards;
+    }
+
+    #networkStatusBanner.hide {
+        animation: bannerSlideDown 0.5s ease forwards;
+    }
+
+    @keyframes bannerSlideDown {
+        to {
+            bottom: -80px;
+        }
+    }
+
+    #networkStatusBanner i {
+        font-size: 20px;
+        animation: successPulse 0.6s ease;
+    }
+
+    @keyframes successPulse {
+        0% { transform: scale(0); }
+        50% { transform: scale(1.2); }
+        100% { transform: scale(1); }
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+        .offline-header {
+            padding: 40px 25px;
+        }
+
+        .offline-header h1 {
+            font-size: 32px;
+        }
+
+        .offline-header p {
+            font-size: 16px;
+        }
+
+        .offline-icon {
+            font-size: 60px;
+        }
+
+        .offline-content {
+            padding: 30px 25px;
+        }
+
+        .section-title {
+            font-size: 18px;
+        }
+
+        .offline-features {
+            grid-template-columns: 1fr;
+        }
+
+        .timer-display {
+            font-size: 36px;
+        }
+
+        .action-buttons {
+            grid-template-columns: 1fr;
+        }
+
+        .offline-footer {
+            padding: 20px 25px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .offline-container {
+            padding: 10px;
+        }
+
+        .offline-header {
+            padding: 30px 20px;
+        }
+
+        .offline-header h1 {
+            font-size: 26px;
+        }
+
+        .offline-header p {
+            font-size: 14px;
+        }
+
+        .offline-icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+
+        .offline-content {
+            padding: 20px;
+        }
+
+        .section-title {
+            font-size: 16px;
+        }
+
+        .content-section {
+            margin-bottom: 25px;
+        }
+
+        .btn {
+            padding: 12px 16px;
+            font-size: 14px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="offline-container">
+    <div class="offline-card">
+        <!-- HEADER -->
+        <div class="offline-header">
+            <div class="offline-icon">
+                <i class="fas fa-wifi-slash"></i>
+            </div>
+            <h1>You're Offline</h1>
+            <p>We detected that your internet connection is currently unavailable.</p>
+            <div class="status-indicator">
+                <span class="status-dot"></span>
+                <span class="status-text">Waiting for connection...</span>
+            </div>
+        </div>
+
+        <!-- CONTENT -->
+        <div class="offline-content">
+            <!-- RECONNECTION TIMER -->
+            <div class="reconnection-timer">
+                <div class="timer-label">AUTOMATICALLY CHECKING FOR CONNECTION</div>
+                <div class="timer-display" id="reconnectionTimer">00:00</div>
+                <div class="timer-message">Next check in <span id="nextCheckIn">10</span> seconds</div>
+            </div>
+
+            <!-- WHAT YOU CAN DO -->
+            <div class="content-section">
+                <div class="section-title">
+                    <i class="fas fa-lightbulb"></i> What You Can Do
+                </div>
+                <div class="info-box">
+                    <p>While offline, you can still access cached content and prepare for when you're back online. Your voting session will be preserved.</p>
+                </div>
+
+                <div class="offline-features">
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-history"></i></div>
+                        <div class="feature-title">View History</div>
+                        <div class="feature-desc">Access your previously viewed elections and results</div>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-bookmark"></i></div>
+                        <div class="feature-title">Saved Items</div>
+                        <div class="feature-desc">Review any bookmarked content or candidates</div>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-info-circle"></i></div>
+                        <div class="feature-title">Information</div>
+                        <div class="feature-desc">Read offline documentation and FAQs</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TROUBLESHOOTING -->
+            <div class="content-section">
+                <div class="section-title">
+                    <i class="fas fa-tools"></i> Troubleshooting Tips
+                </div>
+                <ul class="tips-list">
+                    <li>
+                        <div class="tips-icon"><i class="fas fa-wifi"></i></div>
+                        <div class="tips-content">
+                            <div class="tips-title">Check Your Wi-Fi</div>
+                            <div class="tips-desc">Ensure Wi-Fi is enabled and you're connected to a stable network</div>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="tips-icon"><i class="fas fa-sync-alt"></i></div>
+                        <div class="tips-content">
+                            <div class="tips-title">Refresh Connection</div>
+                            <div class="tips-desc">Try disconnecting and reconnecting to your network</div>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="tips-icon"><i class="fas fa-redo"></i></div>
+                        <div class="tips-content">
+                            <div class="tips-title">Restart Your Device</div>
+                            <div class="tips-desc">A simple restart can often resolve connectivity issues</div>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="tips-icon"><i class="fas fa-ethernet"></i></div>
+                        <div class="tips-content">
+                            <div class="tips-title">Use Mobile Data</div>
+                            <div class="tips-desc">If available, switch to mobile data temporarily</div>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="tips-icon"><i class="fas fa-mouse"></i></div>
+                        <div class="tips-content">
+                            <div class="tips-title">Clear Browser Cache</div>
+                            <div class="tips-desc">Clear cached data and cookies if experiencing issues</div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- ACTION BUTTONS -->
+            <div class="action-buttons">
+                <button class="btn btn-primary" id="retryBtn">
+                    <i class="fas fa-redo"></i> Retry Now
+                </button>
+                <a href="/" class="btn btn-secondary">
+                    <i class="fas fa-home"></i> Go Home
+                </a>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="offline-footer">
+            <div class="footer-title">Need Help?</div>
+            <div class="contact-info">
+                <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 10px;">Contact our support team for assistance</p>
+                <a href="mailto:support@university.edu" class="contact-link">
+                    <i class="fas fa-envelope"></i> support@university.edu
+                </a>
+                <a href="tel:+1234567890" class="contact-link">
+                    <i class="fas fa-phone"></i> +1 (234) 567-890
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Network Status Banner (shown when reconnected) -->
+<div id="networkStatusBanner">
+    <i class="fas fa-check-circle"></i>
+    <span>You're back online! Redirecting...</span>
+</div>
+
+<script>
+    /**
+     * OfflinePageController - Manages offline page interactions and network detection
+     * Features: Network monitoring, reconnection timer, auto-retry, smooth transitions
+     */
+    class OfflinePageController {
+        constructor() {
+            this.state = {
+                isOnline: navigator.onLine,
+                checkInterval: 10000, // 10 seconds
+                autoRetryCount: 0,
+                maxRetries: 5,
+                lastCheckTime: Date.now(),
+                sessionStartTime: Date.now(),
+                connectionLostTime: Date.now()
+            };
+
+            this.config = {
+                healthCheckUrl: '/health/',
+                redirectDelay: 2000, // 2 seconds before redirect
+                timerUpdateInterval: 1000 // 1 second
+            };
+
+            this.elements = {
+                retryBtn: document.getElementById('retryBtn'),
+                reconnectionTimer: document.getElementById('reconnectionTimer'),
+                nextCheckIn: document.getElementById('nextCheckIn'),
+                statusDot: document.querySelector('.status-dot'),
+                statusText: document.querySelector('.status-text'),
+                networkBanner: document.getElementById('networkStatusBanner'),
+                timerDisplay: document.getElementById('reconnectionTimer')
+            };
+
+            this.timers = {
+                mainTimer: null,
+                reconnectionCheck: null
+            };
+
+            this.init();
+        }
+
+        init() {
+            this.attachEventListeners();
+            this.startNetworkMonitoring();
+            this.startReconnectionTimer();
+            this.logSessionStart();
+        }
+
+        attachEventListeners() {
+            // Retry button
+            this.elements.retryBtn.addEventListener('click', () => this.manualRetry());
+
+            // Browser online/offline events
+            window.addEventListener('online', () => this.handleOnline());
+            window.addEventListener('offline', () => this.handleOffline());
+
+            // Page visibility
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) {
+                    this.checkConnection();
+                }
+            });
+        }
+
+        startReconnectionTimer() {
+            let countdown = this.state.checkInterval / 1000;
+
+            this.timers.mainTimer = setInterval(() => {
+                countdown--;
+
+                if (countdown <= 0) {
+                    this.checkConnection();
+                    countdown = this.state.checkInterval / 1000;
+                }
+
+                this.elements.nextCheckIn.textContent = countdown;
+                this.updateTimerDisplay();
+            }, this.config.timerUpdateInterval);
+        }
+
+        updateTimerDisplay() {
+            const offlineDuration = Date.now() - this.state.connectionLostTime;
+            const minutes = Math.floor(offlineDuration / 60000);
+            const seconds = Math.floor((offlineDuration % 60000) / 1000);
+
+            this.elements.timerDisplay.textContent = 
+                `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
+
+        startNetworkMonitoring() {
+            // Check every 10 seconds
+            this.timers.reconnectionCheck = setInterval(() => {
+                this.checkConnection();
+            }, this.state.checkInterval);
+        }
+
+        async checkConnection() {
+            try {
+                const response = await fetch(this.config.healthCheckUrl, {
+                    method: 'HEAD',
+                    cache: 'no-cache',
+                    timeout: 5000
+                });
+
+                if (response.ok) {
+                    this.handleOnline();
+                    return;
+                }
+            } catch (error) {
+                console.warn('Connection check failed:', error);
+            }
+
+            // Alternative: Try to reach a reliable endpoint
+            try {
+                await fetch('https://dns.google/dns-query?name=google.com', {
+                    method: 'HEAD',
+                    mode: 'no-cors',
+                    cache: 'no-cache'
+                });
+                this.handleOnline();
+            } catch (error) {
+                // Still offline
+                this.updateOfflineStatus();
+            }
+        }
+
+        async manualRetry() {
+            const btn = this.elements.retryBtn;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Checking...';
+
+            try {
+                const response = await fetch(window.location.href, {
+                    method: 'HEAD',
+                    cache: 'no-cache'
+                });
+
+                if (response.ok) {
+                    this.handleOnline();
+                    return;
+                }
+            } catch (error) {
+                console.warn('Manual retry failed:', error);
+            }
+
+            // Still offline
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-redo"></i> Retry Now';
+            this.showMessage('Connection still unavailable. Please try again.');
+        }
+
+        handleOnline() {
+            this.state.isOnline = true;
+
+            // Update status
+            this.updateStatusIndicator(true);
+
+            // Show success banner
+            this.showReconnectedBanner();
+
+            // Log reconnection
+            this.logReconnection();
+
+            // Clear timers
+            clearInterval(this.timers.mainTimer);
+            clearInterval(this.timers.reconnectionCheck);
+
+            // Redirect to dashboard after delay
+            setTimeout(() => {
+                window.location.href = '/';
+            }, this.config.redirectDelay);
+        }
+
+        handleOffline() {
+            this.state.isOnline = false;
+            this.state.connectionLostTime = Date.now();
+            this.updateStatusIndicator(false);
+        }
+
+        updateOfflineStatus() {
+            // Visual indicator that we're checking
+            const dot = this.elements.statusDot;
+            dot.style.opacity = '0.5';
+            
+            setTimeout(() => {
+                dot.style.opacity = '1';
+            }, 500);
+        }
+
+        updateStatusIndicator(isOnline) {
+            if (isOnline) {
+                this.elements.statusDot.style.background = '#10b981';
+                this.elements.statusText.textContent = 'Connected! Redirecting...';
+            } else {
+                this.elements.statusDot.style.background = '#ff6b6b';
+                this.elements.statusText.textContent = 'Waiting for connection...';
+            }
+        }
+
+        showReconnectedBanner() {
+            const banner = this.elements.networkBanner;
+            banner.classList.add('show');
+
+            setTimeout(() => {
+                banner.classList.remove('show');
+                banner.classList.add('hide');
+            }, this.config.redirectDelay - 500);
+        }
+
+        showMessage(message) {
+            // Could integrate with modal system
+            console.log(message);
+            alert(message);
+        }
+
+        logSessionStart() {
+            const logData = {
+                type: 'offline_page_visit',
+                timestamp: new Date().toISOString(),
+                userAgent: navigator.userAgent,
+                platform: navigator.platform,
+                onlineStatus: this.state.isOnline
+            };
+
+            try {
+                navigator.sendBeacon('/api/analytics/log/', JSON.stringify(logData));
+            } catch (error) {
+                console.warn('Could not log session:', error);
+            }
+        }
+
+        logReconnection() {
+            const offlineDuration = Date.now() - this.state.connectionLostTime;
+            const sessionDuration = Date.now() - this.state.sessionStartTime;
+
+            const logData = {
+                type: 'reconnection',
+                timestamp: new Date().toISOString(),
+                offlineDuration: Math.round(offlineDuration / 1000), // seconds
+                sessionDuration: Math.round(sessionDuration / 1000),
+                autoRetryCount: this.state.autoRetryCount,
+                manualRetries: 0
+            };
+
+            try {
+                navigator.sendBeacon('/api/analytics/log/', JSON.stringify(logData));
+            } catch (error) {
+                console.warn('Could not log reconnection:', error);
+            }
+        }
+
+        destroy() {
+            clearInterval(this.timers.mainTimer);
+            clearInterval(this.timers.reconnectionCheck);
+        }
+    }
+
+    // Initialize the offline page controller
+    window.offlinePageCtrl = new OfflinePageController();
+
+    // Cleanup on page unload
+    window.addEventListener('beforeunload', () => {
+        if (window.offlinePageCtrl) {
+            window.offlinePageCtrl.destroy();
+        }
+    });
+</script>
+{% endblock %}

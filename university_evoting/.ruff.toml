@@ -1,0 +1,9 @@
+line-length = 100
+target-version = "py312"
+select = ["E", "F", "W", "I001", "B", "Q", "UP"]
+ignore = ["E501"]
+
+[isort]
+combine-as-imports = true
+known-first-party = ["evoting_system", "accounts", "elections", "voting", "ai_ops"]
+profile = "black"

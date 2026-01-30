@@ -1,0 +1,1030 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Discrepancy Report - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+
+    .content-wrapper {
+        animation: fadeIn 0.6s ease-out;
+    }
+
+    .breadcrumb-nav {
+        margin-bottom: 20px;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .breadcrumb-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #ef4444;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        padding: 8px 16px;
+        background: rgba(239, 68, 68, 0.1);
+        border-radius: 6px;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(239, 68, 68, 0.2);
+    }
+
+    .breadcrumb-link:hover {
+        background: rgba(239, 68, 68, 0.15);
+        border-color: #ef4444;
+        transform: translateX(-2px);
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 40px;
+        background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(249, 115, 22, 0.1) 100%);
+        padding: 40px 30px;
+        border-radius: 16px;
+        border: 1px solid rgba(239, 68, 68, 0.2);
+    }
+
+    .page-title {
+        font-size: 40px;
+        font-weight: 800;
+        background: linear-gradient(135deg, #ef4444 0%, #f97316 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+    }
+
+    .page-subtitle {
+        font-size: 16px;
+        color: #64748b;
+        margin: 12px 0 0 0;
+        font-weight: 500;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 16px;
+        margin-bottom: 32px;
+        animation: slideUp 0.6s ease-out 0.1s both;
+    }
+
+    .stat-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 22px;
+        text-align: center;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #ef4444 0%, #f97316 100%);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 12px 24px rgba(239, 68, 68, 0.15);
+        border-color: #ef4444;
+    }
+
+    .stat-value {
+        font-size: 32px;
+        font-weight: 700;
+        color: #ef4444;
+        margin-bottom: 6px;
+    }
+
+    .stat-label {
+        font-size: 12px;
+        color: #64748b;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+    }
+
+    .search-filter-section {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 32px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .search-filter-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr;
+        gap: 14px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .form-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #0f172a;
+    }
+
+    .form-control {
+        padding: 10px 14px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 13px;
+        font-family: inherit;
+        transition: all 0.3s ease;
+        background: white;
+        color: #0f172a;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #ef4444;
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+    }
+
+    .tabs-container {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 24px;
+        border-bottom: 2px solid #e2e8f0;
+        overflow-x: auto;
+    }
+
+    .tab-button {
+        padding: 12px 20px;
+        background: transparent;
+        border: none;
+        font-weight: 600;
+        font-size: 14px;
+        color: #64748b;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border-bottom: 3px solid transparent;
+        margin-bottom: -2px;
+        white-space: nowrap;
+    }
+
+    .tab-button.active {
+        color: #ef4444;
+        border-bottom-color: #ef4444;
+    }
+
+    .tab-button:hover {
+        color: #0f172a;
+    }
+
+    .discrepancies-container {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 32px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .discrepancy-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 18px;
+        padding: 20px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        margin-bottom: 16px;
+        transition: all 0.3s ease;
+    }
+
+    .discrepancy-item:hover {
+        background: white;
+        border-color: #ef4444;
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.1);
+    }
+
+    .discrepancy-icon {
+        font-size: 32px;
+        color: #ef4444;
+        width: 50px;
+        height: 50px;
+        background: rgba(239, 68, 68, 0.1);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .discrepancy-content {
+        flex: 1;
+    }
+
+    .discrepancy-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0 0 6px 0;
+    }
+
+    .discrepancy-meta {
+        font-size: 13px;
+        color: #64748b;
+        margin: 0;
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    .discrepancy-meta-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .discrepancy-meta-item i {
+        color: #ef4444;
+    }
+
+    .discrepancy-description {
+        font-size: 12px;
+        color: #0f172a;
+        margin-top: 8px;
+        font-weight: 500;
+    }
+
+    .discrepancy-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .severity-badge {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        white-space: nowrap;
+    }
+
+    .severity-critical {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .severity-high {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .severity-medium {
+        background: #dbeafe;
+        color: #0c4a6e;
+    }
+
+    .severity-low {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        white-space: nowrap;
+    }
+
+    .status-open {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .status-investigating {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .status-resolved {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .btn {
+        padding: 10px 18px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        border: none;
+        font-family: inherit;
+    }
+
+    .btn i {
+        font-size: 13px;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #ef4444 0%, #f97316 100%);
+        color: white;
+        border: 1px solid #ef4444;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-secondary {
+        background: white;
+        color: #ef4444;
+        border: 1px solid #ef4444;
+    }
+
+    .btn-secondary:hover {
+        background: rgba(239, 68, 68, 0.05);
+    }
+
+    .btn-sm {
+        padding: 8px 12px;
+        font-size: 11px;
+    }
+
+    .no-data {
+        text-align: center;
+        padding: 60px 20px;
+        color: #64748b;
+    }
+
+    .no-data i {
+        font-size: 48px;
+        color: #cbd5e1;
+        margin-bottom: 16px;
+        display: block;
+    }
+
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        animation: fadeIn 0.3s ease;
+    }
+
+    .modal.show {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-content {
+        background: white;
+        border-radius: 12px;
+        padding: 32px;
+        max-width: 600px;
+        width: 90%;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        animation: slideUp 0.3s ease;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+
+    .modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 20px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .modal-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0;
+    }
+
+    .modal-close {
+        background: transparent;
+        border: none;
+        font-size: 20px;
+        color: #94a3b8;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .modal-close:hover {
+        color: #0f172a;
+    }
+
+    .modal-body {
+        margin-bottom: 24px;
+    }
+
+    .modal-detail {
+        margin-bottom: 16px;
+    }
+
+    .modal-detail-label {
+        font-size: 12px;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 4px;
+    }
+
+    .modal-detail-value {
+        font-size: 14px;
+        color: #0f172a;
+    }
+
+    .modal-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 16px 24px;
+        background: #10b981;
+        color: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        z-index: 10000;
+        animation: slideIn 0.3s ease;
+        font-weight: 600;
+        max-width: 400px;
+    }
+
+    .notification.error {
+        background: #ef4444;
+    }
+
+    .notification.warning {
+        background: #f97316;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateX(400px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @media (max-width: 1024px) {
+        .search-filter-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .page-title {
+            font-size: 28px;
+        }
+
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .discrepancy-item {
+            flex-direction: column;
+        }
+
+        .discrepancy-actions {
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        .modal-actions {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .page-title {
+            font-size: 24px;
+            gap: 8px;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .page-header {
+            padding: 24px 16px;
+        }
+
+        .discrepancies-container,
+        .search-filter-section {
+            padding: 16px;
+        }
+
+        .discrepancy-meta {
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .modal-content {
+            padding: 20px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block hero %}
+<div class="page-container" data-page="discrepancy_report">
+    <div class="content-wrapper">
+        <!-- Breadcrumb Navigation -->
+        <div class="breadcrumb-nav">
+            <a href="/" class="breadcrumb-link">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+        </div>
+
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">
+                <i class="fas fa-exclamation-triangle"></i> Discrepancy Report
+            </h1>
+            <p class="page-subtitle">Monitor and resolve voting data inconsistencies and discrepancies</p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="totalDiscrepancies">0</div>
+                <div class="stat-label">Total Issues</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="criticalCount">0</div>
+                <div class="stat-label">Critical</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="openCount">0</div>
+                <div class="stat-label">Open</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="resolvedCount">0</div>
+                <div class="stat-label">Resolved</div>
+            </div>
+        </div>
+
+        <!-- Search & Filter Section -->
+        <div class="search-filter-section">
+            <div class="search-filter-grid">
+                <div class="form-group">
+                    <label class="form-label">Search Issues</label>
+                    <input type="text" class="form-control" id="searchInput" placeholder="Search by issue ID or description..." onkeyup="filterDiscrepancies()">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Severity</label>
+                    <select class="form-control" id="severityFilter" onchange="filterDiscrepancies()">
+                        <option value="">All Severities</option>
+                        <option value="critical">Critical</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Status</label>
+                    <select class="form-control" id="statusFilter" onchange="filterDiscrepancies()">
+                        <option value="">All Status</option>
+                        <option value="open">Open</option>
+                        <option value="investigating">Investigating</option>
+                        <option value="resolved">Resolved</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs Section -->
+        <div class="tabs-container">
+            <button class="tab-button active" data-tab="all" onclick="switchTab('all')">
+                <i class="fas fa-list"></i> All Issues
+            </button>
+            <button class="tab-button" data-tab="critical" onclick="switchTab('critical')">
+                <i class="fas fa-bomb"></i> Critical
+            </button>
+            <button class="tab-button" data-tab="open" onclick="switchTab('open')">
+                <i class="fas fa-unlock"></i> Open
+            </button>
+            <button class="tab-button" data-tab="investigating" onclick="switchTab('investigating')">
+                <i class="fas fa-search"></i> Investigating
+            </button>
+            <button class="tab-button" data-tab="resolved" onclick="switchTab('resolved')">
+                <i class="fas fa-check-circle"></i> Resolved
+            </button>
+        </div>
+
+        <!-- Discrepancies List -->
+        <div class="discrepancies-container">
+            <div id="discrepanciesContent"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Discrepancy Details Modal -->
+<div class="modal" id="detailsModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title" id="modalTitle">Issue Details</h3>
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="modal-detail">
+                <div class="modal-detail-label">Issue ID</div>
+                <div class="modal-detail-value" id="modalIssueId"></div>
+            </div>
+            <div class="modal-detail">
+                <div class="modal-detail-label">Type</div>
+                <div class="modal-detail-value" id="modalType"></div>
+            </div>
+            <div class="modal-detail">
+                <div class="modal-detail-label">Severity</div>
+                <div class="modal-detail-value" id="modalSeverity"></div>
+            </div>
+            <div class="modal-detail">
+                <div class="modal-detail-label">Status</div>
+                <div class="modal-detail-value" id="modalStatus"></div>
+            </div>
+            <div class="modal-detail">
+                <div class="modal-detail-label">Description</div>
+                <div class="modal-detail-value" id="modalDescription"></div>
+            </div>
+            <div class="modal-detail">
+                <div class="modal-detail-label">Detected</div>
+                <div class="modal-detail-value" id="modalDetected"></div>
+            </div>
+            <div class="modal-detail">
+                <div class="modal-detail-label">Impact</div>
+                <div class="modal-detail-value" id="modalImpact"></div>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeModal()">
+                <i class="fas fa-times"></i> Close
+            </button>
+            <button class="btn btn-primary" id="updateStatusBtn" onclick="updateIssueStatus()">
+                <i class="fas fa-sync"></i> Update
+            </button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block content %}{% endblock %}
+
+{% block pagination %}{% endblock %}
+
+<script>
+    // ===== CONFIGURATION =====
+    const API_BASE_URL = '/api/discrepancies';
+
+    // ===== CSRF TOKEN HELPER =====
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    const csrftoken = getCookie('csrftoken');
+
+    // ===== NOTIFICATION SYSTEM =====
+    function showNotification(message, type = 'success') {
+        const notification = document.createElement('div');
+        notification.className = `notification ${type}`;
+        notification.innerHTML = `
+            <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+            ${message}
+        `;
+        document.body.appendChild(notification);
+
+        setTimeout(() => {
+            notification.remove();
+        }, 5000);
+    }
+
+    // ===== MOCK DATA =====
+    const mockDiscrepancies = [
+        {
+            id: 'DIS-001',
+            type: 'Vote Count Mismatch',
+            severity: 'critical',
+            status: 'investigating',
+            description: 'Discrepancy found in presidential election votes for Station A-01',
+            details: 'Expected: 245 votes, Actual: 238 votes. 7 votes unaccounted for in final tally.',
+            detected: '2026-01-26 14:32:15',
+            impact: 'High - Affects election results accuracy'
+        },
+        {
+            id: 'DIS-002',
+            type: 'Voter Verification Issue',
+            severity: 'high',
+            status: 'investigating',
+            description: 'Multiple voters marked as verified but missing authentication logs',
+            details: '23 voters verified without corresponding verification records in system logs.',
+            detected: '2026-01-26 14:20:45',
+            impact: 'High - Voter integrity compromised'
+        },
+        {
+            id: 'DIS-003',
+            type: 'Database Inconsistency',
+            severity: 'high',
+            status: 'open',
+            description: 'Duplicate entries found in candidate database',
+            details: 'Candidate ID 156 appears twice with different registration times.',
+            detected: '2026-01-26 13:45:22',
+            impact: 'Medium - Data integrity issue'
+        },
+        {
+            id: 'DIS-004',
+            type: 'Timestamp Anomaly',
+            severity: 'medium',
+            status: 'investigating',
+            description: 'Vote timestamp inconsistency detected',
+            details: 'Votes recorded before polling station opening time in some regions.',
+            detected: '2026-01-26 13:15:08',
+            impact: 'Medium - Timeline accuracy affected'
+        },
+        {
+            id: 'DIS-005',
+            type: 'User Session Mismatch',
+            severity: 'low',
+            status: 'open',
+            description: 'Session ID mismatch in audit logs',
+            details: 'Minor discrepancy in session tracking for 3 users.',
+            detected: '2026-01-26 12:50:30',
+            impact: 'Low - Audit trail issue'
+        },
+        {
+            id: 'DIS-006',
+            type: 'Results Certification Error',
+            severity: 'critical',
+            status: 'resolved',
+            description: 'Results sheet signature verification failed',
+            details: 'Mismatch in cryptographic signature for results document. Later verified as system clock issue.',
+            detected: '2026-01-26 12:30:15',
+            impact: 'Critical - Results validation concern (RESOLVED)'
+        }
+    ];
+
+    let currentFilter = 'all';
+
+    // ===== FILTER DISCREPANCIES =====
+    function filterDiscrepancies() {
+        const search = document.getElementById('searchInput').value.toLowerCase();
+        const severity = document.getElementById('severityFilter').value;
+        const status = document.getElementById('statusFilter').value;
+
+        let filtered = mockDiscrepancies.filter(disc => {
+            const matchSearch = disc.id.toLowerCase().includes(search) || 
+                              disc.description.toLowerCase().includes(search);
+            const matchSeverity = !severity || disc.severity === severity;
+            const matchStatus = !status || disc.status === status;
+            return matchSearch && matchSeverity && matchStatus;
+        });
+
+        renderDiscrepancies(filtered);
+    }
+
+    // ===== RENDER DISCREPANCIES =====
+    function renderDiscrepancies(discrepancies) {
+        const container = document.getElementById('discrepanciesContent');
+        
+        if (discrepancies.length === 0) {
+            container.innerHTML = `
+                <div class="no-data">
+                    <i class="fas fa-check-circle"></i>
+                    <p>No issues found. All systems appear normal.</p>
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = discrepancies.map(disc => {
+            const severityClass = `severity-${disc.severity}`;
+            const statusClass = `status-${disc.status}`;
+            const severityLabel = disc.severity.charAt(0).toUpperCase() + disc.severity.slice(1);
+            const statusLabel = disc.status.charAt(0).toUpperCase() + disc.status.slice(1);
+            
+            return `
+                <div class="discrepancy-item">
+                    <div class="discrepancy-icon">
+                        <i class="fas fa-${disc.severity === 'critical' ? 'bomb' : 'exclamation'}"></i>
+                    </div>
+                    <div class="discrepancy-content">
+                        <p class="discrepancy-title">${disc.type}</p>
+                        <p class="discrepancy-meta">
+                            <span class="discrepancy-meta-item"><i class="fas fa-tag"></i> ${disc.id}</span>
+                            <span class="discrepancy-meta-item"><i class="fas fa-clock"></i> ${disc.detected}</span>
+                        </p>
+                        <p class="discrepancy-description">${disc.description}</p>
+                    </div>
+                    <div class="discrepancy-actions">
+                        <span class="severity-badge ${severityClass}">${severityLabel}</span>
+                        <span class="status-badge ${statusClass}">${statusLabel}</span>
+                        <button class="btn btn-sm btn-primary" onclick="viewDiscrepancyDetails('${disc.id}')">
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // ===== LOAD DISCREPANCIES BY TAB =====
+    function loadDiscrepanciesByTab(tab) {
+        let filtered = mockDiscrepancies;
+
+        if (tab === 'critical') {
+            filtered = mockDiscrepancies.filter(d => d.severity === 'critical');
+        } else if (tab === 'open') {
+            filtered = mockDiscrepancies.filter(d => d.status === 'open');
+        } else if (tab === 'investigating') {
+            filtered = mockDiscrepancies.filter(d => d.status === 'investigating');
+        } else if (tab === 'resolved') {
+            filtered = mockDiscrepancies.filter(d => d.status === 'resolved');
+        }
+
+        renderDiscrepancies(filtered);
+    }
+
+    // ===== SWITCH TABS =====
+    function switchTab(tabName) {
+        currentFilter = tabName;
+        document.querySelectorAll('.tab-button').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+        loadDiscrepanciesByTab(tabName);
+        document.getElementById('searchInput').value = '';
+        document.getElementById('severityFilter').value = '';
+        document.getElementById('statusFilter').value = '';
+    }
+
+    // ===== VIEW DISCREPANCY DETAILS =====
+    function viewDiscrepancyDetails(discrepancyId) {
+        const discrepancy = mockDiscrepancies.find(d => d.id === discrepancyId);
+        if (!discrepancy) return;
+
+        document.getElementById('modalTitle').textContent = discrepancy.type;
+        document.getElementById('modalIssueId').textContent = discrepancy.id;
+        document.getElementById('modalType').textContent = discrepancy.type;
+        document.getElementById('modalSeverity').textContent = discrepancy.severity.toUpperCase();
+        document.getElementById('modalStatus').textContent = discrepancy.status.toUpperCase();
+        document.getElementById('modalDescription').textContent = discrepancy.description;
+        document.getElementById('modalDetected').textContent = discrepancy.detected;
+        document.getElementById('modalImpact').textContent = discrepancy.impact;
+
+        window.currentDiscrepancyId = discrepancyId;
+        document.getElementById('detailsModal').classList.add('show');
+    }
+
+    // ===== UPDATE ISSUE STATUS =====
+    async function updateIssueStatus() {
+        const discrepancyId = window.currentDiscrepancyId;
+        const discrepancy = mockDiscrepancies.find(d => d.id === discrepancyId);
+        
+        if (!discrepancy) return;
+
+        // Cycle through statuses
+        const statuses = ['open', 'investigating', 'resolved'];
+        const currentIndex = statuses.indexOf(discrepancy.status);
+        const newStatus = statuses[(currentIndex + 1) % statuses.length];
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/${discrepancyId}/update`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken
+                },
+                body: JSON.stringify({ status: newStatus })
+            });
+
+            if (response.ok) {
+                discrepancy.status = newStatus;
+                showNotification(`Issue updated to ${newStatus.toUpperCase()}!`, 'success');
+                closeModal();
+                updateStats();
+                loadDiscrepanciesByTab(currentFilter);
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            showNotification('Error updating issue', 'error');
+        }
+    }
+
+    // ===== UPDATE STATS =====
+    function updateStats() {
+        const critical = mockDiscrepancies.filter(d => d.severity === 'critical').length;
+        const open = mockDiscrepancies.filter(d => d.status === 'open' || d.status === 'investigating').length;
+        const resolved = mockDiscrepancies.filter(d => d.status === 'resolved').length;
+
+        document.getElementById('totalDiscrepancies').textContent = mockDiscrepancies.length;
+        document.getElementById('criticalCount').textContent = critical;
+        document.getElementById('openCount').textContent = open;
+        document.getElementById('resolvedCount').textContent = resolved;
+    }
+
+    // ===== MODAL FUNCTIONS =====
+    function closeModal() {
+        document.getElementById('detailsModal').classList.remove('show');
+    }
+
+    // ===== INITIALIZATION =====
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Discrepancy Report Page Initialized');
+        
+        updateStats();
+        loadDiscrepanciesByTab('all');
+
+        document.getElementById('detailsModal').addEventListener('click', function(event) {
+            if (event.target === this) {
+                closeModal();
+            }
+        });
+
+        window.discrepancyAPI = {
+            viewDiscrepancyDetails: viewDiscrepancyDetails,
+            updateIssueStatus: updateIssueStatus,
+            switchTab: switchTab,
+            filterDiscrepancies: filterDiscrepancies,
+            updateStats: updateStats
+        };
+    });
+</script>

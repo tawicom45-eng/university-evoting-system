@@ -1,0 +1,165 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Verify Email - Identity Verification{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #00b359;
+        --secondary: #009d4d;
+        --light-bg: #e6f7f0;
+        --background: #f5f7fa;
+        --text: #1e293b;
+        --text-light: #64748b;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background: var(--background);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    @keyframes slideInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .container {
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 40px 20px;
+    }
+
+    .verification-card {
+        background: white;
+        border-radius: 12px;
+        padding: 40px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        animation: slideInUp 0.6s ease-out;
+    }
+
+    .loading-icon {
+        font-size: 3em;
+        margin-bottom: 20px;
+        animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+    }
+
+    h1 {
+        font-size: 1.8em;
+        color: var(--text);
+        margin-bottom: 10px;
+    }
+
+    p {
+        color: var(--text-light);
+        font-size: 1em;
+        margin-bottom: 20px;
+        line-height: 1.6;
+    }
+
+    .progress-dots {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 30px;
+    }
+
+    .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--light-bg);
+        animation: bounce 1.4s infinite;
+    }
+
+    .dot:nth-child(1) { animation-delay: 0s; }
+    .dot:nth-child(2) { animation-delay: 0.2s; }
+    .dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce {
+        0%, 100% { opacity: 0.3; }
+        50% { opacity: 1; }
+    }
+
+    .hidden-form {
+        display: none;
+    }
+
+    @media (max-width: 600px) {
+        .verification-card {
+            padding: 30px 20px;
+        }
+
+        h1 {
+            font-size: 1.5em;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block hero %}
+<div class="container">
+    <div class="verification-card">
+        <div class="loading-icon">✉️</div>
+        <h1>Verifying Your Email</h1>
+        <p>Please wait while we verify your email address. This will only take a moment.</p>
+        
+        <div class="progress-dots">
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+        </div>
+    </div>
+
+    <!-- Hidden form to auto-submit verification token -->
+    <form id="verificationForm" method="POST" action="{% url 'email-verify-consume' %}" class="hidden-form">
+        {% csrf_token %}
+        <input type="hidden" name="email" id="emailInput" value="">
+        <input type="hidden" name="token" id="tokenInput" value="">
+    </form>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Extract email and token from URL parameters
+        const params = new URLSearchParams(window.location.search);
+        const email = params.get('email') || '';
+        const token = params.get('token') || '';
+
+        // Populate hidden form
+        document.getElementById('emailInput').value = email;
+        document.getElementById('tokenInput').value = token;
+
+        // Auto-submit form after brief delay
+        setTimeout(() => {
+            document.getElementById('verificationForm').submit();
+        }, 1500);
+
+        // Log interaction
+        try {
+            const payload = {
+                action: 'identity_verification_auto_post',
+                email: email,
+                timestamp: new Date().toISOString(),
+            };
+            navigator.sendBeacon('/api/accounts/analytics/', JSON.stringify(payload));
+        } catch (e) {
+            console.log('Analytics not available');
+        }
+    });
+</script>
+{% endblock %}
+
+{% block content %}{% endblock %}
+{% block pagination %}{% endblock %}

@@ -1,0 +1,1348 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Messages - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background: #ffffff;
+        min-height: 100vh;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        padding: 10px;
+    }
+
+    .messages-container {
+        max-width: 950px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        overflow: hidden;
+        animation: slideUp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(40px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .messages-header {
+        background: linear-gradient(135deg, #0066cc 0%, #00b359 100%);
+        color: white;
+        padding: 20px 20px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .messages-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+        background-size: 50px 50px;
+        animation: movePattern 20s linear infinite;
+    }
+
+    @keyframes movePattern {
+        0% { transform: translate(0, 0); }
+        100% { transform: translate(50px, 50px); }
+    }
+
+    .messages-header h1 {
+        font-size: 26px;
+        font-weight: 700;
+        margin-bottom: 0;
+        position: relative;
+        z-index: 1;
+        letter-spacing: -0.5px;
+        flex: 1;
+        text-align: center;
+    }
+
+    .messages-header p {
+        display: none;
+    }
+
+    .close-btn {
+        background: white;
+        border: none;
+        color: #dc3545;
+        width: 32px;
+        height: 32px;
+        border-radius: 6px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        transition: all 0.3s ease;
+        position: absolute;
+        right: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .close-btn:hover {
+        background: #ffe7e7;
+        color: #c82333;
+        box-shadow: 0 4px 12px rgba(220, 53, 69, 0.2);
+        transform: translateY(-50%) scale(1.08);
+    }
+
+    .messages-content {
+        display: grid;
+        grid-template-columns: 220px 1fr;
+        min-height: 400px;
+    }
+
+    .messages-sidebar {
+        background: #f5f8fa;
+        padding: 14px 12px;
+        border-right: 1px solid #e0e8f0;
+        overflow-y: auto;
+        max-height: 400px;
+    }
+
+    .messages-sidebar h3 {
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #6c757d;
+        margin-bottom: 15px;
+        letter-spacing: 1px;
+    }
+
+    .filter-group {
+        margin-bottom: 20px;
+    }
+
+    .filter-btn {
+        width: 100%;
+        padding: 12px 15px;
+        margin-bottom: 8px;
+        background: white;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 14px;
+        color: #495057;
+        transition: all 0.3s ease;
+        text-align: left;
+        font-weight: 500;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .filter-btn:hover {
+        background: #d4f0e0;
+        border-color: #00b359;
+        color: #00a648;
+        transform: translateX(4px);
+    }
+
+    .filter-btn.active {
+        background: linear-gradient(135deg, #0066cc 0%, #00b359 100%);
+        color: white;
+        border-color: #0066cc;
+    }
+
+    .filter-count {
+        background: rgba(0, 102, 204, 0.1);
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .filter-btn.active .filter-count {
+        background: rgba(255, 255, 255, 0.3);
+        color: white;
+    }
+
+    .messages-main {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .messages-toolbar {
+        padding: 15px 20px;
+        border-bottom: 1px solid #e0e8f0;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+        background: #f9fbfd;
+    }
+
+    .search-box {
+        flex: 1;
+        min-width: 250px;
+        position: relative;
+    }
+
+    .search-box input {
+        width: 100%;
+        padding: 12px 15px 12px 40px;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        font-size: 14px;
+        transition: all 0.3s ease;
+    }
+
+    .search-box input:focus {
+        outline: none;
+        border-color: #0066cc;
+        box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+    }
+
+    .search-box i {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #adb5bd;
+    }
+
+    .toolbar-actions {
+        display: flex;
+        gap: 10px;
+    }
+
+    .action-btn {
+        padding: 10px 16px;
+        border: 1px solid #dee2e6;
+        background: white;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 13px;
+        color: #495057;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .action-btn:hover {
+        background: #d4f0e0;
+        border-color: #00b359;
+        color: #00a648;
+    }
+
+    .action-btn:active {
+        transform: scale(0.98);
+    }
+
+    .action-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .action-btn.loading {
+        pointer-events: none;
+        opacity: 0.7;
+    }
+
+    .action-btn.danger:hover {
+        background: #ffe7e7;
+        border-color: #dc3545;
+        color: #dc3545;
+    }
+
+    .messages-list {
+        flex: 1;
+        padding: 0;
+        overflow-y: auto;
+        max-height: 350px;
+    }
+
+    .message-item {
+        padding: 14px 20px;
+        border-bottom: 1px solid #e0e8f0;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        gap: 12px;
+        align-items: start;
+        animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .message-item:hover {
+        background: #f0f8f5;
+    }
+
+    .message-item.unread {
+        background: #e6f4ed;
+        border-left: 4px solid #00b359;
+    }
+
+    .message-item.unread:hover {
+        background: #d4f0e0;
+    }
+
+    .message-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        flex-shrink: 0;
+    }
+
+    .message-icon.success {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .message-icon.warning {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .message-icon.error {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .message-icon.info {
+        background: #d1ecf1;
+        color: #0c5460;
+    }
+
+    .message-body {
+        min-width: 0;
+    }
+
+    .message-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 6px;
+    }
+
+    .message-title {
+        font-size: 15px;
+        font-weight: 600;
+        color: #212529;
+    }
+
+    .message-time {
+        font-size: 12px;
+        color: #adb5bd;
+    }
+
+    .message-preview {
+        font-size: 13px;
+        color: #6c757d;
+        line-height: 1.5;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .message-actions {
+        display: flex;
+        gap: 8px;
+        opacity: 1;
+        transition: opacity 0.3s ease;
+    }
+
+    .message-item:hover .message-actions {
+        opacity: 1;
+    }
+
+    .msg-action-btn {
+        width: 28px;
+        height: 28px;
+        border: none;
+        background: #e0e8f0;
+        border-radius: 5px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #5a7a90;
+        font-size: 12px;
+        transition: all 0.3s ease;
+    }
+
+    .msg-action-btn:hover {
+        background: #00b359;
+        color: white;
+    }
+
+    .msg-action-btn.delete:hover {
+        background: #dc3545;
+    }
+
+    .empty-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 60px 30px;
+        text-align: center;
+        color: #6c757d;
+    }
+
+    .empty-state-icon {
+        font-size: 64px;
+        opacity: 0.2;
+        margin-bottom: 20px;
+    }
+
+    .empty-state h3 {
+        font-size: 20px;
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 10px;
+    }
+
+    .empty-state p {
+        font-size: 14px;
+        color: #adb5bd;
+    }
+
+    .messages-footer {
+        padding: 12px 18px;
+        border-top: 1px solid #e0e8f0;
+        background: #f9fbfd;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .pagination {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .pagination button {
+        width: 32px;
+        height: 32px;
+        border: 1px solid #e0e8f0;
+        background: white;
+        border-radius: 5px;
+        cursor: pointer;
+        font-weight: 600;
+        color: #0066cc;
+        transition: all 0.3s ease;
+        font-size: 12px;
+    }
+
+    .pagination button:hover:not(:disabled) {
+        background: #00b359;
+        color: white;
+        border-color: #00b359;
+    }
+
+    .pagination button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .pagination button.active {
+        background: #0066cc;
+        color: white;
+        border-color: #0066cc;
+    }
+
+    .message-count {
+        font-size: 14px;
+        color: #6c757d;
+        font-weight: 500;
+    }
+
+    .loading-spinner {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 40px;
+    }
+
+    .spinner {
+        width: 40px;
+        height: 40px;
+        border: 4px solid #e9ecef;
+        border-top-color: #667eea;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    .quick-links {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #e0e8f0;
+    }
+
+    .quick-link {
+        padding: 15px;
+        border: 2px solid #e0e8f0;
+        border-radius: 10px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        color: #495057;
+    }
+
+    .quick-link:hover {
+        border-color: #00b359;
+        background: #e6f4ed;
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0, 179, 89, 0.15);
+    }
+
+    .quick-link i {
+        font-size: 22px;
+        color: #0066cc;
+        display: block;
+        margin-bottom: 8px;
+    }
+
+    .quick-link span {
+        font-size: 13px;
+        font-weight: 600;
+        display: block;
+    }
+
+    .success-banner {
+        background: #d4edda;
+        color: #155724;
+        padding: 14px 18px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        animation: slideDown 0.4s ease;
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .success-banner i {
+        font-size: 18px;
+    }
+
+    @media (max-width: 968px) {
+        .messages-content {
+            grid-template-columns: 1fr;
+        }
+
+        .messages-sidebar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            border-right: none;
+            border-bottom: 1px solid #e9ecef;
+            max-height: none;
+            padding: 15px 20px;
+        }
+
+        .filter-group {
+            margin-bottom: 0;
+        }
+
+        .filter-btn {
+            margin-bottom: 0;
+        }
+
+        .quick-links {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 640px) {
+        .messages-header h1 {
+            font-size: 28px;
+        }
+
+        .messages-toolbar {
+            flex-direction: column;
+            padding: 15px 20px;
+        }
+
+        .search-box {
+            min-width: 100%;
+        }
+
+        .toolbar-actions {
+            width: 100%;
+            flex-wrap: wrap;
+        }
+
+        .messages-sidebar {
+            grid-template-columns: 1fr;
+            padding: 15px;
+        }
+
+        .filter-btn {
+            font-size: 13px;
+        }
+
+        .message-item {
+            grid-template-columns: auto 1fr;
+            gap: 12px;
+            padding: 15px 20px;
+        }
+
+        .message-actions {
+            grid-column: 1 / -1;
+            opacity: 1;
+            justify-content: flex-start;
+        }
+
+        .message-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
+        }
+
+        .quick-links {
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-top: 20px;
+            padding-top: 20px;
+        }
+
+        .messages-footer {
+            flex-direction: column;
+            gap: 15px;
+            align-items: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="messages-container">
+    <!-- Header -->
+    <div class="messages-header">
+        <h1><i class="fas fa-inbox"></i> Messages & Notifications</h1>
+        <button class="close-btn" id="closeBtn" title="Close">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+
+    <!-- Main Content -->
+    <div class="messages-content">
+        <!-- Sidebar Filters -->
+        <div class="messages-sidebar">
+            <h3>Filters</h3>
+            <div class="filter-group">
+                <button class="filter-btn active" data-filter="all">
+                    <span>All Messages</span>
+                    <span class="filter-count" id="count-all">0</span>
+                </button>
+                <button class="filter-btn" data-filter="unread">
+                    <span>Unread</span>
+                    <span class="filter-count" id="count-unread">0</span>
+                </button>
+                <button class="filter-btn" data-filter="success">
+                    <span><i class="fas fa-check-circle"></i> Success</span>
+                    <span class="filter-count" id="count-success">0</span>
+                </button>
+                <button class="filter-btn" data-filter="warning">
+                    <span><i class="fas fa-exclamation-circle"></i> Warning</span>
+                    <span class="filter-count" id="count-warning">0</span>
+                </button>
+                <button class="filter-btn" data-filter="error">
+                    <span><i class="fas fa-times-circle"></i> Error</span>
+                    <span class="filter-count" id="count-error">0</span>
+                </button>
+                <button class="filter-btn" data-filter="info">
+                    <span><i class="fas fa-info-circle"></i> Info</span>
+                    <span class="filter-count" id="count-info">0</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Messages Main Area -->
+        <div class="messages-main">
+            <!-- Toolbar -->
+            <div class="messages-toolbar">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search messages...">
+                </div>
+                <div class="toolbar-actions">
+                    <button class="action-btn" id="markReadBtn">
+                        <i class="fas fa-eye"></i> Mark as Read
+                    </button>
+                    <button class="action-btn danger" id="deleteBtn">
+                        <i class="fas fa-trash"></i> Delete
+                    </button>
+                </div>
+            </div>
+
+            <!-- Messages List -->
+            <div class="messages-list" id="messagesList">
+                <div class="loading-spinner">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="messages-footer">
+                <div class="message-count">
+                    Showing <span id="showingCount">0</span> of <span id="totalCount">0</span> messages
+                </div>
+                <div class="pagination" id="pagination"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+/**
+ * MESSAGES CONTROLLER
+ * 
+ * Backend API Integration:
+ * - GET /api/messages/ - Fetch all messages
+ * - PATCH /api/messages/{id}/ - Update message (read status)
+ * - DELETE /api/messages/{id}/ - Delete message
+ * 
+ * Expected Message Object Structure:
+ * {
+ *   id: number,
+ *   title: string,
+ *   preview: string,
+ *   type: 'success|warning|error|info',
+ *   timestamp: ISO date string,
+ *   read: boolean,
+ *   content: string
+ * }
+ */
+class MessagesController {
+    constructor() {
+        this.config = {
+            itemsPerPage: 10,
+            refreshInterval: 30000,
+            apiEndpoint: '/api/messages/',
+            animationDuration: 300,
+        };
+
+        this.state = {
+            messages: [],
+            filteredMessages: [],
+            currentFilter: 'all',
+            currentPage: 1,
+            searchTerm: '',
+            selectedMessages: new Set(),
+            loading: false,
+            refreshTimeout: null,
+            messageStats: {
+                all: 0,
+                unread: 0,
+                success: 0,
+                warning: 0,
+                error: 0,
+                info: 0,
+            },
+        };
+
+        this.elements = {
+            messagesList: document.getElementById('messagesList'),
+            searchInput: document.getElementById('searchInput'),
+            filterBtns: document.querySelectorAll('[data-filter]'),
+            markReadBtn: document.getElementById('markReadBtn'),
+            deleteBtn: document.getElementById('deleteBtn'),
+            pagination: document.getElementById('pagination'),
+            showingCount: document.getElementById('showingCount'),
+            totalCount: document.getElementById('totalCount'),
+            closeBtn: document.getElementById('closeBtn'),
+        };
+
+        this.init();
+    }
+
+    init() {
+        this.setupEventListeners();
+        this.loadMessages();
+        this.setupAutoRefresh();
+    }
+
+    setupEventListeners() {
+        this.elements.searchInput.addEventListener('input', (e) => this.handleSearch(e));
+        this.elements.markReadBtn.addEventListener('click', () => this.markSelectedAsRead());
+        this.elements.deleteBtn.addEventListener('click', () => this.deleteSelected());
+        this.elements.closeBtn.addEventListener('click', () => this.closePage());
+
+        this.elements.filterBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => this.handleFilterChange(e.target.closest('[data-filter]')));
+        });
+    }
+
+    async loadMessages() {
+        this.setState({ loading: true });
+        try {
+            const response = await fetch(this.config.apiEndpoint, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': this.getCookie('csrftoken'),
+                },
+                credentials: 'same-origin',
+            });
+
+            if (!response.ok) {
+                console.warn(`API returned status ${response.status}, using demo data`);
+                throw new Error('Failed to load messages');
+            }
+
+            let data = await response.json();
+            
+            // Ensure timestamps are Date objects
+            if (data.messages && Array.isArray(data.messages)) {
+                data.messages = data.messages.map(msg => ({
+                    ...msg,
+                    timestamp: new Date(msg.timestamp)
+                }));
+            }
+            
+            // If no API data, use demo messages
+            if (!data.messages || data.messages.length === 0) {
+                data.messages = this.getDemoMessages();
+            }
+
+            this.setState({ 
+                messages: data.messages || this.getDemoMessages(),
+                filteredMessages: data.messages || this.getDemoMessages(),
+                loading: false,
+            });
+
+            this.updateMessageStats();
+            this.applyCurrentFilter();
+            this.renderMessages();
+        } catch (error) {
+            console.error('Error loading messages:', error);
+            this.setState({ 
+                messages: this.getDemoMessages(),
+                filteredMessages: this.getDemoMessages(),
+                loading: false,
+            });
+            this.updateMessageStats();
+            this.renderMessages();
+        }
+    }
+
+    getDemoMessages() {
+        return [
+            {
+                id: 1,
+                title: 'Election Started Successfully',
+                preview: 'Your election "Student Council 2026" has started successfully.',
+                type: 'success',
+                timestamp: new Date(Date.now() - 5 * 60000),
+                read: false,
+                content: 'Your election "Student Council 2026" has started successfully. Voting is now open for all eligible voters.',
+            },
+            {
+                id: 2,
+                title: 'High Turnout Alert',
+                preview: 'Turnout has exceeded 75% - this is an excellent response rate.',
+                type: 'info',
+                timestamp: new Date(Date.now() - 15 * 60000),
+                read: false,
+                content: 'Turnout has exceeded 75% - this is an excellent response rate from your voting community.',
+            },
+            {
+                id: 3,
+                title: 'System Maintenance Notice',
+                preview: 'Scheduled maintenance will occur on Sunday 5:00 PM - 6:00 PM.',
+                type: 'warning',
+                timestamp: new Date(Date.now() - 60 * 60000),
+                read: true,
+                content: 'Scheduled maintenance will occur on Sunday 5:00 PM - 6:00 PM. The system will be temporarily unavailable.',
+            },
+            {
+                id: 4,
+                title: 'Vote Cast Successfully',
+                preview: 'Your vote has been securely recorded and cannot be changed.',
+                type: 'success',
+                timestamp: new Date(Date.now() - 2 * 60 * 60000),
+                read: true,
+                content: 'Your vote has been securely recorded and cannot be changed. Thank you for participating.',
+            },
+            {
+                id: 5,
+                title: 'Authentication Failed',
+                preview: 'Failed login attempt detected. Check your credentials and try again.',
+                type: 'error',
+                timestamp: new Date(Date.now() - 24 * 60 * 60000),
+                read: true,
+                content: 'Failed login attempt detected. Check your credentials and try again. Contact support if you need help.',
+            },
+        ];
+    }
+
+    updateMessageStats() {
+        const stats = {
+            all: this.state.messages.length,
+            unread: this.state.messages.filter(m => !m.read).length,
+            success: this.state.messages.filter(m => m.type === 'success').length,
+            warning: this.state.messages.filter(m => m.type === 'warning').length,
+            error: this.state.messages.filter(m => m.type === 'error').length,
+            info: this.state.messages.filter(m => m.type === 'info').length,
+        };
+        this.setState({ messageStats: stats });
+        this.updateFilterCounts();
+    }
+
+    updateFilterCounts() {
+        Object.entries(this.state.messageStats).forEach(([type, count]) => {
+            const countEl = document.getElementById(`count-${type}`);
+            if (countEl) {
+                countEl.textContent = count;
+                countEl.style.animation = 'none';
+                setTimeout(() => {
+                    countEl.style.animation = 'pulse 0.5s ease';
+                }, 10);
+            }
+        });
+    }
+
+    handleFilterChange(btn) {
+        this.elements.filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        
+        const filter = btn.dataset.filter;
+        this.setState({ currentFilter: filter, currentPage: 1 });
+        this.applyCurrentFilter();
+        this.renderMessages();
+    }
+
+    applyCurrentFilter() {
+        let filtered = [...this.state.messages];
+
+        // Apply filter
+        if (this.state.currentFilter !== 'all') {
+            if (this.state.currentFilter === 'unread') {
+                filtered = filtered.filter(m => !m.read);
+            } else {
+                filtered = filtered.filter(m => m.type === this.state.currentFilter);
+            }
+        }
+
+        // Apply search
+        if (this.state.searchTerm) {
+            const term = this.state.searchTerm.toLowerCase();
+            filtered = filtered.filter(m =>
+                m.title.toLowerCase().includes(term) ||
+                m.preview.toLowerCase().includes(term)
+            );
+        }
+
+        this.setState({ filteredMessages: filtered });
+    }
+
+    handleSearch(e) {
+        this.setState({ searchTerm: e.target.value, currentPage: 1 });
+        this.applyCurrentFilter();
+        this.renderMessages();
+    }
+
+    renderMessages() {
+        if (this.state.filteredMessages.length === 0) {
+            this.renderEmptyState();
+            return;
+        }
+
+        const start = (this.state.currentPage - 1) * this.config.itemsPerPage;
+        const end = start + this.config.itemsPerPage;
+        const pageMessages = this.state.filteredMessages.slice(start, end);
+
+        const html = pageMessages.map(msg => this.createMessageElement(msg)).join('');
+        this.elements.messagesList.innerHTML = html;
+
+        this.attachMessageEventListeners();
+        this.updatePagination();
+        this.updateCounts();
+    }
+
+    attachMessageEventListeners() {
+        document.querySelectorAll('.message-item').forEach(item => {
+            const messageId = item.getAttribute('data-message-id');
+            
+            const readToggleBtn = item.querySelector('.read-toggle');
+            const deleteBtn = item.querySelector('.delete');
+
+            if (readToggleBtn) {
+                readToggleBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.toggleMessageRead(parseInt(messageId));
+                });
+            }
+
+            if (deleteBtn) {
+                deleteBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.deleteMessage(parseInt(messageId));
+                });
+            }
+        });
+    }
+
+    toggleMessageRead(messageId) {
+        const msg = this.state.messages.find(m => m.id === messageId);
+        if (msg) {
+            msg.read = !msg.read;
+            this.updateMessageStats();
+            this.applyCurrentFilter();
+            this.renderMessages();
+            
+            // Backend API call
+            this.markMessageRead(messageId, msg.read);
+        }
+    }
+
+    markMessageRead(messageId, isRead) {
+        fetch(`/api/messages/${messageId}/`, {
+            method: 'PATCH',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': this.getCookie('csrftoken'),
+            },
+            credentials: 'same-origin',
+            body: JSON.stringify({ read: isRead }),
+        }).catch(err => console.warn('Message read status not updated on backend:', err));
+    }
+
+    deleteMessage(messageId) {
+        if (confirm('Are you sure you want to delete this message?')) {
+            // API call first
+            fetch(`/api/messages/${messageId}/`, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': this.getCookie('csrftoken'),
+                },
+                credentials: 'same-origin',
+            }).then(response => {
+                if (response.ok) {
+                    this.state.messages = this.state.messages.filter(m => m.id !== messageId);
+                    this.updateMessageStats();
+                    this.applyCurrentFilter();
+                    this.renderMessages();
+                }
+            }).catch(err => {
+                console.error('Error deleting message:', err);
+                // Still delete locally if API fails
+                this.state.messages = this.state.messages.filter(m => m.id !== messageId);
+                this.updateMessageStats();
+                this.applyCurrentFilter();
+                this.renderMessages();
+            });
+        }
+    }
+
+    createMessageElement(msg) {
+        const timeStr = this.formatTime(msg.timestamp);
+        const readClass = msg.read ? '' : 'unread';
+        const typeIcon = this.getTypeIcon(msg.type);
+
+        return `
+            <div class="message-item ${readClass}" data-message-id="${msg.id}">
+                <div class="message-icon ${msg.type}">
+                    <i class="${typeIcon}"></i>
+                </div>
+                <div class="message-body">
+                    <div class="message-header">
+                        <div class="message-title">${this.escapeHtml(msg.title)}</div>
+                        <div class="message-time">${timeStr}</div>
+                    </div>
+                    <div class="message-preview">${this.escapeHtml(msg.preview)}</div>
+                </div>
+                <div class="message-actions">
+                    <button class="msg-action-btn read-toggle" title="Mark as ${msg.read ? 'unread' : 'read'}">
+                        <i class="fas fa-${msg.read ? 'envelope' : 'eye'}"></i>
+                    </button>
+                    <button class="msg-action-btn delete" title="Delete">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    renderEmptyState() {
+        this.elements.messagesList.innerHTML = `
+            <div class="empty-state">
+                <div class="empty-state-icon">
+                    <i class="fas fa-inbox"></i>
+                </div>
+                <h3>No Messages</h3>
+                <p>You don't have any messages matching your current filter.</p>
+            </div>
+        `;
+        this.updateCounts();
+    }
+
+    updatePagination() {
+        const totalPages = Math.ceil(this.state.filteredMessages.length / this.config.itemsPerPage);
+        const paginationHtml = [];
+
+        if (totalPages > 1) {
+            if (this.state.currentPage > 1) {
+                paginationHtml.push(`<button onclick="messagesCtrl.goToPage(${this.state.currentPage - 1})"><i class="fas fa-chevron-left"></i></button>`);
+            }
+
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === this.state.currentPage || (i >= this.state.currentPage - 1 && i <= this.state.currentPage + 1)) {
+                    paginationHtml.push(`<button onclick="messagesCtrl.goToPage(${i})" class="${i === this.state.currentPage ? 'active' : ''}">${i}</button>`);
+                }
+            }
+
+            if (this.state.currentPage < totalPages) {
+                paginationHtml.push(`<button onclick="messagesCtrl.goToPage(${this.state.currentPage + 1})"><i class="fas fa-chevron-right"></i></button>`);
+            }
+        }
+
+        this.elements.pagination.innerHTML = paginationHtml.join('');
+    }
+
+    updateCounts() {
+        const start = (this.state.currentPage - 1) * this.config.itemsPerPage + 1;
+        const end = Math.min(this.state.currentPage * this.config.itemsPerPage, this.state.filteredMessages.length);
+        const showing = this.state.filteredMessages.length > 0 ? end - start + 1 : 0;
+
+        this.elements.showingCount.textContent = showing;
+        this.elements.totalCount.textContent = this.state.messageStats.all;
+    }
+
+    goToPage(page) {
+        this.setState({ currentPage: page });
+        this.renderMessages();
+        this.elements.messagesList.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    markSelectedAsRead() {
+        const unreadMessages = this.state.filteredMessages.filter(m => !m.read);
+        
+        if (unreadMessages.length === 0) {
+            alert('All messages are already marked as read.');
+            return;
+        }
+
+        if (confirm(`Mark ${unreadMessages.length} message(s) as read?`)) {
+            // Update all messages
+            this.state.messages.forEach(msg => {
+                msg.read = true;
+            });
+
+            // Backend API call
+            Promise.all(
+                unreadMessages.map(msg =>
+                    fetch(`/api/messages/${msg.id}/`, {
+                        method: 'PATCH',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': this.getCookie('csrftoken'),
+                        },
+                        credentials: 'same-origin',
+                        body: JSON.stringify({ read: true }),
+                    }).catch(err => console.warn('Failed to update message:', err))
+                )
+            ).finally(() => {
+                this.updateMessageStats();
+                this.applyCurrentFilter();
+                this.renderMessages();
+            });
+        }
+    }
+
+    deleteSelected() {
+        const messagesToDelete = this.state.filteredMessages;
+        
+        if (messagesToDelete.length === 0) {
+            alert('No messages to delete.');
+            return;
+        }
+
+        if (confirm(`Delete ${messagesToDelete.length} message(s)? This action cannot be undone.`)) {
+            // API calls
+            Promise.all(
+                messagesToDelete.map(msg =>
+                    fetch(`/api/messages/${msg.id}/`, {
+                        method: 'DELETE',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': this.getCookie('csrftoken'),
+                        },
+                        credentials: 'same-origin',
+                    }).catch(err => console.warn('Failed to delete message:', err))
+                )
+            ).finally(() => {
+                // Remove from local state
+                const idsToDelete = new Set(messagesToDelete.map(m => m.id));
+                this.state.messages = this.state.messages.filter(m => !idsToDelete.has(m.id));
+                this.setState({ selectedMessages: new Set() });
+                this.updateMessageStats();
+                this.applyCurrentFilter();
+                this.renderMessages();
+            });
+        }
+    }
+
+    formatTime(date) {
+        const now = new Date();
+        const diff = now - date;
+        const minutes = Math.floor(diff / 60000);
+        const hours = Math.floor(diff / 3600000);
+        const days = Math.floor(diff / 86400000);
+
+        if (minutes < 1) return 'Just now';
+        if (minutes < 60) return `${minutes}m ago`;
+        if (hours < 24) return `${hours}h ago`;
+        if (days < 7) return `${days}d ago`;
+
+        return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+
+    getTypeIcon(type) {
+        const icons = {
+            success: 'fas fa-check-circle',
+            warning: 'fas fa-exclamation-circle',
+            error: 'fas fa-times-circle',
+            info: 'fas fa-info-circle',
+        };
+        return icons[type] || icons.info;
+    }
+
+    escapeHtml(text) {
+        const map = {
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#039;',
+        };
+        return text.replace(/[&<>"']/g, m => map[m]);
+    }
+
+    getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let cookie of cookies) {
+                cookie = cookie.trim();
+                if (cookie.substring(0, name.length + 1) === name + '=') {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    setState(newState) {
+        this.state = { ...this.state, ...newState };
+    }
+
+    setupAutoRefresh() {
+        this.state.refreshTimeout = setInterval(() => {
+            if (document.hidden) return;
+            this.loadMessages();
+        }, this.config.refreshInterval);
+    }
+
+    cleanup() {
+        if (this.state.refreshTimeout) {
+            clearInterval(this.state.refreshTimeout);
+        }
+    }
+
+    closePage() {
+        window.history.back();
+    }
+}
+
+// Initialize controller
+let messagesCtrl;
+document.addEventListener('DOMContentLoaded', () => {
+    messagesCtrl = new MessagesController();
+    console.log('MessagesController initialized. Available at window.messagesCtrl');
+});
+
+// Cleanup on page unload
+window.addEventListener('beforeunload', () => {
+    if (messagesCtrl) messagesCtrl.cleanup();
+});
+
+/**
+ * USAGE GUIDE:
+ * 
+ * From JavaScript console or other scripts:
+ * 
+ * // Reload messages from API
+ * messagesCtrl.loadMessages();
+ * 
+ * // Navigate to a specific page
+ * messagesCtrl.goToPage(2);
+ * 
+ * // Search messages
+ * document.getElementById('searchInput').value = 'search term';
+ * messagesCtrl.handleSearch({ target: { value: 'search term' } });
+ * 
+ * // Mark all visible messages as read
+ * messagesCtrl.markSelectedAsRead();
+ * 
+ * // Delete all visible messages
+ * messagesCtrl.deleteSelected();
+ * 
+ * // Filter by type
+ * messagesCtrl.applyCurrentFilter();
+ */
+</script>
+{% endblock %}

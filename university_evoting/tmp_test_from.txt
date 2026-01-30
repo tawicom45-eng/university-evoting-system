@@ -1,0 +1,13 @@
+Content-Type: text/plain; charset="utf-8"
+MIME-Version: 1.0
+Content-Transfer-Encoding: 7bit
+Subject: Test sender
+From: kiprutovictor39@gmail.com
+To: student@university.edu
+Date: Wed, 14 Jan 2026 14:34:19 -0000
+Message-ID: 
+ <176840125942.1907132.16685675019419990796@kipruto-HP-EliteBook-745-G6>
+
+Body
+-------------------------------------------------------------------------------
+DONE

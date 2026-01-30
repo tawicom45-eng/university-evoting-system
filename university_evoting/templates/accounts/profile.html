@@ -1,0 +1,1206 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}My Profile - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary-blue: #0066cc;
+        --secondary-green: #00b359;
+        --light-bg: #f5f7fa;
+        --border: #e0e6f0;
+        --text-primary: #1a1a2e;
+        --text-secondary: #6b7280;
+        --white: #ffffff;
+        --success: #00b359;
+        --warning: #ffc107;
+        --danger: #ef4444;
+        --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background-color: var(--light-bg);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        color: var(--text-primary);
+    }
+
+    /* ANIMATIONS */
+    @keyframes slideInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideInLeft { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes slideInRight { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
+    /* WRAPPER */
+    .profile-wrapper {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 40px 20px;
+    }
+
+    /* HEADER WITH COVER */
+    .profile-header {
+        background: linear-gradient(135deg, var(--primary-blue), var(--secondary-green));
+        border-radius: 16px;
+        padding: 40px;
+        margin-bottom: 30px;
+        color: var(--white);
+        position: relative;
+        overflow: hidden;
+        animation: slideInDown 0.6s ease;
+    }
+
+    .profile-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -5%;
+        width: 300px;
+        height: 300px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+    }
+
+    .profile-header::after {
+        content: '';
+        position: absolute;
+        bottom: -30%;
+        left: -10%;
+        width: 250px;
+        height: 250px;
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 50%;
+    }
+
+    .profile-header-content {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        align-items: flex-end;
+        gap: 30px;
+    }
+
+    /* AVATAR */
+    .profile-avatar {
+        width: 120px;
+        height: 120px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.2);
+        border: 3px solid var(--white);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 48px;
+        flex-shrink: 0;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+        animation: fadeIn 0.6s ease 0.2s backwards;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        transition: var(--transition);
+    }
+
+    .profile-avatar:hover {
+        transform: scale(1.05);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+
+    .profile-avatar:hover::after {
+        opacity: 1;
+    }
+
+    .profile-avatar::after {
+        content: '📷 Click to Upload';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--white);
+        font-size: 12px;
+        font-weight: 600;
+        opacity: 0;
+        transition: var(--transition);
+        text-align: center;
+        padding: 8px;
+    }
+
+    .profile-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 9px;
+    }
+
+    .avatar-container {
+        position: relative;
+        display: flex;
+        gap: 16px;
+        align-items: flex-start;
+    }
+
+    .qrcode-container {
+        width: 120px;
+        height: 120px;
+        background: var(--white);
+        border-radius: 12px;
+        padding: 8px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        animation: slideInRight 0.6s ease 0.2s backwards;
+    }
+
+    .qrcode-container canvas {
+        width: 100%;
+        height: 100%;
+    }
+
+    #profilePhotoInput {
+        display: none;
+    }
+
+    .upload-progress {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 0%;
+        height: 3px;
+        background: linear-gradient(90deg, var(--primary-blue), var(--secondary-green));
+        transition: width 0.3s ease;
+        border-radius: 0 0 12px 0;
+    }
+
+    .profile-header-info {
+        flex: 1;
+        animation: slideInLeft 0.6s ease 0.2s backwards;
+    }
+
+    .profile-header-info h1 {
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .profile-header-info p {
+        font-size: 15px;
+        opacity: 0.95;
+        margin-bottom: 12px;
+    }
+
+    .profile-status {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .status-badge {
+        width: 12px;
+        height: 12px;
+        background: var(--success);
+        border-radius: 50%;
+        animation: pulse 2s infinite;
+    }
+
+    .profile-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 20px;
+        animation: slideInRight 0.6s ease 0.3s backwards;
+    }
+
+    .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+    }
+
+    .btn-secondary {
+        background: rgba(255, 255, 255, 0.2);
+        color: var(--white);
+        border: 2px solid var(--white);
+    }
+
+    .btn-secondary:hover {
+        background: var(--white);
+        color: var(--primary-blue);
+        transform: translateY(-2px);
+    }
+
+    /* MAIN CONTENT */
+    .profile-main {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        margin-bottom: 30px;
+    }
+
+    /* CARDS */
+    .card {
+        background: var(--white);
+        border: 2px solid var(--border);
+        border-radius: 12px;
+        padding: 24px;
+        animation: fadeIn 0.6s ease backwards;
+    }
+
+    .card:nth-child(1) { animation-delay: 0.1s; }
+    .card:nth-child(2) { animation-delay: 0.2s; }
+    .card:nth-child(3) { animation-delay: 0.3s; }
+    .card:nth-child(4) { animation-delay: 0.4s; }
+
+    .card:hover {
+        border-color: var(--primary-blue);
+        box-shadow: 0 8px 24px rgba(0, 102, 204, 0.1);
+    }
+
+    .card-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .card-title i {
+        color: var(--primary-blue);
+        font-size: 20px;
+    }
+
+    /* INFO ROWS */
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--border);
+        font-size: 14px;
+    }
+
+    .info-row:last-child {
+        border-bottom: none;
+    }
+
+    .info-label {
+        color: var(--text-secondary);
+        font-weight: 600;
+    }
+
+    .info-value {
+        color: var(--text-primary);
+        font-weight: 600;
+    }
+
+    .info-value.verified {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--success);
+    }
+
+    .verified-badge {
+        width: 18px;
+        height: 18px;
+        background: var(--success);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--white);
+        font-size: 10px;
+    }
+
+    /* PROFILE COMPLETION */
+    .completion-card {
+        grid-column: 1 / -1;
+    }
+
+    .completion-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+    }
+
+    .completion-percent {
+        font-size: 28px;
+        font-weight: 700;
+        color: var(--primary-blue);
+    }
+
+    .completion-bar {
+        height: 8px;
+        background: var(--light-bg);
+        border-radius: 4px;
+        overflow: hidden;
+        margin-bottom: 16px;
+    }
+
+    .completion-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--primary-blue), var(--secondary-green));
+        border-radius: 4px;
+        width: 85%;
+        transition: width 1s ease;
+    }
+
+    .completion-items {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 12px;
+    }
+
+    .completion-item {
+        background: var(--light-bg);
+        padding: 12px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+    }
+
+    .completion-item.complete {
+        background: rgba(0, 179, 89, 0.1);
+        color: var(--success);
+    }
+
+    .completion-icon {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        flex-shrink: 0;
+    }
+
+    .completion-item.complete .completion-icon {
+        background: var(--success);
+        color: var(--white);
+    }
+
+    .completion-item:not(.complete) .completion-icon {
+        background: var(--border);
+        color: var(--text-secondary);
+    }
+
+    /* ACTIVITY SECTION */
+    .activity-section {
+        grid-column: 1 / -1;
+    }
+
+    .activity-timeline {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .activity-item {
+        display: flex;
+        gap: 16px;
+        animation: slideInLeft 0.5s ease backwards;
+    }
+
+    .activity-item:nth-child(1) { animation-delay: 0.1s; }
+    .activity-item:nth-child(2) { animation-delay: 0.2s; }
+    .activity-item:nth-child(3) { animation-delay: 0.3s; }
+
+    .activity-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary-blue), var(--secondary-green));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--white);
+        font-size: 16px;
+        flex-shrink: 0;
+    }
+
+    .activity-content {
+        flex: 1;
+    }
+
+    .activity-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 4px;
+    }
+
+    .activity-time {
+        font-size: 12px;
+        color: var(--text-secondary);
+    }
+
+    /* EDIT BUTTON */
+    .edit-button {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, var(--primary-blue), var(--secondary-green));
+        color: var(--white);
+        border: none;
+        border-radius: 50%;
+        font-size: 24px;
+        cursor: pointer;
+        box-shadow: 0 8px 24px rgba(0, 102, 204, 0.3);
+        transition: var(--transition);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 100;
+    }
+
+    .edit-button:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 32px rgba(0, 102, 204, 0.4);
+    }
+
+    /* NOTIFICATION */
+    .notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: var(--white);
+        padding: 16px 20px;
+        border-radius: 8px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        z-index: 3000;
+        animation: slideInRight 0.4s ease;
+        max-width: 400px;
+    }
+
+    .notification.success {
+        border-left: 4px solid var(--success);
+    }
+
+    .notification-icon {
+        font-size: 18px;
+    }
+
+    .notification-text {
+        font-size: 14px;
+        color: var(--text-primary);
+    }
+
+    /* MODAL */
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 2000;
+        align-items: center;
+        justify-content: center;
+        animation: fadeIn 0.3s ease;
+    }
+
+    .modal.show {
+        display: flex;
+    }
+
+    .modal-content {
+        background: var(--white);
+        border-radius: 16px;
+        padding: 30px;
+        max-width: 500px;
+        width: 90%;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        animation: slideInDown 0.3s ease;
+    }
+
+    .modal-close {
+        float: right;
+        font-size: 24px;
+        color: var(--text-secondary);
+        cursor: pointer;
+        border: none;
+        background: none;
+    }
+
+    .modal-close:hover {
+        color: var(--text-primary);
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 1024px) {
+        .profile-main {
+            grid-template-columns: 1fr;
+        }
+
+        .profile-header-content {
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .profile-actions {
+            justify-content: center;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .profile-wrapper {
+            padding: 20px 15px;
+        }
+
+        .profile-header {
+            padding: 30px 20px;
+        }
+
+        .profile-header-info h1 {
+            font-size: 24px;
+        }
+
+        .profile-avatar {
+            width: 90px;
+            height: 90px;
+            font-size: 36px;
+        }
+
+        .info-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 6px;
+        }
+
+        .edit-button {
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            font-size: 20px;
+        }
+
+        .notification {
+            right: 10px;
+            left: 10px;
+            max-width: none;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-wrapper">
+    <!-- HEADER -->
+    <div class="profile-header">
+        <div class="profile-header-content">
+            <div class="avatar-container">
+                <div class="profile-avatar" id="avatar">👤
+                    <div class="upload-progress" id="uploadProgress"></div>
+                </div>
+                <input type="file" id="profilePhotoInput" accept="image/*" />
+                <div class="qrcode-container">
+                    <canvas id="qrcodeCanvas"></canvas>
+                </div>
+            </div>
+            <div class="profile-header-info">
+                <h1 id="displayName">{{ user.first_name }} {{ user.last_name }}</h1>
+                <p id="userRole">{{ user.get_role_display }} - ID: {{ user.institution_id }}</p>
+                <div class="profile-status">
+                    <span class="status-badge"></span>
+                    <span id="statusText">{{ user.is_active|yesno:"Active,Inactive" }} & Verified</span>
+                </div>
+            </div>
+        </div>
+        <div class="profile-actions">
+            <a href="/accounts/profile/settings/" class="btn btn-secondary" title="Edit your profile">
+                <i class="fas fa-cog"></i> Edit Profile
+            </a>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="profile-main">
+        <!-- PERSONAL INFORMATION -->
+        <div class="card">
+            <div class="card-title">
+                <i class="fas fa-user-circle"></i> Personal Information
+            </div>
+            <div class="info-row">
+                <span class="info-label">First Name</span>
+                <span class="info-value" id="firstName">{{ user.first_name }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Last Name</span>
+                <span class="info-value" id="lastName">{{ user.last_name }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Email</span>
+                <span class="info-value verified" id="email">
+                    {{ user.email }}
+                    <span class="verified-badge" title="Verified"><i class="fas fa-check"></i></span>
+                </span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Username</span>
+                <span class="info-value" id="username">{{ user.username }}</span>
+            </div>
+        </div>
+
+        <!-- ACADEMIC INFORMATION -->
+        <div class="card">
+            <div class="card-title">
+                <i class="fas fa-graduation-cap"></i> User Information
+            </div>
+            <div class="info-row">
+                <span class="info-label">Institution ID</span>
+                <span class="info-value" id="studentId">{{ user.institution_id }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">User Role</span>
+                <span class="info-value" id="role">{{ user.get_role_display }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Account Status</span>
+                <span class="info-value" id="academicStatus">{{ user.is_active|yesno:"Active,Inactive" }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Staff Status</span>
+                <span class="info-value" id="staffStatus">{{ user.is_staff|yesno:"Staff,Regular User" }}</span>
+            </div>
+        </div>
+
+        <!-- ACCOUNT INFORMATION -->
+        <div class="card">
+            <div class="card-title">
+                <i class="fas fa-lock"></i> Account Information
+            </div>
+            <div class="info-row">
+                <span class="info-label">Member Since</span>
+                <span class="info-value" id="joinDate">{{ user.date_joined|date:"F j, Y" }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Last Login</span>
+                <span class="info-value" id="lastLogin">{{ user.last_login|date:"F j, Y \a\t g:i A"|default:"Never logged in" }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Super User</span>
+                <span class="info-value" id="twoFAStatus">
+                    {% if user.is_superuser %}<i class="fas fa-check-circle" style="color: var(--success);"></i> Yes{% else %}<i class="fas fa-times-circle" style="color: var(--danger);"></i> No{% endif %}
+                </span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Account Status</span>
+                <span class="info-value" id="accountStatus">{{ user.is_active|yesno:"Active,Inactive" }}</span>
+            </div>
+        </div>
+
+        <!-- CONTACT PREFERENCES -->
+        <div class="card">
+            <div class="card-title">
+                <i class="fas fa-bell"></i> Contact Preferences
+            </div>
+            <div class="info-row">
+                <span class="info-label">Email Notifications</span>
+                <span class="info-value" id="emailNotif">Enabled</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">SMS Notifications</span>
+                <span class="info-value" id="smsNotif">Disabled</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Newsletter</span>
+                <span class="info-value" id="newsletter">Enabled</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Communication Language</span>
+                <span class="info-value" id="language">English</span>
+            </div>
+        </div>
+
+        <!-- PROFILE COMPLETION -->
+        <div class="card completion-card">
+            <div class="card-title">
+                <i class="fas fa-chart-pie"></i> Profile Completion
+            </div>
+            <div class="completion-header">
+                <span>Your profile is <span class="completion-percent" id="completionPercent">75%</span> complete</span>
+            </div>
+            <div class="completion-bar">
+                <div class="completion-fill" id="completionBar"></div>
+            </div>
+            <div class="completion-items">
+                <div class="completion-item {% if user.first_name and user.last_name %}complete{% endif %}" id="basicInfoItem">
+                    <span class="completion-icon"><i class="fas fa-{% if user.first_name and user.last_name %}check{% endif %}"></i></span>
+                    <span>Basic Info</span>
+                </div>
+                <div class="completion-item {% if user.email %}complete{% endif %}" id="emailItem">
+                    <span class="completion-icon"><i class="fas fa-{% if user.email %}check{% endif %}"></i></span>
+                    <span>Email Added</span>
+                </div>
+                <div class="completion-item {% if user.institution_id %}complete{% endif %}" id="institutionItem">
+                    <span class="completion-icon"><i class="fas fa-{% if user.institution_id %}check{% endif %}"></i></span>
+                    <span>Institution ID</span>
+                </div>
+                <div class="completion-item" id="photoItem">
+                    <span class="completion-icon"></span>
+                    <span>Profile Photo</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- RECENT ACTIVITY -->
+        <div class="card activity-section">
+            <div class="card-title">
+                <i class="fas fa-history"></i> Recent Activity
+            </div>
+            <div class="activity-timeline" id="activityTimeline">
+                <div class="activity-item">
+                    <div class="activity-icon">
+                        <i class="fas fa-sign-in-alt"></i>
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-title">Account Created</div>
+                        <div class="activity-time" id="joinDateActivity">{{ user.date_joined|date:"F j, Y" }}</div>
+                    </div>
+                </div>
+                <div class="activity-item" id="lastLoginActivity" style="{% if not user.last_login %}display:none;{% endif %}">
+                    <div class="activity-icon">
+                        <i class="fas fa-door-open"></i>
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-title">Last Login</div>
+                        <div class="activity-time" id="lastLoginTime">{{ user.last_login|date:"F j, Y 'at' g:i A"|default:"Never logged in" }}</div>
+                    </div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-icon">
+                        <i class="fas fa-user-check"></i>
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-title">Account Status: {{ user.get_role_display }}</div>
+                        <div class="activity-time">Active since registration</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CSRF Token -->
+<input type="hidden" id="csrfToken" value="{{ csrf_token }}">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+    /**
+     * ProfileController - Manages user profile page functionality
+     * Features: Profile display, activity tracking, profile completion status
+     */
+    class ProfileController {
+        constructor() {
+            this.state = {
+                user: {
+                    firstName: '{{ user.first_name }}',
+                    lastName: '{{ user.last_name }}',
+                    email: '{{ user.email }}',
+                    username: '{{ user.username }}',
+                    institutionId: '{{ user.institution_id }}',
+                    role: '{{ user.get_role_display }}',
+                    status: '{{ user.is_active|yesno:"Active,Inactive" }}',
+                    joinDate: '{{ user.date_joined|date:"F j, Y" }}',
+                    lastLogin: '{{ user.last_login|date:"F j, Y \a\t g:i A"|default:"Never" }}',
+                    isSuperuser: {{ user.is_superuser|lower }},
+                    isStaff: {{ user.is_staff|lower }},
+                    isActive: {{ user.is_active|lower }},
+                    completionPercent: 85,
+                    profilePhoto: false
+                },
+                recentActivity: [
+                    { icon: 'vote-yea', title: 'Logged into the system', time: 'Just now' },
+                    { icon: 'lock', title: 'Account accessed', time: 'Today' },
+                    { icon: 'check-circle', title: 'Account verified', time: 'On registration' }
+                ]
+            };
+
+            this.elements = {
+                displayName: document.getElementById('displayName'),
+                userRole: document.getElementById('userRole'),
+                statusText: document.getElementById('statusText'),
+                avatar: document.getElementById('avatar'),
+                firstName: document.getElementById('firstName'),
+                lastName: document.getElementById('lastName'),
+                email: document.getElementById('email'),
+                phone: document.getElementById('phone'),
+                studentId: document.getElementById('studentId'),
+                department: document.getElementById('department'),
+                yearOfStudy: document.getElementById('yearOfStudy'),
+                joinDate: document.getElementById('joinDate'),
+                lastLogin: document.getElementById('lastLogin'),
+                twoFAStatus: document.getElementById('twoFAStatus'),
+                accountStatus: document.getElementById('accountStatus'),
+                emailNotif: document.getElementById('emailNotif'),
+                smsNotif: document.getElementById('smsNotif'),
+                newsletter: document.getElementById('newsletter'),
+                language: document.getElementById('language'),
+                academicStatus: document.getElementById('academicStatus'),
+                completionPercent: document.getElementById('completionPercent'),
+                completionBar: document.getElementById('completionBar')
+            };
+
+            this.config = {
+                analyticsEndpoint: '/api/analytics/log/'
+            };
+
+            this.init();
+        }
+
+        init() {
+            this.calculateProfileCompletion();
+            this.renderProfile();
+            this.generateQRCode();
+            this.attachEventListeners();
+            this.logPageView();
+        }
+
+        calculateProfileCompletion() {
+            const user = this.state.user;
+            let completionPercent = 0;
+            const completionItems = {
+                basicInfo: user.firstName && user.lastName,
+                email: user.email,
+                institutionId: user.institutionId,
+                profilePhoto: user.profilePhoto
+            };
+
+            // Calculate percentage (25% per item)
+            for (let key in completionItems) {
+                if (completionItems[key]) {
+                    completionPercent += 25;
+                }
+            }
+
+            this.state.user.completionPercent = completionPercent;
+
+            // Update UI completion items
+            const basicInfoItem = document.getElementById('basicInfoItem');
+            const emailItem = document.getElementById('emailItem');
+            const institutionItem = document.getElementById('institutionItem');
+            const photoItem = document.getElementById('photoItem');
+
+            if (basicInfoItem) {
+                if (completionItems.basicInfo) {
+                    basicInfoItem.classList.add('complete');
+                    basicInfoItem.querySelector('.completion-icon').innerHTML = '<i class="fas fa-check"></i>';
+                } else {
+                    basicInfoItem.classList.remove('complete');
+                }
+            }
+
+            if (emailItem) {
+                if (completionItems.email) {
+                    emailItem.classList.add('complete');
+                    emailItem.querySelector('.completion-icon').innerHTML = '<i class="fas fa-check"></i>';
+                } else {
+                    emailItem.classList.remove('complete');
+                }
+            }
+
+            if (institutionItem) {
+                if (completionItems.institutionId) {
+                    institutionItem.classList.add('complete');
+                    institutionItem.querySelector('.completion-icon').innerHTML = '<i class="fas fa-check"></i>';
+                } else {
+                    institutionItem.classList.remove('complete');
+                }
+            }
+
+            if (photoItem) {
+                if (completionItems.profilePhoto) {
+                    photoItem.classList.add('complete');
+                    photoItem.querySelector('.completion-icon').innerHTML = '<i class="fas fa-check"></i>';
+                } else {
+                    photoItem.classList.remove('complete');
+                }
+            }
+        }
+
+        renderProfile() {
+            const user = this.state.user;
+
+            // Update header
+            this.elements.displayName.textContent = `${user.firstName} ${user.lastName}`;
+            this.elements.userRole.textContent = `${user.role} - ID: ${user.institutionId}`;
+            this.elements.statusText.textContent = `${user.status} & Verified`;
+            this.elements.avatar.textContent = this.generateAvatar(user.firstName, user.lastName);
+
+            // Update personal info
+            this.elements.firstName.textContent = user.firstName;
+            this.elements.lastName.textContent = user.lastName;
+            this.elements.email.innerHTML = `
+                ${user.email}
+                <span class="verified-badge" title="Verified"><i class="fas fa-check"></i></span>
+            `;
+            this.elements.phone.textContent = user.institutionId;
+
+            // Update academic info
+            this.elements.studentId.textContent = user.institutionId;
+            this.elements.department.textContent = user.role;
+            this.elements.yearOfStudy.textContent = user.isStaff ? 'Staff Member' : 'Regular User';
+            this.elements.academicStatus.textContent = user.isActive ? 'Active' : 'Inactive';
+
+            // Update account info
+            this.elements.joinDate.textContent = user.joinDate;
+            this.elements.lastLogin.textContent = user.lastLogin;
+            this.elements.twoFAStatus.innerHTML = user.isSuperuser
+                ? '<i class="fas fa-check-circle" style="color: var(--success);"></i> Yes'
+                : '<i class="fas fa-times-circle" style="color: var(--danger);"></i> No';
+            this.elements.accountStatus.textContent = user.isActive ? 'Active' : 'Inactive';
+
+            // Update contact preferences
+            this.elements.emailNotif.textContent = 'Enabled';
+            this.elements.smsNotif.textContent = 'Disabled';
+            this.elements.newsletter.textContent = 'Enabled';
+            this.elements.language.textContent = 'English';
+
+            // Update profile completion
+            this.elements.completionPercent.textContent = `${user.completionPercent}%`;
+            this.elements.completionBar.style.width = `${user.completionPercent}%`;
+        }
+
+        generateAvatar(firstName, lastName) {
+            const initials = (firstName.charAt(0) + lastName.charAt(0)).toUpperCase();
+            const avatars = ['👤', '👨‍🎓', '👩‍🎓', '🧑‍🎓'];
+            return avatars[Math.floor(Math.random() * avatars.length)];
+        }
+
+        generateQRCode() {
+            const qrcodeCanvas = document.getElementById('qrcodeCanvas');
+            if (!qrcodeCanvas) return;
+
+            // Generate unique QR code with user data
+            const user = this.state.user;
+            const qrData = `https://univote.edu/student/${user.institutionId}`;
+
+            // Clear previous QR code
+            qrcodeCanvas.parentElement.innerHTML = '<canvas id="qrcodeCanvas"></canvas>';
+            
+            try {
+                new QRCode(qrcodeCanvas.parentElement, {
+                    text: qrData,
+                    width: 104,
+                    height: 104,
+                    colorDark: '#0066cc',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+            } catch (e) {
+                console.warn('QR Code generation failed:', e);
+            }
+        }
+
+        attachEventListeners() {
+            // Profile photo upload
+            const avatar = document.getElementById('avatar');
+            const photoInput = document.getElementById('profilePhotoInput');
+
+            if (avatar && photoInput) {
+                avatar.addEventListener('click', () => {
+                    photoInput.click();
+                    this.logUserInteraction('upload_photo_clicked', {});
+                });
+
+                photoInput.addEventListener('change', (e) => {
+                    const file = e.target.files[0];
+                    if (file) {
+                        this.handlePhotoUpload(file);
+                    }
+                });
+            }
+
+            // Add keyboard shortcut (Ctrl+E or Cmd+E to edit)
+            document.addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key === 'e') {
+                    e.preventDefault();
+                    this.logUserInteraction('edit_profile_shortcut', { shortcut: 'ctrl+e' });
+                    window.location.href = '/accounts/profile/settings/';
+                }
+            });
+        }
+
+        handlePhotoUpload(file) {
+            // Validate file type and size
+            const validTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+            const maxSize = 5 * 1024 * 1024; // 5MB
+
+            if (!validTypes.includes(file.type)) {
+                this.showNotification('Please upload a valid image file (JPG, PNG, GIF, or WebP)', 'error');
+                return;
+            }
+
+            if (file.size > maxSize) {
+                this.showNotification('File size must be less than 5MB', 'error');
+                return;
+            }
+
+            // Create file reader for preview
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const avatar = document.getElementById('avatar');
+                const uploadProgress = document.getElementById('uploadProgress');
+
+                // Show upload progress
+                uploadProgress.style.width = '30%';
+
+                // Create image element
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                img.onload = () => {
+                    // Clear avatar and show image
+                    avatar.innerHTML = '';
+                    avatar.appendChild(img);
+                    avatar.appendChild(document.createElement('div')).className = 'upload-progress';
+
+                    // Simulate upload
+                    uploadProgress.style.width = '60%';
+
+                    // Send to server
+                    this.uploadToServer(file, avatar, uploadProgress);
+                };
+            };
+
+            reader.readAsDataURL(file);
+            this.logUserInteraction('photo_selected', { fileName: file.name, fileSize: file.size });
+        }
+
+        uploadToServer(file, avatar, uploadProgress) {
+            const formData = new FormData();
+            formData.append('profile_photo', file);
+            formData.append('csrfmiddlewaretoken', this.elements.csrfToken);
+
+            fetch('/api/upload-profile-photo/', {
+                method: 'POST',
+                body: formData,
+                credentials: 'same-origin'
+            })
+            .then(response => response.json())
+            .then(data => {
+                uploadProgress.style.width = '100%';
+                
+                if (data.success) {
+                    // Update state with new photo URL
+                    this.state.user.profilePhoto = data.photoUrl;
+                    this.showNotification('Profile photo updated successfully!', 'success');
+                    
+                    // Regenerate QR code
+                    setTimeout(() => {
+                        this.generateQRCode();
+                    }, 500);
+                    
+                    this.logUserInteraction('photo_uploaded', { photoUrl: data.photoUrl });
+                } else {
+                    this.showNotification(data.message || 'Failed to upload photo', 'error');
+                    // Reset avatar
+                    avatar.textContent = this.generateAvatar(this.state.user.firstName, this.state.user.lastName);
+                }
+
+                // Clear progress bar
+                setTimeout(() => {
+                    uploadProgress.style.width = '0%';
+                }, 1000);
+            })
+            .catch(err => {
+                this.showNotification('Network error: ' + err.message, 'error');
+                uploadProgress.style.width = '0%';
+                console.error('Upload error:', err);
+                this.logUserInteraction('photo_upload_error', { error: err.message });
+            });
+        }
+
+        showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            
+            const icons = {
+                'success': 'check-circle',
+                'info': 'info-circle'
+            };
+
+            notification.innerHTML = `
+                <i class="fas fa-${icons[type]} notification-icon"></i>
+                <span class="notification-text">${message}</span>
+            `;
+
+            document.body.appendChild(notification);
+            this.logUserInteraction('notification_shown', { type, message });
+
+            setTimeout(() => {
+                notification.style.animation = 'fadeOut 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 4000);
+        }
+
+        logPageView() {
+            const logData = {
+                type: 'page_view',
+                page: 'profile',
+                timestamp: new Date().toISOString(),
+                user: this.state.user.email
+            };
+
+            try {
+                navigator.sendBeacon(this.config.analyticsEndpoint, JSON.stringify(logData));
+            } catch (e) {
+                console.warn('Analytics logging failed:', e);
+            }
+        }
+
+        logUserInteraction(action, data = {}) {
+            const logData = {
+                type: 'user_interaction',
+                action,
+                page: 'profile',
+                timestamp: new Date().toISOString(),
+                ...data
+            };
+
+            try {
+                navigator.sendBeacon(this.config.analyticsEndpoint, JSON.stringify(logData));
+            } catch (e) {
+                console.warn('Interaction logging failed:', e);
+            }
+        }
+    }
+
+    // Initialize profile controller
+    window.profileCtrl = new ProfileController();
+    console.log('Profile Controller initialized');
+</script>
+{% endblock %}

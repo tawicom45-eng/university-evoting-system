@@ -1,0 +1,1280 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Language Selector - University eVoting System{% endblock %}
+
+{% block hero %}
+<style>
+    * {
+        --primary: #0f172a;
+        --accent: #10b981;
+        --secondary: #0891b2;
+        --error: #ef4444;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --info: #3b82f6;
+        --text-primary: #1e293b;
+        --text-secondary: #64748b;
+        --light-bg: #f8fafc;
+        --border: #e2e8f0;
+        --white: #ffffff;
+    }
+
+    .language-container {
+        width: 100%;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+        animation: fadeIn 0.6s ease;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes slideInLeft {
+        from {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @keyframes slideInRight {
+        from {
+            opacity: 0;
+            transform: translateX(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.7; }
+    }
+
+    @keyframes scaleUp {
+        from {
+            opacity: 0;
+            transform: scale(0.95);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    .language-header {
+        background: linear-gradient(135deg, #0891b2 0%, #0284c7 100%);
+        color: var(--white);
+        padding: 2rem;
+        border-radius: 8px;
+        margin-bottom: 2rem;
+        animation: slideInLeft 0.6s ease;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .header-content {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+
+    .header-icon {
+        font-size: 3rem;
+    }
+
+    .header-text h1 {
+        margin: 0 0 0.5rem 0;
+        font-size: 2rem;
+        font-weight: 700;
+    }
+
+    .header-text p {
+        margin: 0;
+        font-size: 1rem;
+        opacity: 0.95;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 1.5rem;
+        text-align: center;
+        animation: scaleUp 0.6s ease;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--accent);
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 600;
+    }
+
+    .section-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin: 2rem 0 1.5rem 0;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid var(--accent);
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .section-title i {
+        color: var(--accent);
+    }
+
+    .filters {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        animation: slideDown 0.3s ease;
+    }
+
+    .filter-input {
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        font-size: 0.95rem;
+        color: var(--text-primary);
+        flex: 1;
+        min-width: 250px;
+        background: var(--white);
+        transition: all 0.3s ease;
+    }
+
+    .filter-input:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+    }
+
+    .filter-select {
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        font-size: 0.95rem;
+        color: var(--text-primary);
+        background: var(--white);
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .filter-select:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+    }
+
+    .languages-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+        animation: fadeIn 0.6s ease 0.2s both;
+    }
+
+    .language-card {
+        background: var(--white);
+        border: 2px solid var(--border);
+        border-radius: 8px;
+        padding: 1.5rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        display: flex;
+        flex-direction: column;
+    }
+
+    .language-card:hover {
+        border-color: var(--accent);
+        box-shadow: 0 8px 16px rgba(16, 185, 129, 0.15);
+        transform: translateY(-4px);
+    }
+
+    .language-card.selected {
+        border-color: var(--accent);
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.05), rgba(8, 145, 178, 0.05));
+    }
+
+    .language-header-card {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+    }
+
+    .language-flag {
+        font-size: 2.5rem;
+        line-height: 1;
+    }
+
+    .language-badge {
+        background: var(--accent);
+        color: var(--white);
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .language-badge.popular {
+        background: var(--warning);
+    }
+
+    .language-badge.new {
+        background: var(--info);
+    }
+
+    .language-name {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 0.25rem;
+    }
+
+    .language-native {
+        font-size: 0.95rem;
+        color: var(--text-secondary);
+        margin-bottom: 1rem;
+        font-style: italic;
+    }
+
+    .language-info {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .info-item {
+        font-size: 0.85rem;
+    }
+
+    .info-label {
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+
+    .info-value {
+        color: var(--primary);
+        font-weight: 600;
+    }
+
+    .language-description {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        line-height: 1.5;
+        margin-bottom: 1rem;
+        flex-grow: 1;
+    }
+
+    .language-preview {
+        background: var(--light-bg);
+        padding: 0.75rem;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        margin-bottom: 1rem;
+        border-left: 3px solid var(--secondary);
+        font-family: 'Courier New', monospace;
+    }
+
+    .language-actions {
+        display: flex;
+        gap: 0.75rem;
+    }
+
+    .language-btn {
+        flex: 1;
+        padding: 0.75rem;
+        border: none;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        min-height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        text-decoration: none;
+    }
+
+    .language-btn-select {
+        background: var(--accent);
+        color: var(--white);
+    }
+
+    .language-btn-select:hover {
+        background: #059669;
+        transform: translateY(-1px);
+    }
+
+    .language-btn-preview {
+        background: var(--light-bg);
+        color: var(--primary);
+        border: 1px solid var(--border);
+    }
+
+    .language-btn-preview:hover {
+        border-color: var(--primary);
+        background: var(--white);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+        color: var(--text-secondary);
+    }
+
+    .empty-state-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+
+    .quick-links {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin: 2rem 0;
+        animation: fadeIn 0.6s ease 0.4s both;
+    }
+
+    .quick-link {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 1.25rem;
+        text-decoration: none;
+        color: var(--primary);
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        text-align: center;
+        flex-direction: column;
+    }
+
+    .quick-link:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.1);
+    }
+
+    .quick-link i {
+        font-size: 1.5rem;
+    }
+
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        animation: fadeIn 0.3s ease;
+    }
+
+    .modal.active {
+        display: flex;
+    }
+
+    .modal-content {
+        background: var(--white);
+        border-radius: 8px;
+        max-width: 600px;
+        width: 90%;
+        max-height: 80vh;
+        overflow-y: auto;
+        padding: 2rem;
+        animation: scaleUp 0.3s ease;
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: var(--text-secondary);
+    }
+
+    .modal-close:hover {
+        color: var(--primary);
+    }
+
+    .preview-text {
+        background: var(--light-bg);
+        padding: 1.5rem;
+        border-radius: 6px;
+        margin-bottom: 1rem;
+        font-size: 1.1rem;
+        line-height: 1.8;
+        border-left: 4px solid var(--accent);
+    }
+
+    .btn {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 6px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-height: 44px;
+    }
+
+    .btn-primary {
+        background: var(--primary);
+        color: var(--white);
+    }
+
+    .btn-primary:hover {
+        background: #0a0f1f;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+    }
+
+    @media (max-width: 900px) {
+        .language-container {
+            padding: 1.5rem 1rem;
+        }
+
+        .header-content {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .filters {
+            flex-direction: column;
+        }
+
+        .filter-input, .filter-select {
+            width: 100%;
+            min-width: unset;
+        }
+
+        .languages-grid {
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        }
+
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .language-info {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .language-container {
+            padding: 1rem;
+        }
+
+        .language-header {
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .header-icon {
+            font-size: 2.5rem;
+        }
+
+        .header-text h1 {
+            font-size: 1.5rem;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+
+        .stat-card {
+            padding: 1rem;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            margin: 1.5rem 0 1rem 0;
+        }
+
+        .languages-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .language-card {
+            padding: 1.25rem;
+        }
+
+        .language-flag {
+            font-size: 2rem;
+        }
+
+        .language-name {
+            font-size: 1.1rem;
+        }
+
+        .quick-links {
+            grid-template-columns: 1fr;
+        }
+
+        .filter-input, .filter-select {
+            font-size: 16px;
+        }
+
+        .modal-content {
+            width: 95%;
+            max-height: 90vh;
+            padding: 1.5rem;
+        }
+    }
+</style>
+
+<div class="language-container">
+    <!-- Header -->
+    <div class="language-header">
+        <div class="header-content">
+            <div class="header-icon">🌐</div>
+            <div class="header-text">
+                <h1>Language Selector</h1>
+                <p>Choose your preferred language for the eVoting system</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value" id="total-languages">25</div>
+            <div class="stat-label">Total Languages</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="current-language">English</div>
+            <div class="stat-label">Current Language</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="active-users">2.3M</div>
+            <div class="stat-label">Active Users</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="coverage-percent">98%</div>
+            <div class="stat-label">Language Coverage</div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <h2 class="section-title"><i class="fas fa-search"></i> Find Your Language</h2>
+    <div class="filters">
+        <input type="text" id="language-search" class="filter-input" placeholder="Search languages by name or region..." aria-label="Search languages">
+        <select id="region-filter" class="filter-select" aria-label="Filter by region">
+            <option value="">All Regions</option>
+            <option value="europe">Europe</option>
+            <option value="asia">Asia</option>
+            <option value="americas">Americas</option>
+            <option value="africa">Africa</option>
+            <option value="oceania">Oceania</option>
+        </select>
+    </div>
+
+    <!-- Languages Grid -->
+    <h2 class="section-title"><i class="fas fa-globe"></i> Available Languages</h2>
+    <div class="languages-grid" id="languages-grid">
+        <!-- Languages populated by JavaScript -->
+    </div>
+
+    <!-- Language Preview Modal -->
+    <div class="modal" id="preview-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Language Preview</h3>
+                <button class="modal-close" id="modal-close" aria-label="Close modal">✕</button>
+            </div>
+            <div class="preview-text" id="preview-text"></div>
+            <p>Interface will display in this language after selection.</p>
+            <div style="margin-top: 1rem; display: flex; gap: 0.75rem;">
+                <button class="btn btn-primary" id="modal-confirm" style="flex: 1;">Confirm Selection</button>
+                <button class="btn" style="flex: 1; background: var(--light-bg); color: var(--primary); border: 1px solid var(--border);" id="modal-cancel">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Links -->
+    <h2 class="section-title"><i class="fas fa-bookmark"></i> Related Resources</h2>
+    <div class="quick-links">
+        <a href="{% url 'account-settings' %}" class="quick-link" title="Go to account settings">
+            <i class="fas fa-cog"></i> Account Settings
+        </a>
+        <a href="{% url 'dashboard' %}" class="quick-link" title="Return to dashboard">
+            <i class="fas fa-home"></i> Dashboard
+        </a>
+        <a href="{% url 'help-center' %}" class="quick-link" title="Get help">
+            <i class="fas fa-question-circle"></i> Help Center
+        </a>
+        <a href="{% url 'faq' %}" class="quick-link" title="View FAQ">
+            <i class="fas fa-comments"></i> FAQ
+        </a>
+        <a href="{% url 'contact-support' %}" class="quick-link" title="Contact support">
+            <i class="fas fa-headset"></i> Support
+        </a>
+        <a href="{% url 'email-preferences' %}" class="quick-link" title="Email preferences">
+            <i class="fas fa-envelope"></i> Email Preferences
+        </a>
+    </div>
+</div>
+
+<script>
+    // ============================================
+    // LANGUAGE SELECTOR - CONFIGURATION & STATE
+    // ============================================
+    
+    const CONFIG = {
+        debounceDelay: 300,
+        animationDuration: 300,
+        minSearchChars: 1,
+    };
+
+    // Page state management
+    const state = {
+        languages: [],
+        filteredLanguages: [],
+        searchQuery: '',
+        filterRegion: '',
+        selectedLanguage: null,
+        currentLanguage: 'en',
+    };
+
+    // DOM element cache
+    const elements = {
+        languageSearch: document.getElementById('language-search'),
+        regionFilter: document.getElementById('region-filter'),
+        languagesGrid: document.getElementById('languages-grid'),
+        previewModal: document.getElementById('preview-modal'),
+        modalTitle: document.getElementById('modal-title'),
+        previewText: document.getElementById('preview-text'),
+        modalClose: document.getElementById('modal-close'),
+        modalConfirm: document.getElementById('modal-confirm'),
+        modalCancel: document.getElementById('modal-cancel'),
+        currentLanguageDisplay: document.getElementById('current-language'),
+    };
+
+    // ============================================
+    // LANGUAGES DATABASE (25 languages)
+    // ============================================
+    
+    const LANGUAGES_DB = [
+        {
+            id: 'en',
+            name: 'English',
+            native: 'English',
+            flag: '🇬🇧',
+            speakers: '1.5B',
+            region: 'europe',
+            dialect: 'American English',
+            preview: 'Welcome to the University eVoting System. Your vote counts!',
+            description: 'Most widely spoken language globally',
+            badge: 'popular',
+        },
+        {
+            id: 'es',
+            name: 'Spanish',
+            native: 'Español',
+            flag: '🇪🇸',
+            speakers: '550M',
+            region: 'americas',
+            dialect: 'Castilian Spanish',
+            preview: '¡Bienvenido al Sistema de Votación Universitaria!',
+            description: 'Official language in 20+ countries',
+            badge: 'popular',
+        },
+        {
+            id: 'fr',
+            name: 'French',
+            native: 'Français',
+            flag: '🇫🇷',
+            speakers: '280M',
+            region: 'europe',
+            dialect: 'Standard French',
+            preview: 'Bienvenue au système de vote universitaire.',
+            description: 'Language of diplomacy and culture',
+            badge: 'popular',
+        },
+        {
+            id: 'de',
+            name: 'German',
+            native: 'Deutsch',
+            flag: '🇩🇪',
+            speakers: '130M',
+            region: 'europe',
+            dialect: 'Standard German',
+            preview: 'Willkommen zum Universitätsabstimmungssystem.',
+            description: 'Central European language with rich heritage',
+            badge: '',
+        },
+        {
+            id: 'zh',
+            name: 'Chinese (Simplified)',
+            native: '中文',
+            flag: '🇨🇳',
+            speakers: '918M',
+            region: 'asia',
+            dialect: 'Mandarin Chinese',
+            preview: '欢迎来到大学投票系统',
+            description: 'Most spoken language by native speakers',
+            badge: 'popular',
+        },
+        {
+            id: 'ja',
+            name: 'Japanese',
+            native: '日本語',
+            flag: '🇯🇵',
+            speakers: '125M',
+            region: 'asia',
+            dialect: 'Standard Japanese',
+            preview: '大学投票システムへようこそ',
+            description: 'Language of Japan with kanji writing system',
+            badge: '',
+        },
+        {
+            id: 'ar',
+            name: 'Arabic',
+            native: 'العربية',
+            flag: '🇸🇦',
+            speakers: '422M',
+            region: 'africa',
+            dialect: 'Modern Standard Arabic',
+            preview: 'أهلاً بك في نظام التصويت الجامعي',
+            description: 'Official language in 26 countries',
+            badge: 'popular',
+        },
+        {
+            id: 'pt',
+            name: 'Portuguese',
+            native: 'Português',
+            flag: '🇧🇷',
+            speakers: '252M',
+            region: 'americas',
+            dialect: 'Brazilian Portuguese',
+            preview: 'Bem-vindo ao Sistema de Votação Universitária.',
+            description: 'Official language in Brazil and Portugal',
+            badge: '',
+        },
+        {
+            id: 'ru',
+            name: 'Russian',
+            native: 'Русский',
+            flag: '🇷🇺',
+            speakers: '258M',
+            region: 'europe',
+            dialect: 'Standard Russian',
+            preview: 'Добро пожаловать в систему университетского голосования.',
+            description: 'Language of science and literature',
+            badge: '',
+        },
+        {
+            id: 'hi',
+            name: 'Hindi',
+            native: 'हिंदी',
+            flag: '🇮🇳',
+            speakers: '602M',
+            region: 'asia',
+            dialect: 'Standard Hindi',
+            preview: 'विश्वविद्यालय मतदान प्रणाली में आपका स्वागत है',
+            description: 'Official language of India',
+            badge: 'popular',
+        },
+        {
+            id: 'it',
+            name: 'Italian',
+            native: 'Italiano',
+            flag: '🇮🇹',
+            speakers: '85M',
+            region: 'europe',
+            dialect: 'Standard Italian',
+            preview: 'Benvenuto nel Sistema di Votazione Universitaria.',
+            description: 'Language of art and fashion',
+            badge: '',
+        },
+        {
+            id: 'ko',
+            name: 'Korean',
+            native: '한국어',
+            flag: '🇰🇷',
+            speakers: '81M',
+            region: 'asia',
+            dialect: 'Standard Korean',
+            preview: '대학 투표 시스템에 오신 것을 환영합니다',
+            description: 'Language of South Korea with unique alphabet',
+            badge: 'new',
+        },
+        {
+            id: 'tr',
+            name: 'Turkish',
+            native: 'Türkçe',
+            flag: '🇹🇷',
+            speakers: '88M',
+            region: 'europe',
+            dialect: 'Standard Turkish',
+            preview: 'Üniversite Oy Sistemi\'ne Hoş Geldiniz.',
+            description: 'Bridge between Europe and Asia',
+            badge: '',
+        },
+        {
+            id: 'th',
+            name: 'Thai',
+            native: 'ไทย',
+            flag: '🇹🇭',
+            speakers: '69M',
+            region: 'asia',
+            dialect: 'Standard Thai',
+            preview: 'ยินดีต้อนรับสู่ระบบการลงคะแนนมหาวิทยาลัย',
+            description: 'Language of Thailand with distinct script',
+            badge: '',
+        },
+        {
+            id: 'pl',
+            name: 'Polish',
+            native: 'Polski',
+            flag: '🇵🇱',
+            speakers: '38M',
+            region: 'europe',
+            dialect: 'Standard Polish',
+            preview: 'Witamy w Uniwersyteckim Systemie Głosowania.',
+            description: 'Central European language with rich culture',
+            badge: '',
+        },
+        {
+            id: 'nl',
+            name: 'Dutch',
+            native: 'Nederlands',
+            flag: '🇳🇱',
+            speakers: '25M',
+            region: 'europe',
+            dialect: 'Standard Dutch',
+            preview: 'Welkom bij het Universitaire Stemsysteem.',
+            description: 'Language of Netherlands and Belgium',
+            badge: '',
+        },
+        {
+            id: 'sv',
+            name: 'Swedish',
+            native: 'Svenska',
+            flag: '🇸🇪',
+            speakers: '13M',
+            region: 'europe',
+            dialect: 'Standard Swedish',
+            preview: 'Välkommen till universitets röstsystemet.',
+            description: 'Language of Sweden and innovation',
+            badge: 'new',
+        },
+        {
+            id: 'vi',
+            name: 'Vietnamese',
+            native: 'Tiếng Việt',
+            flag: '🇻🇳',
+            speakers: '85M',
+            region: 'asia',
+            dialect: 'Northern Vietnamese',
+            preview: 'Chào mừng đến Hệ thống Bỏ phiếu Đại học.',
+            description: 'Language of Vietnam with tonal system',
+            badge: '',
+        },
+        {
+            id: 'el',
+            name: 'Greek',
+            native: 'Ελληνικά',
+            flag: '🇬🇷',
+            speakers: '13M',
+            region: 'europe',
+            dialect: 'Standard Greek',
+            preview: 'Καλώς ήρθατε στο Σύστημα Πανεπιστημιακής Ψηφοφορίας.',
+            description: 'Language of philosophy and ancient wisdom',
+            badge: '',
+        },
+        {
+            id: 'hu',
+            name: 'Hungarian',
+            native: 'Magyar',
+            flag: '🇭🇺',
+            speakers: '13M',
+            region: 'europe',
+            dialect: 'Standard Hungarian',
+            preview: 'Üdvözlünk az Egyetemi Szavazási Rendszerben.',
+            description: 'Language of Central Europe with unique features',
+            badge: '',
+        },
+        {
+            id: 'he',
+            name: 'Hebrew',
+            native: 'עברית',
+            flag: '🇮🇱',
+            speakers: '9M',
+            region: 'africa',
+            dialect: 'Modern Hebrew',
+            preview: 'ברוכים הבאים לממערכת ההצבעה האוניברסיטאית.',
+            description: 'Ancient language revived for modern use',
+            badge: 'new',
+        },
+        {
+            id: 'fa',
+            name: 'Persian',
+            native: 'فارسی',
+            flag: '🇮🇷',
+            speakers: '70M',
+            region: 'asia',
+            dialect: 'Iranian Persian',
+            preview: 'خوش آمدید به سیستم رای‌گیری دانشگاه',
+            description: 'Language of poetry and philosophy',
+            badge: '',
+        },
+        {
+            id: 'fil',
+            name: 'Filipino',
+            native: 'Filipino',
+            flag: '🇵🇭',
+            speakers: '112M',
+            region: 'asia',
+            dialect: 'Standard Filipino',
+            preview: 'Maligayang pagdating sa Unibersidad na Sistema ng Pagboto.',
+            description: 'Official language of the Philippines',
+            badge: '',
+        },
+        {
+            id: 'id',
+            name: 'Indonesian',
+            native: 'Bahasa Indonesia',
+            flag: '🇮🇩',
+            speakers: '199M',
+            region: 'asia',
+            dialect: 'Standard Indonesian',
+            preview: 'Selamat datang di Sistem Pemilihan Universitas.',
+            description: 'Language of Indonesia with millions of speakers',
+            badge: '',
+        },
+        {
+            id: 'uk',
+            name: 'Ukrainian',
+            native: 'Українська',
+            flag: '🇺🇦',
+            speakers: '41M',
+            region: 'europe',
+            dialect: 'Standard Ukrainian',
+            preview: 'Ласкаво просимо до Університетської Системи Голосування.',
+            description: 'Language of Ukraine and Eastern Europe',
+            badge: 'new',
+        },
+    ];
+
+    // ============================================
+    // UTILITY FUNCTIONS
+    // ============================================
+    
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function debounce(func, delay) {
+        let timeoutId;
+        return function (...args) {
+            clearTimeout(timeoutId);
+            timeoutId = setTimeout(() => func(...args), delay);
+        };
+    }
+
+    // ============================================
+    // FILTERING & RENDERING
+    // ============================================
+    
+    function filterLanguages() {
+        const query = state.searchQuery.toLowerCase();
+        state.filteredLanguages = LANGUAGES_DB.filter(lang => {
+            const matchesSearch = query === '' ||
+                                lang.name.toLowerCase().includes(query) ||
+                                lang.native.includes(query) ||
+                                lang.region.toLowerCase().includes(query);
+            const matchesRegion = state.filterRegion === '' ||
+                                 lang.region === state.filterRegion;
+            return matchesSearch && matchesRegion;
+        });
+        renderLanguages();
+    }
+
+    function renderLanguages() {
+        if (!elements.languagesGrid) return;
+
+        if (state.filteredLanguages.length === 0) {
+            elements.languagesGrid.innerHTML = `
+                <div class="empty-state" style="grid-column: 1 / -1;">
+                    <div class="empty-state-icon">🔍</div>
+                    <p>No languages found matching your search criteria.</p>
+                </div>
+            `;
+            return;
+        }
+
+        elements.languagesGrid.innerHTML = state.filteredLanguages.map(lang => {
+            const isSelected = state.selectedLanguage?.id === lang.id;
+            const badgeClass = lang.badge ? ` ${lang.badge}` : '';
+            const selectedClass = isSelected ? ' selected' : '';
+
+            return `
+                <div class="language-card${selectedClass}" data-lang-id="${lang.id}">
+                    <div class="language-header-card">
+                        <div class="language-flag">${lang.flag}</div>
+                        ${lang.badge ? `<div class="language-badge${badgeClass}">${lang.badge}</div>` : ''}
+                    </div>
+                    <div class="language-name">${escapeHtml(lang.name)}</div>
+                    <div class="language-native">${escapeHtml(lang.native)}</div>
+                    
+                    <div class="language-info">
+                        <div class="info-item">
+                            <div class="info-label">Speakers</div>
+                            <div class="info-value">${escapeHtml(lang.speakers)}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Region</div>
+                            <div class="info-value">${escapeHtml(lang.region.toUpperCase())}</div>
+                        </div>
+                    </div>
+
+                    <div class="language-preview">"${escapeHtml(lang.preview)}"</div>
+                    
+                    <div class="language-description">${escapeHtml(lang.description)}</div>
+                    
+                    <div class="language-actions">
+                        <button class="language-btn language-btn-select" onclick="selectLanguage('${lang.id}')">
+                            <i class="fas fa-check"></i> Select
+                        </button>
+                        <button class="language-btn language-btn-preview" onclick="previewLanguage('${lang.id}')">
+                            <i class="fas fa-eye"></i> Preview
+                        </button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function selectLanguage(langId) {
+        const lang = LANGUAGES_DB.find(l => l.id === langId);
+        if (!lang) return;
+
+        state.selectedLanguage = lang;
+        state.currentLanguage = langId;
+        if (elements.currentLanguageDisplay) {
+            elements.currentLanguageDisplay.textContent = lang.name;
+        }
+        renderLanguages();
+    }
+
+    function previewLanguage(langId) {
+        const lang = LANGUAGES_DB.find(l => l.id === langId);
+        if (!lang) return;
+
+        if (elements.modalTitle) {
+            elements.modalTitle.textContent = `${lang.flag} ${lang.name} Preview`;
+        }
+        if (elements.previewText) {
+            elements.previewText.textContent = lang.preview;
+        }
+
+        elements.previewModal.classList.add('active');
+        state.selectedLanguage = lang;
+    }
+
+    function closePreviewModal() {
+        elements.previewModal.classList.remove('active');
+    }
+
+    // ============================================
+    // EVENT HANDLERS
+    // ============================================
+    
+    function handleSearch(event) {
+        state.searchQuery = event.target.value;
+        filterLanguages();
+    }
+
+    function handleRegionFilter(event) {
+        state.filterRegion = event.target.value;
+        filterLanguages();
+    }
+
+    // ============================================
+    // KEYBOARD NAVIGATION
+    // ============================================
+    
+    function setupKeyboardShortcuts() {
+        document.addEventListener('keydown', (event) => {
+            // Ctrl/Cmd + F to focus search
+            if ((event.ctrlKey || event.metaKey) && event.key === 'f') {
+                event.preventDefault();
+                if (elements.languageSearch) {
+                    elements.languageSearch.focus();
+                }
+            }
+
+            // Escape to close modal
+            if (event.key === 'Escape' && elements.previewModal.classList.contains('active')) {
+                closePreviewModal();
+            }
+
+            // Escape to clear search
+            if (event.key === 'Escape' && document.activeElement === elements.languageSearch) {
+                state.searchQuery = '';
+                if (elements.languageSearch) {
+                    elements.languageSearch.value = '';
+                }
+                filterLanguages();
+            }
+        });
+    }
+
+    // ============================================
+    // INITIALIZATION
+    // ============================================
+    
+    function initialize() {
+        // Load languages
+        state.languages = LANGUAGES_DB;
+        state.filteredLanguages = LANGUAGES_DB;
+
+        // Render initial languages
+        renderLanguages();
+
+        // Setup event listeners
+        if (elements.languageSearch) {
+            elements.languageSearch.addEventListener('input',
+                debounce(handleSearch, CONFIG.debounceDelay)
+            );
+        }
+
+        if (elements.regionFilter) {
+            elements.regionFilter.addEventListener('change', handleRegionFilter);
+        }
+
+        if (elements.modalClose) {
+            elements.modalClose.addEventListener('click', closePreviewModal);
+        }
+
+        if (elements.modalCancel) {
+            elements.modalCancel.addEventListener('click', closePreviewModal);
+        }
+
+        if (elements.modalConfirm) {
+            elements.modalConfirm.addEventListener('click', () => {
+                selectLanguage(state.selectedLanguage.id);
+                closePreviewModal();
+            });
+        }
+
+        // Close modal on background click
+        if (elements.previewModal) {
+            elements.previewModal.addEventListener('click', (e) => {
+                if (e.target === elements.previewModal) {
+                    closePreviewModal();
+                }
+            });
+        }
+
+        // Setup keyboard shortcuts
+        setupKeyboardShortcuts();
+
+        // Log initialization
+        console.log('Language Selector page initialized successfully');
+    }
+
+    // Initialize when DOM is ready
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initialize);
+    } else {
+        initialize();
+    }
+</script>
+
+</div>
+{% endblock %}
+
+{% block content %}{% endblock %}
+{% block pagination %}
+
+{% endblock %}

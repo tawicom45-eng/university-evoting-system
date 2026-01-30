@@ -1,0 +1,61 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Api Documentation - University eVoting System{% endblock %}
+
+{% block hero %}
+<div class="page-container" data-page="api_documentation">
+    <div class="content-wrapper">
+        <div class="page-header">
+            <h1>Api Documentation</h1>
+            <p>Welcome to Api Documentation</p>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value">{ stat_1|default:"—" }</div>
+                <div class="stat-label">Status</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{ stat_2|default:"—" }</div>
+                <div class="stat-label">Activity</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{ stat_3|default:"—" }</div>
+                <div class="stat-label">Updated</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{ stat_4|default:"—" }</div>
+                <div class="stat-label">Events</div>
+            </div>
+        </div>
+        
+        <div class="content-grid">
+            <div class="content-card">
+                <h3 class="card-title">Overview</h3>
+                <p class="card-content">This page displays key information.</p>
+                <div class="card-actions">
+                    <a href="#" class="btn btn-primary">Continue</a>
+                </div>
+            </div>
+            <div class="content-card">
+                <h3 class="card-title">Features</h3>
+                <p class="card-content">Access important features and tools.</p>
+                <div class="card-actions">
+                    <a href="#" class="btn btn-primary">Explore</a>
+                </div>
+            </div>
+            <div class="content-card">
+                <h3 class="card-title">Support</h3>
+                <p class="card-content">Get help when you need it.</p>
+                <div class="card-actions">
+                    <a href="#" class="btn btn-primary">Contact</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block content %}{% endblock %}
+{% block pagination %}
+
+{% endblock %}

@@ -1,0 +1,472 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Verify Your Identity - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary-green: #00b359;
+        --secondary-green: #009d4d;
+        --light-green: #e6f7f0;
+        --very-light-green: #f0faf6;
+        --background: #f5f7fa;
+        --text: #1e293b;
+        --text-light: #64748b;
+        --border-color: #e2e8f0;
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: var(--background);
+        color: var(--text);
+    }
+
+    @keyframes slideInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .container {
+        max-width: 700px;
+        margin: 0 auto;
+        padding: 40px 20px;
+    }
+
+    .header {
+        text-align: center;
+        margin-bottom: 30px;
+        animation: slideInUp 0.6s ease-out;
+    }
+
+    .header-icon {
+        font-size: 2.5em;
+        color: var(--primary-green);
+        margin-bottom: 12px;
+    }
+
+    .header h1 {
+        font-size: 1.6em;
+        font-weight: 700;
+        color: var(--text);
+    }
+
+    .method-card {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: var(--shadow);
+        margin-bottom: 15px;
+        border-left: 4px solid var(--primary-green);
+        transition: var(--transition);
+        animation: slideInUp 0.6s ease-out;
+    }
+
+    .method-card:hover {
+        box-shadow: 0 15px 40px rgba(0, 179, 89, 0.15);
+    }
+
+    .method-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    .method-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        background: var(--light-green);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary-green);
+        font-size: 1.3em;
+    }
+
+    .method-name {
+        font-weight: 700;
+        color: var(--text);
+    }
+
+    .method-desc {
+        font-size: 0.85em;
+        color: var(--text-light);
+    }
+
+    .method-info {
+        font-size: 0.8em;
+        color: var(--text-light);
+        background: var(--very-light-green);
+        padding: 10px;
+        border-radius: 6px;
+        margin-bottom: 12px;
+        border-left: 3px solid var(--primary-green);
+    }
+
+    .method-actions {
+        display: flex;
+        gap: 10px;
+    }
+
+    .btn {
+        flex: 1;
+        padding: 10px 16px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.85em;
+        font-weight: 600;
+        transition: var(--transition);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        text-decoration: none;
+    }
+
+    .btn-primary {
+        background: var(--primary-green);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: var(--secondary-green);
+        transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+        background: white;
+        color: var(--primary-green);
+        border: 2px solid var(--primary-green);
+    }
+
+    .btn-secondary:hover {
+        background: var(--light-green);
+    }
+
+    .notification {
+        padding: 10px 12px;
+        border-radius: 6px;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.85em;
+        animation: slideInUp 0.3s ease-out;
+    }
+
+    .notification.success {
+        background: rgba(16, 185, 129, 0.15);
+        color: #047857;
+        border-left: 3px solid #10b981;
+    }
+
+    .notification.error {
+        background: rgba(239, 68, 68, 0.15);
+        color: #991b1b;
+        border-left: 3px solid #ef4444;
+    }
+
+    .notification.info {
+        background: rgba(59, 130, 246, 0.15);
+        color: #1e40af;
+        border-left: 3px solid #3b82f6;
+    }
+
+    .info-box {
+        background: var(--light-green);
+        border-left: 3px solid var(--primary-green);
+        border-radius: 6px;
+        padding: 15px;
+        font-size: 0.8em;
+        color: var(--text-light);
+        margin-top: 20px;
+    }
+
+    @media (max-width: 600px) {
+        .container {
+            padding: 30px 15px;
+        }
+
+        .header h1 {
+            font-size: 1.3em;
+        }
+
+        .method-actions {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block hero %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Your Identity</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container" data-page="verify_identity">
+        <div id="notificationContainer"></div>
+
+        <div class="header">
+            <div class="header-icon">🔐</div>
+            <h1>Verify Your Identity</h1>
+        </div>
+
+        <div class="method-card">
+            <div class="method-header">
+                <div class="method-icon"><i class="fas fa-envelope"></i></div>
+                <div><div class="method-name">Email Verification</div><div class="method-desc">Via your university email</div></div>
+            </div>
+            <div class="method-info"><i class="fas fa-info-circle"></i> Link will be sent to your email</div>
+            <div class="method-actions">
+                <button class="btn btn-primary" onclick="if(verifyIdentityController) { verifyIdentityController.verifyEmail(); } else { alert('Loading...'); }">
+                    <i class="fas fa-paper-plane"></i> Send Email
+                </button>
+            </div>
+        </div>
+
+        <div class="method-card">
+            <div class="method-header">
+                <div class="method-icon"><i class="fas fa-mobile-alt"></i></div>
+                <div><div class="method-name">Phone Verification</div><div class="method-desc">SMS code to your phone</div></div>
+            </div>
+            <div class="method-info"><i class="fas fa-info-circle"></i> SMS code will be sent to verify</div>
+            <div class="method-actions">
+                <button class="btn btn-primary" onclick="if(verifyIdentityController) { verifyIdentityController.verifyPhone(); } else { alert('Loading...'); }">
+                    <i class="fas fa-sms"></i> Send SMS
+                </button>
+            </div>
+        </div>
+
+        <div class="method-card">
+            <div class="method-header">
+                <div class="method-icon"><i class="fas fa-question-circle"></i></div>
+                <div><div class="method-name">Security Questions</div><div class="method-desc">Answer your security questions</div></div>
+            </div>
+            <div class="method-info"><i class="fas fa-info-circle"></i> Answer pre-configured questions</div>
+            <div class="method-actions">
+                <button class="btn btn-primary" onclick="if(verifyIdentityController) { verifyIdentityController.verifyQuestions(); } else { alert('Loading...'); }">
+                    <i class="fas fa-lock"></i> Answer Questions
+                </button>
+            </div>
+        </div>
+
+        <div class="method-card">
+            <div class="method-header">
+                <div class="method-icon"><i class="fas fa-id-card"></i></div>
+                <div><div class="method-name">Government ID</div><div class="method-desc">Upload your ID</div></div>
+            </div>
+            <div class="method-info"><i class="fas fa-info-circle"></i> Upload for manual verification</div>
+            <div class="method-actions">
+                <button class="btn btn-primary" onclick="if(verifyIdentityController) { verifyIdentityController.verifyGovernmentID(); } else { alert('Loading...'); }">
+                    <i class="fas fa-upload"></i> Upload ID
+                </button>
+            </div>
+        </div>
+
+        <div class="method-actions" style="margin-top: 20px;">
+            <button class="btn btn-secondary" onclick="if(verifyIdentityController) { verifyIdentityController.goBack(); } else { window.history.back(); }">
+                <i class="fas fa-arrow-left"></i> Go Back
+            </button>
+        </div>
+
+        <div class="info-box">
+            <strong><i class="fas fa-shield-alt"></i> Security:</strong> All methods are encrypted. Your data is never shared. Update anytime from settings.
+        </div>
+    </div>
+
+    <script>
+        class VerifyIdentityController {
+            constructor() {
+                this.state = {
+                    csrfToken: '',
+                    email: this.getEmailFromUrl() || 'user@university.edu',
+                    userId: this.getUserIdFromUrl(),
+                    isProcessing: false,
+                    apiBaseUrl: '/api/accounts'
+                };
+                this.init();
+            }
+
+            getEmailFromUrl() {
+                const params = new URLSearchParams(window.location.search);
+                return params.get('email') || null;
+            }
+
+            getUserIdFromUrl() {
+                const params = new URLSearchParams(window.location.search);
+                return params.get('user_id') || null;
+            }
+
+            init() {
+                this.getCsrfToken();
+                this.trackPageView();
+            }
+
+            getCsrfToken() {
+                try {
+                    const token = document.querySelector('input[name="csrfmiddlewaretoken"]')?.value ||
+                                  document.cookie.split(';').find(c => c.trim().startsWith('csrftoken='))?.split('=')[1];
+                    this.state.csrfToken = token || '';
+                } catch (e) {}
+            }
+
+            verifyEmail() {
+                if (this.state.isProcessing) return;
+                this.state.isProcessing = true;
+                this.showNotification('Sending verification email...', 'info');
+                this.logUserInteraction('email_verification_started', { email: this.state.email });
+                
+                // Send verification email via API
+                this.sendVerificationEmail();
+            }
+
+            async sendVerificationEmail() {
+                try {
+                    const response = await fetch('/api/auth/send-verification/', {
+                        method: 'POST',
+                        headers: { 
+                            'Content-Type': 'application/json', 
+                            'X-CSRFToken': this.state.csrfToken 
+                        },
+                        credentials: 'same-origin',
+                        body: JSON.stringify({ email: this.state.email })
+                    });
+
+                    const data = await response.json();
+                    
+                    if (response.ok) {
+                        this.showNotification('Verification email sent! Check your inbox.', 'success');
+                        // Redirect to verification required page after short delay
+                        setTimeout(() => {
+                            window.location.href = `/accounts/verification-required/?email=${encodeURIComponent(this.state.email)}`;
+                        }, 1000);
+                    } else {
+                        this.showNotification(data.message || 'Failed to send verification email', 'error');
+                        this.state.isProcessing = false;
+                    }
+                } catch (error) {
+                    console.error('Error sending verification email:', error);
+                    this.showNotification('Network error. Please try again.', 'error');
+                    this.state.isProcessing = false;
+                }
+            }
+
+            verifyPhone() {
+                if (this.state.isProcessing) return;
+                this.state.isProcessing = true;
+                this.logUserInteraction('phone_verification_started', {});
+                
+                // Redirect to SMS verification page
+                window.location.href = '{% url "sms-verify-phone" %}';
+            }
+
+            async sendSMSCode() {
+                try {
+                    await fetch(`${this.state.apiBaseUrl}/verify/send-sms/`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': this.state.csrfToken },
+                        credentials: 'same-origin'
+                    });
+                } catch (e) {}
+            }
+
+            verifyQuestions() {
+                if (this.state.isProcessing) return;
+                this.state.isProcessing = true;
+                this.showNotification('Loading...', 'info');
+                this.logUserInteraction('security_questions_started', {});
+                setTimeout(() => {
+                    window.location.href = '/accounts/security-questions-verify/';
+                }, 500);
+            }
+
+            verifyGovernmentID() {
+                if (this.state.isProcessing) return;
+                this.state.isProcessing = true;
+                this.showNotification('Opening upload...', 'info');
+                this.logUserInteraction('government_id_started', {});
+                setTimeout(() => {
+                    window.location.href = '/accounts/upload-government-id/';
+                }, 500);
+            }
+
+            goBack() {
+                this.logUserInteraction('go_back_clicked', {});
+                window.history.back();
+            }
+
+            showNotification(message, type = 'info') {
+                const container = document.getElementById('notificationContainer');
+                if (!container) return;
+                const notification = document.createElement('div');
+                notification.className = `notification ${type}`;
+                const icons = { success: 'fa-check-circle', error: 'fa-exclamation-circle', info: 'fa-info-circle' };
+                notification.innerHTML = `<i class="fas ${icons[type]}"></i> <span>${message}</span>`;
+                container.appendChild(notification);
+                setTimeout(() => {
+                    try {
+                        notification.style.opacity = '0';
+                        setTimeout(() => notification.remove(), 300);
+                    } catch (e) {}
+                }, 4000);
+            }
+
+            trackPageView() {
+                this.logUserInteraction('page_view', { page: 'verify_identity', email: this.state.email });
+            }
+
+            logUserInteraction(action, data = {}) {
+                try {
+                    const payload = {
+                        action: action,
+                        page: 'verify_identity',
+                        timestamp: new Date().toISOString(),
+                        user_agent: navigator.userAgent,
+                        ...data
+                    };
+                    if (navigator.sendBeacon) {
+                        navigator.sendBeacon(`${this.state.apiBaseUrl}/analytics/`, JSON.stringify(payload));
+                    } else {
+                        fetch(`${this.state.apiBaseUrl}/analytics/`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': this.state.csrfToken },
+                            body: JSON.stringify(payload),
+                            keepalive: true
+                        }).catch(() => {});
+                    }
+                } catch (e) {}
+            }
+        }
+
+        let verifyIdentityController;
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => {
+                verifyIdentityController = new VerifyIdentityController();
+            });
+        } else {
+            verifyIdentityController = new VerifyIdentityController();
+        }
+
+        window.verifyIdentityController = verifyIdentityController || null;
+    </script>
+</body>
+</html>
+{% endblock %}
+
+{% block content %}{% endblock %}
+{% block pagination %}{% endblock %}

@@ -1,0 +1,819 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Contact Us - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+
+    .content-wrapper {
+        animation: fadeIn 0.6s ease-out;
+    }
+
+    .breadcrumb-nav {
+        margin-bottom: 20px;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .breadcrumb-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #0891b2;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        padding: 8px 16px;
+        background: rgba(8, 145, 178, 0.1);
+        border-radius: 6px;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(8, 145, 178, 0.2);
+    }
+
+    .breadcrumb-link:hover {
+        background: rgba(8, 145, 178, 0.15);
+        border-color: #0891b2;
+        transform: translateX(-2px);
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 40px;
+        background: linear-gradient(135deg, rgba(8, 145, 178, 0.1) 0%, rgba(16, 185, 129, 0.1) 100%);
+        padding: 40px 30px;
+        border-radius: 16px;
+        border: 1px solid rgba(8, 145, 178, 0.2);
+    }
+
+    .page-title {
+        font-size: 40px;
+        font-weight: 800;
+        background: linear-gradient(135deg, #0891b2 0%, #10b981 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+    }
+
+    .page-subtitle {
+        font-size: 16px;
+        color: #64748b;
+        margin: 12px 0 0 0;
+        font-weight: 500;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 16px;
+        margin-bottom: 32px;
+        animation: slideUp 0.6s ease-out 0.1s both;
+    }
+
+    .stat-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 22px;
+        text-align: center;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #0891b2 0%, #10b981 100%);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 12px 24px rgba(8, 145, 178, 0.15);
+        border-color: #0891b2;
+    }
+
+    .stat-value {
+        font-size: 32px;
+        font-weight: 700;
+        color: #0891b2;
+        margin-bottom: 6px;
+    }
+
+    .stat-label {
+        font-size: 12px;
+        color: #64748b;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+    }
+
+    .main-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        margin-bottom: 32px;
+    }
+
+    .card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 32px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .card h2 {
+        font-size: 20px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0 0 24px 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .card h2 i {
+        color: #0891b2;
+        font-size: 22px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #0f172a;
+        margin-bottom: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .form-required {
+        color: #0891b2;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .form-control {
+        padding: 12px 16px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 14px;
+        font-family: inherit;
+        transition: all 0.3s ease;
+        background: white;
+        color: #0f172a;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #0891b2;
+        box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.1);
+    }
+
+    textarea.form-control {
+        min-height: 120px;
+        resize: vertical;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .form-helper {
+        font-size: 12px;
+        color: #64748b;
+        margin-top: 6px;
+    }
+
+    .error-message {
+        font-size: 12px;
+        color: #ef4444;
+        margin-top: 6px;
+        display: none;
+    }
+
+    .error-message.show {
+        display: block;
+    }
+
+    .form-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 28px;
+    }
+
+    .btn {
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border: none;
+        font-family: inherit;
+    }
+
+    .btn i {
+        font-size: 15px;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #0891b2 0%, #10b981 100%);
+        color: white;
+        border: 1px solid #0891b2;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(8, 145, 178, 0.3);
+    }
+
+    .btn-secondary {
+        background: white;
+        color: #0891b2;
+        border: 1px solid #0891b2;
+    }
+
+    .btn-secondary:hover {
+        background: rgba(8, 145, 178, 0.05);
+    }
+
+    .contact-info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+
+    .contact-info-item {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 16px;
+        transition: all 0.3s ease;
+    }
+
+    .contact-info-item:hover {
+        box-shadow: 0 4px 12px rgba(8, 145, 178, 0.1);
+        border-color: #0891b2;
+    }
+
+    .info-icon {
+        font-size: 20px;
+        color: #0891b2;
+        margin-bottom: 8px;
+    }
+
+    .info-label {
+        font-size: 12px;
+        color: #64748b;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        margin-bottom: 4px;
+    }
+
+    .info-content {
+        font-size: 14px;
+        font-weight: 600;
+        color: #0f172a;
+    }
+
+    .info-subtext {
+        font-size: 12px;
+        color: #64748b;
+        margin-top: 4px;
+    }
+
+    .faq-section {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 32px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .faq-item {
+        margin-bottom: 16px;
+        border-bottom: 1px solid #e2e8f0;
+        padding-bottom: 16px;
+    }
+
+    .faq-item:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+    }
+
+    .faq-question {
+        font-size: 14px;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 8px;
+        display: flex;
+        gap: 8px;
+        cursor: pointer;
+    }
+
+    .faq-answer {
+        font-size: 13px;
+        color: #64748b;
+        line-height: 1.6;
+    }
+
+    .notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 16px 24px;
+        background: #10b981;
+        color: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        z-index: 10000;
+        animation: slideIn 0.3s ease;
+        font-weight: 600;
+        max-width: 400px;
+    }
+
+    .notification.error {
+        background: #ef4444;
+    }
+
+    .notification.info {
+        background: #0891b2;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateX(400px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @media (max-width: 1024px) {
+        .main-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .contact-info-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .page-title {
+            font-size: 28px;
+        }
+
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .card,
+        .faq-section {
+            padding: 20px;
+        }
+
+        .form-actions {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .page-title {
+            font-size: 24px;
+            gap: 8px;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .page-header {
+            padding: 24px 16px;
+        }
+
+        .card,
+        .faq-section {
+            padding: 16px;
+        }
+
+        .contact-info-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block hero %}
+<div class="page-container" data-page="contact_us">
+    <div class="content-wrapper">
+        <!-- Breadcrumb Navigation -->
+        <div class="breadcrumb-nav">
+            <a href="/" class="breadcrumb-link">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+        </div>
+
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">
+                <i class="fas fa-headset"></i> Contact Us
+            </h1>
+            <p class="page-subtitle">We're here to help. Get in touch with our support team</p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="totalMessages">0</div>
+                <div class="stat-label">Messages Sent</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="avgResponse">24h</div>
+                <div class="stat-label">Avg Response</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="supportTeam">15</div>
+                <div class="stat-label">Support Team</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">99%</div>
+                <div class="stat-label">Satisfaction</div>
+            </div>
+        </div>
+
+        <!-- Main Content Grid -->
+        <div class="main-grid">
+            <!-- Contact Form -->
+            <div class="card">
+                <h2>
+                    <i class="fas fa-envelope"></i> Send us a Message
+                </h2>
+
+                <form id="contactForm">
+                    <div class="form-group">
+                        <label class="form-label">
+                            Full Name
+                            <span class="form-required">*</span>
+                        </label>
+                        <input type="text" id="name" class="form-control" placeholder="Your full name..." required onkeyup="validateForm()">
+                        <div class="error-message" id="nameError">Name is required</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            Email Address
+                            <span class="form-required">*</span>
+                        </label>
+                        <input type="email" id="email" class="form-control" placeholder="your.email@university.edu" required onkeyup="validateForm()">
+                        <div class="error-message" id="emailError">Valid email is required</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            Subject
+                            <span class="form-required">*</span>
+                        </label>
+                        <input type="text" id="subject" class="form-control" placeholder="What is this about?" required onkeyup="validateForm()">
+                        <div class="error-message" id="subjectError">Subject is required</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            Message
+                            <span class="form-required">*</span>
+                        </label>
+                        <textarea id="message" class="form-control" placeholder="Tell us how we can help..." required onkeyup="validateForm()"></textarea>
+                        <div class="form-helper">Minimum 10 characters required</div>
+                        <div class="error-message" id="messageError">Message must be at least 10 characters</div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="reset" class="btn btn-secondary" onclick="resetForm()">
+                            <i class="fas fa-redo"></i> Clear
+                        </button>
+                        <button type="button" class="btn btn-primary" onclick="submitContact()">
+                            <i class="fas fa-paper-plane"></i> Send Message
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Contact Information -->
+            <div class="card">
+                <h2>
+                    <i class="fas fa-info-circle"></i> Get in Touch
+                </h2>
+
+                <div class="contact-info-grid">
+                    <div class="contact-info-item">
+                        <div class="info-icon">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <div class="info-label">Email</div>
+                        <div class="info-content">support@university.edu</div>
+                        <div class="info-subtext">We respond within 24 hours</div>
+                    </div>
+
+                    <div class="contact-info-item">
+                        <div class="info-icon">
+                            <i class="fas fa-phone"></i>
+                        </div>
+                        <div class="info-label">Phone</div>
+                        <div class="info-content">+1 (555) 123-4567</div>
+                        <div class="info-subtext">Monday - Friday, 9am-5pm</div>
+                    </div>
+
+                    <div class="contact-info-item">
+                        <div class="info-icon">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <div class="info-label">Location</div>
+                        <div class="info-content">Admin Building, Room 201</div>
+                        <div class="info-subtext">University Campus</div>
+                    </div>
+
+                    <div class="contact-info-item">
+                        <div class="info-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="info-label">Office Hours</div>
+                        <div class="info-content">9:00 AM - 5:00 PM</div>
+                        <div class="info-subtext">EST, Monday to Friday</div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 24px; padding-top: 24px; border-top: 1px solid #e2e8f0;">
+                    <h3 style="font-size: 14px; font-weight: 700; color: #0f172a; margin: 0 0 12px 0;">
+                        <i class="fas fa-comments" style="color: #0891b2; margin-right: 8px;"></i>
+                        Connect With Us
+                    </h3>
+                    <div style="display: flex; gap: 8px;">
+                        <a href="#" style="display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; color: #0891b2; transition: all 0.3s ease; text-decoration: none;">
+                            <i class="fab fa-facebook"></i>
+                        </a>
+                        <a href="#" style="display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; color: #0891b2; transition: all 0.3s ease; text-decoration: none;">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" style="display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; color: #0891b2; transition: all 0.3s ease; text-decoration: none;">
+                            <i class="fab fa-linkedin"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FAQ Section -->
+        <div class="faq-section">
+            <h2 style="font-size: 20px; font-weight: 700; color: #0f172a; margin: 0 0 24px 0; display: flex; align-items: center; gap: 12px;">
+                <i class="fas fa-question-circle" style="color: #0891b2; font-size: 22px;"></i> Frequently Asked Questions
+            </h2>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    <i class="fas fa-caret-right"></i> What is the average response time?
+                </div>
+                <div class="faq-answer">
+                    We aim to respond to all inquiries within 24 business hours. For urgent matters, please call our support team directly at the phone number provided above.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    <i class="fas fa-caret-right"></i> Can I get help with voting issues?
+                </div>
+                <div class="faq-answer">
+                    Yes! We have a dedicated support team to assist with any voting-related issues. Simply describe your problem in the contact form, and we'll help you resolve it as quickly as possible.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    <i class="fas fa-caret-right"></i> What should I include in my message?
+                </div>
+                <div class="faq-answer">
+                    Please provide your full name, email, a clear subject line, and a detailed description of your issue. This helps us respond more effectively and faster.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    <i class="fas fa-caret-right"></i> Is my information secure?
+                </div>
+                <div class="faq-answer">
+                    Absolutely! All communications are encrypted and protected according to university security policies. Your privacy is our top priority.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    <i class="fas fa-caret-right"></i> Do you offer technical support outside office hours?
+                </div>
+                <div class="faq-answer">
+                    For critical issues, we have emergency support available. Please contact the main support line and follow the prompts for urgent matters.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block content %}{% endblock %}
+
+{% block pagination %}{% endblock %}
+
+<script>
+    // ===== CONFIGURATION =====
+    const API_BASE_URL = '/api/contact';
+
+    // ===== CSRF TOKEN HELPER =====
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    const csrftoken = getCookie('csrftoken');
+
+    // ===== NOTIFICATION SYSTEM =====
+    function showNotification(message, type = 'success') {
+        const notification = document.createElement('div');
+        notification.className = `notification ${type}`;
+        notification.innerHTML = `
+            <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+            ${message}
+        `;
+        document.body.appendChild(notification);
+
+        setTimeout(() => {
+            notification.remove();
+        }, 5000);
+    }
+
+    // ===== FORM VALIDATION =====
+    function validateForm() {
+        const name = document.getElementById('name').value;
+        const email = document.getElementById('email').value;
+        const subject = document.getElementById('subject').value;
+        const message = document.getElementById('message').value;
+
+        let isValid = true;
+
+        if (!name || name.length === 0) {
+            document.getElementById('nameError').classList.add('show');
+            isValid = false;
+        } else {
+            document.getElementById('nameError').classList.remove('show');
+        }
+
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!email || !emailRegex.test(email)) {
+            document.getElementById('emailError').classList.add('show');
+            isValid = false;
+        } else {
+            document.getElementById('emailError').classList.remove('show');
+        }
+
+        if (!subject || subject.length === 0) {
+            document.getElementById('subjectError').classList.add('show');
+            isValid = false;
+        } else {
+            document.getElementById('subjectError').classList.remove('show');
+        }
+
+        if (!message || message.length < 10) {
+            document.getElementById('messageError').classList.add('show');
+            isValid = false;
+        } else {
+            document.getElementById('messageError').classList.remove('show');
+        }
+
+        return isValid;
+    }
+
+    // ===== CONTACT SUBMISSION =====
+    async function submitContact() {
+        if (!validateForm()) {
+            showNotification('Please fill in all required fields', 'error');
+            return;
+        }
+
+        const formData = {
+            name: document.getElementById('name').value,
+            email: document.getElementById('email').value,
+            subject: document.getElementById('subject').value,
+            message: document.getElementById('message').value,
+            timestamp: new Date().toISOString()
+        };
+
+        try {
+            const response = await fetch(API_BASE_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken
+                },
+                body: JSON.stringify(formData)
+            });
+
+            if (!response.ok) throw new Error('Network response was not ok');
+
+            const result = await response.json();
+            if (result.success) {
+                showNotification('Message sent successfully! We\'ll be in touch soon.', 'success');
+                resetForm();
+                updateMessageCount();
+            } else {
+                showNotification('Error sending message', 'error');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            showNotification('Error sending message', 'error');
+        }
+    }
+
+    // ===== FORM RESET =====
+    function resetForm() {
+        document.getElementById('contactForm').reset();
+        document.querySelectorAll('.error-message').forEach(el => {
+            el.classList.remove('show');
+        });
+    }
+
+    // ===== UPDATE MESSAGE COUNT =====
+    function updateMessageCount() {
+        const current = parseInt(document.getElementById('totalMessages').textContent) || 0;
+        document.getElementById('totalMessages').textContent = current + 1;
+    }
+
+    // ===== INITIALIZATION =====
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Contact Us Page Initialized');
+
+        window.contactAPI = {
+            submitContact: submitContact,
+            resetForm: resetForm,
+            validateForm: validateForm,
+            updateMessageCount: updateMessageCount
+        };
+    });
+</script>
+

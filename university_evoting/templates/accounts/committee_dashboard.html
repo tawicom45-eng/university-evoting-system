@@ -1,0 +1,1804 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Committee Dashboard - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+
+    .content-wrapper {
+        animation: fadeIn 0.6s ease-out;
+    }
+
+    .dashboard-header {
+        margin-bottom: 40px;
+        text-align: center;
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(8, 145, 178, 0.1) 100%);
+        padding: 40px 30px;
+        border-radius: 16px;
+        border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+    .dashboard-title {
+        font-size: 40px;
+        font-weight: 800;
+        background: linear-gradient(135deg, #10b981 0%, #0891b2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin: 0 0 12px 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        letter-spacing: -0.5px;
+    }
+
+    .dashboard-title i {
+        color: #10b981;
+        font-size: 44px;
+        -webkit-text-fill-color: #10b981;
+    }
+
+    .dashboard-subtitle {
+        font-size: 16px;
+        color: #64748b;
+        margin: 0;
+        font-weight: 500;
+        letter-spacing: 0.3px;
+    }
+
+    /* Message Modal CSS */
+    #committeeMessagesModal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        z-index: 2000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+    }
+
+    #committeeMessagesModal.active {
+        display: flex;
+    }
+
+    .committee-messages-modal-content {
+        background: white;
+        border-radius: 12px;
+        padding: 30px;
+        max-width: 700px;
+        width: 90%;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+
+    .committee-modal-header {
+        font-size: 20px;
+        font-weight: 700;
+        color: #10b981;
+        margin-bottom: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .committee-modal-header .close-btn {
+        background: none;
+        border: none;
+        font-size: 24px;
+        cursor: pointer;
+        color: #94a3b8;
+    }
+
+    /* Message Item */
+    .message-item {
+        padding: 15px;
+        border-left: 4px solid #10b981;
+        background: linear-gradient(135deg, #f0fdf4 0%, #ecf0f1 100%);
+        border-radius: 8px;
+        margin-bottom: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        transition: all 0.3s ease;
+    }
+
+    .message-item:hover {
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .message-item.unread {
+        background: rgba(16, 185, 129, 0.1);
+        font-weight: 500;
+    }
+
+    .message-item-type-info { border-left-color: #3b82f6; }
+    .message-item-type-info .message-type-badge { background: #3b82f6; }
+
+    .message-item-type-warning { border-left-color: #f59e0b; }
+    .message-item-type-warning .message-type-badge { background: #f59e0b; }
+
+    .message-item-type-alert { border-left-color: #ef4444; }
+    .message-item-type-alert .message-type-badge { background: #ef4444; }
+
+    .message-item-type-announcement { border-left-color: #00b359; }
+    .message-item-type-announcement .message-type-badge { background: #00b359; }
+
+    .message-content {
+        flex: 1;
+        cursor: pointer;
+    }
+
+    .message-content h4 {
+        margin: 0 0 8px 0;
+        color: #0f172a;
+        font-size: 1em;
+    }
+
+    .message-meta {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 8px;
+    }
+
+    .message-type-badge {
+        display: inline-block;
+        color: white;
+        padding: 3px 8px;
+        border-radius: 4px;
+        font-size: 0.75em;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .message-date {
+        color: #64748b;
+        font-size: 0.85em;
+    }
+
+    .message-body {
+        color: #475569;
+        font-size: 0.9em;
+        line-height: 1.5;
+        margin-bottom: 8px;
+    }
+
+    .message-actions {
+        display: flex;
+        gap: 8px;
+        flex-shrink: 0;
+        margin-left: 10px;
+    }
+
+    .message-btn {
+        background: none;
+        border: none;
+        padding: 5px 8px;
+        cursor: pointer;
+        color: #94a3b8;
+        font-size: 0.9em;
+        transition: all 0.2s ease;
+        border-radius: 4px;
+    }
+
+    .message-btn:hover {
+        background: rgba(0, 0, 0, 0.1);
+        color: #10b981;
+    }
+
+    .messages-empty {
+        padding: 40px 20px;
+        text-align: center;
+        color: #64748b;
+    }
+
+    .messages-empty i {
+        font-size: 3em;
+        opacity: 0.3;
+        margin-bottom: 15px;
+        display: block;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 16px;
+        margin-bottom: 32px;
+        animation: slideUp 0.6s ease-out 0.1s both;
+    }
+
+    .stat-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 22px;
+        text-align: center;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #10b981 0%, #0891b2 100%);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 12px 24px rgba(16, 185, 129, 0.15);
+        border-color: #10b981;
+    }
+
+    .stat-value {
+        font-size: 32px;
+        font-weight: 700;
+        color: #10b981;
+        margin-bottom: 6px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .stat-label {
+        font-size: 12px;
+        color: #64748b;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+    }
+
+    .stat-icon {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        font-size: 20px;
+        color: #cbd5e1;
+        opacity: 0.5;
+    }
+
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 24px;
+        margin-bottom: 32px;
+    }
+
+    .dashboard-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s ease;
+        animation: slideUp 0.6s ease-out both;
+    }
+
+    .dashboard-card:hover {
+        box-shadow: 0 8px 16px rgba(16, 185, 129, 0.1);
+        border-color: #10b981;
+    }
+
+    .card-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0 0 18px 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-bottom: 2px solid #10b981;
+        padding-bottom: 12px;
+    }
+
+    .card-title i {
+        color: #10b981;
+        font-size: 20px;
+    }
+
+    .activity-item {
+        display: flex;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid #f1f5f9;
+        align-items: flex-start;
+    }
+
+    .activity-item:last-child {
+        border-bottom: none;
+    }
+
+    .activity-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #10b981 0%, #0891b2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 16px;
+        flex-shrink: 0;
+    }
+
+    .activity-content {
+        flex: 1;
+    }
+
+    .activity-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #0f172a;
+        margin: 0 0 2px 0;
+    }
+
+    .activity-time {
+        font-size: 12px;
+        color: #94a3b8;
+        margin: 0;
+    }
+
+    /* Announcement Item */
+    .announcement-item {
+        padding: 15px;
+        border-left: 4px solid #10b981;
+        background: rgba(16, 185, 129, 0.05);
+        border-radius: 8px;
+        margin-bottom: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        transition: all 0.3s ease;
+    }
+
+    .announcement-item:hover {
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .announcement-content {
+        flex: 1;
+    }
+
+    .announcement-content h4 {
+        margin: 0 0 6px 0;
+        color: #10b981;
+        font-size: 0.95em;
+        font-weight: 600;
+    }
+
+    .announcement-content p {
+        margin: 0;
+        color: #475569;
+        font-size: 0.85em;
+        line-height: 1.4;
+    }
+
+    .announcement-date {
+        color: #94a3b8;
+        font-size: 0.8em;
+        margin-top: 6px;
+    }
+
+    .announcements-empty {
+        padding: 30px;
+        text-align: center;
+        color: #94a3b8;
+    }
+
+    .progress-section {
+        margin-top: 18px;
+    }
+
+    .progress-label {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 8px;
+    }
+
+    .progress-label-text {
+        font-size: 13px;
+        font-weight: 600;
+        color: #0f172a;
+    }
+
+    .progress-percentage {
+        font-size: 13px;
+        font-weight: 700;
+        color: #10b981;
+    }
+
+    .progress-bar {
+        width: 100%;
+        height: 6px;
+        background: #e2e8f0;
+        border-radius: 3px;
+        overflow: hidden;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #10b981 0%, #0891b2 100%);
+        border-radius: 3px;
+        transition: width 0.6s ease;
+    }
+
+    .quick-actions {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 12px;
+        margin-top: 16px;
+    }
+
+    .action-button {
+        padding: 12px 16px;
+        background: linear-gradient(135deg, #10b981 0%, #0891b2 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        text-decoration: none;
+    }
+
+    .action-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(16, 185, 129, 0.3);
+    }
+
+    .action-button:active {
+        transform: translateY(0);
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        margin-bottom: 12px;
+    }
+
+    .status-active {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .status-pending {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .status-completed {
+        background: #dbeafe;
+        color: #0c4a6e;
+    }
+
+    .timeline-item {
+        display: flex;
+        gap: 16px;
+        padding-bottom: 16px;
+        position: relative;
+    }
+
+    .timeline-item:not(:last-child)::after {
+        content: '';
+        position: absolute;
+        left: 17px;
+        top: 36px;
+        width: 2px;
+        height: calc(100% + 8px);
+        background: #e2e8f0;
+    }
+
+    .timeline-dot {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: #10b981;
+        border: 3px solid white;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 16px;
+        position: relative;
+        z-index: 1;
+        box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+    }
+
+    .timeline-content {
+        flex: 1;
+        padding-top: 4px;
+    }
+
+    .timeline-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0 0 4px 0;
+    }
+
+    .timeline-description {
+        font-size: 13px;
+        color: #64748b;
+        margin: 0;
+    }
+
+    .timeline-date {
+        font-size: 12px;
+        color: #94a3b8;
+        margin-top: 4px;
+    }
+
+    /* Committee Calendar Widget Styles */
+    .calendar-mini-widget {
+        padding: 12px 0;
+    }
+
+    .calendar-events-mini {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 16px;
+    }
+
+    .mini-event {
+        display: flex;
+        gap: 12px;
+        padding: 10px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.05) 0%, rgba(8, 145, 178, 0.05) 100%);
+        border-left: 3px solid #10b981;
+        transition: all 0.3s ease;
+    }
+
+    .mini-event:hover {
+        border-left-color: #0891b2;
+        box-shadow: 0 2px 8px rgba(16, 185, 129, 0.1);
+    }
+
+    .mini-event.critical {
+        border-left-color: #ef4444;
+        background: linear-gradient(135deg, rgba(239, 68, 68, 0.05) 0%, rgba(59, 130, 246, 0.05) 100%);
+    }
+
+    .mini-event-date {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #10b981 0%, #0891b2 100%);
+        color: white;
+        border-radius: 6px;
+        padding: 8px 10px;
+        min-width: 50px;
+        font-weight: 700;
+        font-size: 12px;
+    }
+
+    .mini-event.critical .mini-event-date {
+        background: linear-gradient(135deg, #ef4444 0%, #f97316 100%);
+    }
+
+    .date-day {
+        font-size: 18px;
+        line-height: 1;
+    }
+
+    .date-month {
+        font-size: 10px;
+        margin-top: 3px;
+        opacity: 0.9;
+    }
+
+    .mini-event-info {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 2px;
+    }
+
+    .mini-event-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0;
+    }
+
+    .mini-event-phase {
+        font-size: 11px;
+        color: #64748b;
+        margin: 0;
+    }
+
+    .calendar-mini-stats {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin-bottom: 16px;
+        padding: 12px;
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.05) 0%, rgba(8, 145, 178, 0.05) 100%);
+        border-radius: 8px;
+        border: 1px solid rgba(16, 185, 129, 0.1);
+    }
+
+    .mini-stat {
+        text-align: center;
+        padding: 8px;
+    }
+
+    .mini-stat-value {
+        display: block;
+        font-size: 20px;
+        font-weight: 800;
+        color: #10b981;
+        margin-bottom: 3px;
+    }
+
+    .mini-stat-label {
+        display: block;
+        font-size: 11px;
+        color: #64748b;
+        font-weight: 600;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+        to {
+            opacity: 1;
+        }
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes countUp {
+        from {
+            opacity: 0;
+        }
+        to {
+            opacity: 1;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .dashboard-title {
+            font-size: 28px;
+            gap: 12px;
+        }
+
+        .dashboard-title i {
+            font-size: 32px;
+        }
+
+        .dashboard-subtitle {
+            font-size: 14px;
+        }
+
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .dashboard-grid {
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .quick-actions {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 480px) {
+        .page-container {
+            padding: 20px 16px;
+        }
+
+        .dashboard-header {
+            padding: 30px 16px;
+            margin-bottom: 24px;
+        }
+
+        .dashboard-title {
+            font-size: 22px;
+            gap: 10px;
+        }
+
+        .dashboard-title i {
+            font-size: 26px;
+        }
+
+        .dashboard-subtitle {
+            font-size: 13px;
+        }
+
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .dashboard-card {
+            padding: 16px;
+        }
+
+        .quick-actions {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block hero %}
+<div class="page-container" data-page="committee_dashboard">
+    <div class="content-wrapper">
+        <!-- Dashboard Header -->
+        <div class="dashboard-header">
+            <h1 class="dashboard-title">
+                <i class="fas fa-chart-line"></i> Committee Dashboard
+            </h1>
+            <p class="dashboard-subtitle">Real-time election management and oversight</p>
+            <div style="margin-top: 20px;">
+                <a href="{% url 'messages' %}" class="action-button" style="display: inline-flex; margin-right: 10px;">
+                    <i class="fas fa-inbox"></i> View Messages
+                </a>
+            </div>
+        </div>
+
+        <!-- Key Metrics -->
+        <div class="stats-grid">
+            <div class="stat-card" data-target="34" data-label="Total Candidates">
+                <div class="stat-icon"><i class="fas fa-users"></i></div>
+                <div class="stat-value">0</div>
+                <div class="stat-label">Total Candidates</div>
+            </div>
+            <div class="stat-card" data-target="24" data-label="Approved">
+                <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                <div class="stat-value">0</div>
+                <div class="stat-label">Approved</div>
+            </div>
+            <div class="stat-card" data-target="7" data-label="Pending">
+                <div class="stat-icon"><i class="fas fa-hourglass-half"></i></div>
+                <div class="stat-value">0</div>
+                <div class="stat-label">Pending Review</div>
+            </div>
+            <div class="stat-card" data-target="3" data-label="Rejected">
+                <div class="stat-icon"><i class="fas fa-ban"></i></div>
+                <div class="stat-value">0</div>
+                <div class="stat-label">Rejected</div>
+            </div>
+        </div>
+
+        <!-- Main Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Candidate Status Overview -->
+            <div class="dashboard-card">
+                <h2 class="card-title">
+                    <i class="fas fa-clipboard-list"></i> Candidate Status Overview
+                </h2>
+                <span class="status-badge status-active">Active</span>
+
+                <div class="progress-section">
+                    <div class="progress-label">
+                        <span class="progress-label-text">Approval Progress</span>
+                        <span class="progress-percentage">71%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 71%"></div>
+                    </div>
+                </div>
+
+                <div class="progress-section">
+                    <div class="progress-label">
+                        <span class="progress-label-text">Pending Review</span>
+                        <span class="progress-percentage">21%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 21%"></div>
+                    </div>
+                </div>
+
+                <div class="progress-section">
+                    <div class="progress-label">
+                        <span class="progress-label-text">Rejected</span>
+                        <span class="progress-percentage">8%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 8%"></div>
+                    </div>
+                </div>
+
+                <div class="quick-actions">
+                    <a href="/committee/candidate-approval/" class="action-button">
+                        <i class="fas fa-check"></i> Review Candidates
+                    </a>
+                    <a href="{% url 'committee_candidate_approval' %}" class="action-button">
+                        <i class="fas fa-list"></i> View All
+                    </a>
+                </div>
+            </div>
+
+            <!-- Voter Verification -->
+            <div class="dashboard-card">
+                <h2 class="card-title">
+                    <i class="fas fa-user-check"></i> Voter Verification
+                </h2>
+                <span class="status-badge status-active">In Progress</span>
+
+                <div class="activity-item">
+                    <div class="activity-icon"><i class="fas fa-check-circle"></i></div>
+                    <div class="activity-content">
+                        <p class="activity-title">142 Voters Verified</p>
+                        <p class="activity-time">91% verification complete</p>
+                    </div>
+                </div>
+
+                <div class="activity-item">
+                    <div class="activity-icon"><i class="fas fa-hourglass-half"></i></div>
+                    <div class="activity-content">
+                        <p class="activity-title">8 Pending Verification</p>
+                        <p class="activity-time">Awaiting review</p>
+                    </div>
+                </div>
+
+                <div class="activity-item">
+                    <div class="activity-icon"><i class="fas fa-flag"></i></div>
+                    <div class="activity-content">
+                        <p class="activity-title">6 Flagged for Review</p>
+                        <p class="activity-time">Require additional checks</p>
+                    </div>
+                </div>
+
+                <div class="quick-actions">
+                    <a href="{% url 'committee_voter_verification' %}" class="action-button">
+                        <i class="fas fa-user-check"></i> Verify Voters
+                    </a>
+                    <a href="{% url 'committee_voter_verification' %}" class="action-button">
+                        <i class="fas fa-chart-bar"></i> View Stats
+                    </a>
+                </div>
+            </div>
+
+            <!-- Disputes & Appeals -->
+            <div class="dashboard-card">
+                <h2 class="card-title">
+                    <i class="fas fa-exclamation-triangle"></i> Disputes & Appeals
+                </h2>
+                <span class="status-badge status-pending">Action Required</span>
+
+                <div class="activity-item">
+                    <div class="activity-icon"><i class="fas fa-alert"></i></div>
+                    <div class="activity-content">
+                        <p class="activity-title">12 Open Disputes</p>
+                        <p class="activity-time">Requires review and resolution</p>
+                    </div>
+                </div>
+
+                <div class="activity-item">
+                    <div class="activity-icon"><i class="fas fa-arrow-up"></i></div>
+                    <div class="activity-content">
+                        <p class="activity-title">2 Escalated Cases</p>
+                        <p class="activity-time">Waiting for committee action</p>
+                    </div>
+                </div>
+
+                <div class="activity-item">
+                    <div class="activity-icon"><i class="fas fa-check-circle"></i></div>
+                    <div class="activity-content">
+                        <p class="activity-title">28 Resolved</p>
+                        <p class="activity-time">This election cycle</p>
+                    </div>
+                </div>
+
+                <div class="quick-actions">
+                    <a href="{% url 'committee_dispute_management' %}" class="action-button">
+                        <i class="fas fa-external-link-alt"></i> Manage Disputes
+                    </a>
+                    <a href="{% url 'committee_dispute_management' %}" class="action-button">
+                        <i class="fas fa-chart-bar"></i> View Report
+                    </a>
+                </div>
+            </div>
+
+            <!-- Recent Activities -->
+            <div class="dashboard-card">
+                <h2 class="card-title">
+                    <i class="fas fa-bell"></i> Recent Activities
+                </h2>
+                
+                <div class="activity-item">
+                    <div class="activity-icon"><i class="fas fa-check"></i></div>
+                    <div class="activity-content">
+                        <p class="activity-title">Sarah Johnson Approved</p>
+                        <p class="activity-time">2 hours ago</p>
+                    </div>
+                </div>
+
+                <div class="activity-item">
+                    <div class="activity-icon"><i class="fas fa-file"></i></div>
+                    <div class="activity-content">
+                        <p class="activity-title">Campaign Finance Report Submitted</p>
+                        <p class="activity-time">5 hours ago</p>
+                    </div>
+                </div>
+
+                <div class="activity-item">
+                    <div class="activity-icon"><i class="fas fa-exclamation"></i></div>
+                    <div class="activity-content">
+                        <p class="activity-title">New Appeal Filed</p>
+                        <p class="activity-time">8 hours ago</p>
+                    </div>
+                </div>
+
+                <div class="activity-item">
+                    <div class="activity-icon"><i class="fas fa-calendar"></i></div>
+                    <div class="activity-content">
+                        <p class="activity-title">Committee Meeting Scheduled</p>
+                        <p class="activity-time">1 day ago</p>
+                    </div>
+                </div>
+
+                <div class="quick-actions">
+                    <a href="/committee/announcements/" class="action-button">
+                        <i class="fas fa-megaphone"></i> Announcements
+                    </a>
+                    <a href="/committee/activity-log/" class="action-button">
+                        <i class="fas fa-history"></i> Full Log
+                    </a>
+                </div>
+            </div>
+
+            <!-- Election Timeline -->
+            <div class="dashboard-card">
+                <h2 class="card-title">
+                    <i class="fas fa-calendar-alt"></i> Election Timeline
+                </h2>
+                <span class="status-badge status-completed">On Track</span>
+
+                <div class="timeline-item">
+                    <div class="timeline-dot"><i class="fas fa-check"></i></div>
+                    <div class="timeline-content">
+                        <p class="timeline-title">Candidate Registration</p>
+                        <p class="timeline-description">All candidates registered and verified</p>
+                        <p class="timeline-date">Completed: Jan 15, 2026</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-dot"><i class="fas fa-hourglass-half"></i></div>
+                    <div class="timeline-content">
+                        <p class="timeline-title">Candidate Approval</p>
+                        <p class="timeline-description">In progress - 71% complete</p>
+                        <p class="timeline-date">Due: Jan 30, 2026</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-dot"><i class="fas fa-circle" style="background: #cbd5e1;"></i></div>
+                    <div class="timeline-content">
+                        <p class="timeline-title">Voting Period</p>
+                        <p class="timeline-description">Scheduled to begin</p>
+                        <p class="timeline-date">Starting: Feb 5, 2026</p>
+                    </div>
+                </div>
+
+                <div class="quick-actions">
+                    <a href="{% url 'committee_election_setup' %}" class="action-button">
+                        <i class="fas fa-cog"></i> Configure Election
+                    </a>
+                    <a href="{% url 'committee_election_setup' %}" class="action-button">
+                        <i class="fas fa-file"></i> View Settings
+                    </a>
+                </div>
+            </div>
+
+            <!-- Election Calendar Widget -->
+            <div class="dashboard-card">
+                <h2 class="card-title">
+                    <i class="fas fa-calendar-check"></i> Election Calendar
+                </h2>
+                <span class="status-badge status-completed">5 Phases</span>
+
+                <div class="calendar-mini-widget">
+                    <div class="calendar-events-mini">
+                        <div class="mini-event critical">
+                            <div class="mini-event-date">
+                                <span class="date-day">21</span>
+                                <span class="date-month">Mar</span>
+                            </div>
+                            <div class="mini-event-info">
+                                <p class="mini-event-title">Voting Day</p>
+                                <p class="mini-event-phase">Voting Phase</p>
+                            </div>
+                        </div>
+
+                        <div class="mini-event">
+                            <div class="mini-event-date">
+                                <span class="date-day">22</span>
+                                <span class="date-month">Mar</span>
+                            </div>
+                            <div class="mini-event-info">
+                                <p class="mini-event-title">Results Cert.</p>
+                                <p class="mini-event-phase">Results Phase</p>
+                            </div>
+                        </div>
+
+                        <div class="mini-event">
+                            <div class="mini-event-date">
+                                <span class="date-day">11</span>
+                                <span class="date-month">Mar</span>
+                            </div>
+                            <div class="mini-event-info">
+                                <p class="mini-event-title">Campaign</p>
+                                <p class="mini-event-phase">Campaign Phase</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="calendar-mini-stats">
+                        <div class="mini-stat">
+                            <span class="mini-stat-value">54</span>
+                            <span class="mini-stat-label">Days to Voting</span>
+                        </div>
+                        <div class="mini-stat">
+                            <span class="mini-stat-value">8</span>
+                            <span class="mini-stat-label">Total Events</span>
+                        </div>
+                    </div>
+
+                    <div class="quick-actions">
+                        <a href="{% url 'election_calendar' %}" class="action-button">
+                            <i class="fas fa-arrow-right"></i> Full Calendar
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Election Timeline -->
+            <div class="dashboard-card">
+                <h2 class="card-title">
+                    <i class="fas fa-cog"></i> Setup & Configuration
+                </h2>
+                <span class="status-badge status-completed">On Track</span>
+                        <p class="timeline-date">Due: Jan 30, 2026</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-dot"><i class="fas fa-circle" style="background: #cbd5e1;"></i></div>
+                    <div class="timeline-content">
+                        <p class="timeline-title">Voting Period</p>
+                        <p class="timeline-description">Scheduled to begin</p>
+                        <p class="timeline-date">Starts: Feb 1, 2026</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-dot"><i class="fas fa-circle" style="background: #cbd5e1;"></i></div>
+                    <div class="timeline-content">
+                        <p class="timeline-title">Results Declaration</p>
+                        <p class="timeline-description">Final results to be announced</p>
+                        <p class="timeline-date">Expected: Feb 3, 2026</p>
+                    </div>
+                </div>
+
+                <div class="quick-actions">
+                    <a href="{% url 'committee_results_certification' %}" class="action-button">
+                        <i class="fas fa-certificate"></i> Certify Results
+                    </a>
+                    <a href="{% url 'committee_results_certification' %}" class="action-button">
+                        <i class="fas fa-chart-pie"></i> View Results
+                    </a>
+                </div>
+            </div>
+
+            <!-- Committee Info -->
+            <div class="dashboard-card">
+                <h2 class="card-title">
+                    <i class="fas fa-info-circle"></i> Committee Info
+                </h2>
+                <span class="status-badge status-active">Operational</span>
+
+                <div class="activity-item">
+                    <div class="activity-icon"><i class="fas fa-users"></i></div>
+                    <div class="activity-content">
+                        <p class="activity-title">Total Members</p>
+                        <p class="activity-time">8 Committee Members Active</p>
+                    </div>
+                </div>
+
+                <div class="activity-item">
+                    <div class="activity-icon"><i class="fas fa-briefcase"></i></div>
+                    <div class="activity-content">
+                        <p class="activity-title">Chairperson</p>
+                        <p class="activity-time">Dr. James Wilson</p>
+                    </div>
+                </div>
+
+                <div class="activity-item">
+                    <div class="activity-icon"><i class="fas fa-calendar"></i></div>
+                    <div class="activity-content">
+                        <p class="activity-title">Next Meeting</p>
+                        <p class="activity-time">Jan 29, 2026 - 2:00 PM</p>
+                    </div>
+                </div>
+
+                <div class="activity-item">
+                    <div class="activity-icon"><i class="fas fa-envelope"></i></div>
+                    <div class="activity-content">
+                        <p class="activity-title">Contact</p>
+                        <p class="activity-time">committee@university.edu</p>
+                    </div>
+                </div>
+
+                <div class="quick-actions">
+                    <a href="/committee/members/" class="action-button">
+                        <i class="fas fa-team"></i> View Members
+                    </a>
+                    <a href="/committee/settings/" class="action-button">
+                        <i class="fas fa-cog"></i> Settings
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block content %}{% endblock %}
+{% block pagination %}{% endblock %}
+
+<!-- Announcements Section -->
+<div style="max-width: 1400px; margin: 40px auto 30px auto; padding: 0 20px;">
+    <div class="dashboard-card">
+        <h2 class="card-title">
+            <i class="fas fa-megaphone"></i> System Announcements
+        </h2>
+        <div id="committeeAnnouncementsList" style="min-height: 150px;">
+            <div style="text-align: center; padding: 40px; color: #94a3b8;">
+                <i class="fas fa-volume-mute" style="font-size: 48px; opacity: 0.3; margin-bottom: 15px; display: block;"></i>
+                <p>Loading announcements...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Messages Modal -->
+<div id="committeeMessagesModal">
+    <div class="committee-messages-modal-content">
+        <div class="committee-modal-header">
+            <span><i class="fas fa-envelope"></i> Messages</span>
+            <button class="close-btn" onclick="closeCommitteeMessages()">&times;</button>
+        </div>
+        <div id="committeeMessagesBody">
+            <div style="text-align: center; padding: 40px; color: #94a3b8;">
+                <i class="fas fa-inbox" style="font-size: 48px; opacity: 0.3; margin-bottom: 15px; display: block;"></i>
+                <p>Loading messages...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ===== CONFIGURATION =====
+    const API_BASE_URL = '/api/committee';
+    let dashboardData = {};
+
+    // ===== UTILITY FUNCTIONS =====
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    const csrftoken = getCookie('csrftoken');
+
+    // Show notification toast
+    function showNotification(message, type = 'info') {
+        const notification = document.createElement('div');
+        notification.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 16px 24px;
+            background: ${type === 'success' ? '#10b981' : type === 'error' ? '#ef4444' : '#0891b2'};
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 9999;
+            animation: slideIn 0.3s ease;
+            font-weight: 600;
+            max-width: 400px;
+        `;
+        notification.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i> ${message}`;
+        document.body.appendChild(notification);
+
+        setTimeout(() => {
+            notification.style.animation = 'slideOut 0.3s ease';
+            setTimeout(() => notification.remove(), 300);
+        }, 5000);
+    }
+
+    // Show loading state
+    function showLoading() {
+        const loader = document.createElement('div');
+        loader.id = 'dashboard-loader';
+        loader.style.cssText = `
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9998;
+            backdrop-filter: blur(2px);
+        `;
+        loader.innerHTML = '<div style="background: white; padding: 30px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.15);"><i class="fas fa-spinner fa-spin" style="font-size: 32px; color: #10b981;"></i><p style="margin-top: 12px; color: #0f172a; font-weight: 600;">Loading dashboard...</p></div>';
+        document.body.appendChild(loader);
+    }
+
+    function hideLoading() {
+        const loader = document.getElementById('dashboard-loader');
+        if (loader) {
+            loader.style.animation = 'fadeOut 0.3s ease';
+            setTimeout(() => loader.remove(), 300);
+        }
+    }
+
+    // ===== ANIMATED COUNTER FUNCTION =====
+    function animateCounter(element, target) {
+        const increment = target / 60;
+        let current = 0;
+
+        function updateCounter() {
+            current += increment;
+            if (current >= target) {
+                element.textContent = target;
+            } else {
+                element.textContent = Math.floor(current);
+                requestAnimationFrame(updateCounter);
+            }
+        }
+        updateCounter();
+    }
+
+    // ===== API FUNCTIONS =====
+    async function fetchDashboardStats() {
+        try {
+            const response = await fetch(`${API_BASE_URL}/stats/`, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken
+                }
+            });
+
+            if (!response.ok) throw new Error('Failed to fetch stats');
+            
+            const data = await response.json();
+            updateStatsCards(data);
+            return data;
+        } catch (error) {
+            console.error('Error fetching stats:', error);
+            showNotification('Error loading dashboard stats', 'error');
+            return null;
+        }
+    }
+
+    async function fetchRecentActivities() {
+        try {
+            const response = await fetch(`${API_BASE_URL}/activities/`, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken
+                }
+            });
+
+            if (!response.ok) throw new Error('Failed to fetch activities');
+            
+            const data = await response.json();
+            updateActivitiesFeed(data);
+            return data;
+        } catch (error) {
+            console.error('Error fetching activities:', error);
+            // Use fallback data if API fails
+            console.log('Using fallback activities data');
+        }
+    }
+
+    async function fetchElectionTimeline() {
+        try {
+            const response = await fetch(`${API_BASE_URL}/timeline/`, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken
+                }
+            });
+
+            if (!response.ok) throw new Error('Failed to fetch timeline');
+            
+            const data = await response.json();
+            updateTimeline(data);
+            return data;
+        } catch (error) {
+            console.error('Error fetching timeline:', error);
+            // Use default timeline if API fails
+            console.log('Using default timeline data');
+        }
+    }
+
+    async function fetchCommitteeInfo() {
+        try {
+            const response = await fetch(`${API_BASE_URL}/info/`, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken
+                }
+            });
+
+            if (!response.ok) throw new Error('Failed to fetch committee info');
+            
+            const data = await response.json();
+            updateCommitteeInfo(data);
+            return data;
+        } catch (error) {
+            console.error('Error fetching committee info:', error);
+            // Use default info if API fails
+            console.log('Using default committee info');
+        }
+    }
+
+    // ===== UPDATE FUNCTIONS =====
+    function updateStatsCards(data) {
+        const statCards = document.querySelectorAll('.stat-card');
+        
+        statCards.forEach(card => {
+            const label = card.dataset.label;
+            const valueElement = card.querySelector('.stat-value');
+            
+            let target = parseInt(card.dataset.target);
+            
+            // Use API data if available
+            if (data) {
+                if (label.includes('Candidate') && data.total_candidates) {
+                    target = data.total_candidates;
+                } else if (label.includes('Approved') && data.approved_count) {
+                    target = data.approved_count;
+                } else if (label.includes('Pending') && data.pending_count) {
+                    target = data.pending_count;
+                } else if (label.includes('Rejected') && data.rejected_count) {
+                    target = data.rejected_count;
+                }
+            }
+            
+            animateCounter(valueElement, target);
+        });
+    }
+
+    function updateActivitiesFeed(data) {
+        if (!data || !data.activities) return;
+        
+        const activitiesContainer = document.querySelector('.activity-item').parentElement;
+        
+        // Clear existing activities
+        const existingActivities = activitiesContainer.querySelectorAll('.activity-item');
+        existingActivities.forEach(item => item.remove());
+        
+        // Add new activities
+        data.activities.forEach(activity => {
+            const activityElement = document.createElement('div');
+            activityElement.className = 'activity-item';
+            activityElement.innerHTML = `
+                <div class="activity-icon"><i class="fas ${getActivityIcon(activity.type)}"></i></div>
+                <div class="activity-content">
+                    <p class="activity-title">${activity.title}</p>
+                    <p class="activity-time">${formatTimeAgo(activity.timestamp)}</p>
+                </div>
+            `;
+            activitiesContainer.appendChild(activityElement);
+        });
+    }
+
+    function updateTimeline(data) {
+        if (!data || !data.timeline) return;
+        
+        const timelineContainer = document.querySelector('.timeline-item').parentElement;
+        
+        // Clear existing timeline items
+        const existingItems = timelineContainer.querySelectorAll('.timeline-item');
+        existingItems.forEach(item => item.remove());
+        
+        // Add new timeline items
+        data.timeline.forEach((item, index) => {
+            const timelineElement = document.createElement('div');
+            timelineElement.className = 'timeline-item';
+            const statusIcon = item.status === 'completed' ? 'check' : item.status === 'in-progress' ? 'hourglass-half' : 'circle';
+            
+            timelineElement.innerHTML = `
+                <div class="timeline-dot"><i class="fas fa-${statusIcon}"></i></div>
+                <div class="timeline-content">
+                    <p class="timeline-title">${item.title}</p>
+                    <p class="timeline-description">${item.description}</p>
+                    <p class="timeline-date">${item.date_text}</p>
+                </div>
+            `;
+            timelineContainer.appendChild(timelineElement);
+        });
+    }
+
+    function updateCommitteeInfo(data) {
+        if (!data) return;
+        
+        // Update committee info fields
+        const infoContainer = document.querySelectorAll('.dashboard-card')[3];
+        if (!infoContainer) return;
+        
+        const activityItems = infoContainer.querySelectorAll('.activity-item');
+        
+        if (data.total_members && activityItems[0]) {
+            activityItems[0].querySelector('.activity-time').textContent = `${data.total_members} Committee Members Active`;
+        }
+        if (data.chairperson && activityItems[1]) {
+            activityItems[1].querySelector('.activity-time').textContent = data.chairperson;
+        }
+        if (data.next_meeting && activityItems[2]) {
+            activityItems[2].querySelector('.activity-time').textContent = data.next_meeting;
+        }
+        if (data.contact_email && activityItems[3]) {
+            activityItems[3].querySelector('.activity-time').textContent = data.contact_email;
+        }
+    }
+
+    // ===== HELPER FUNCTIONS =====
+    function getActivityIcon(type) {
+        const icons = {
+            'approval': 'check',
+            'submission': 'file',
+            'appeal': 'exclamation',
+            'meeting': 'calendar',
+            'announcement': 'megaphone'
+        };
+        return icons[type] || 'bell';
+    }
+
+    function formatTimeAgo(timestamp) {
+        const now = new Date();
+        const time = new Date(timestamp);
+        const diffMs = now - time;
+        const diffMins = Math.floor(diffMs / 60000);
+        const diffHours = Math.floor(diffMs / 3600000);
+        const diffDays = Math.floor(diffMs / 86400000);
+        
+        if (diffMins < 1) return 'Just now';
+        if (diffMins < 60) return `${diffMins} minute${diffMins > 1 ? 's' : ''} ago`;
+        if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
+        return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
+    }
+
+    // ===== INITIALIZATION =====
+    document.addEventListener('DOMContentLoaded', async function() {
+        console.log('Dashboard initializing...');
+        showLoading();
+
+        try {
+            // Fetch all data in parallel
+            const [stats, activities, timeline, info] = await Promise.allSettled([
+                fetchDashboardStats(),
+                fetchRecentActivities(),
+                fetchElectionTimeline(),
+                fetchCommitteeInfo()
+            ]);
+
+            hideLoading();
+
+            // Check if at least stats loaded successfully
+            if (stats.status === 'fulfilled' && stats.value) {
+                showNotification('Dashboard updated successfully', 'success');
+            } else {
+                console.log('Some dashboard data loaded with fallbacks');
+            }
+
+            // Set up stat card hover effects
+            const statCards = document.querySelectorAll('.stat-card');
+            statCards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-6px) scale(1.02)';
+                });
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0) scale(1)';
+                });
+                
+                // Click to view more details
+                card.addEventListener('click', function() {
+                    const label = this.dataset.label;
+                    console.log(`Clicked: ${label}`);
+                    showNotification(`Viewing: ${label}`, 'info');
+                });
+            });
+        } catch (error) {
+            console.error('Dashboard initialization error:', error);
+            hideLoading();
+            showNotification('Error initializing dashboard', 'error');
+        }
+    });
+
+    // ===== BUTTON INTERACTIONS =====
+    document.querySelectorAll('.action-button').forEach(button => {
+        button.addEventListener('click', function(e) {
+            const action = this.textContent.trim();
+            
+            // Button press animation
+            this.style.transform = 'translateY(0) scale(0.98)';
+            setTimeout(() => {
+                this.style.transform = 'translateY(-2px) scale(1)';
+            }, 100);
+            
+            console.log('Action clicked:', action);
+        });
+    });
+
+    // ===== REFRESH INTERVAL =====
+    function refreshDashboard() {
+        console.log('Dashboard refreshing at:', new Date().toLocaleTimeString());
+        fetchDashboardStats().then(data => {
+            if (data) {
+                console.log('Stats updated:', data);
+            }
+        });
+    }
+
+    // Refresh every 5 minutes
+    setInterval(refreshDashboard, 5 * 60 * 1000);
+
+    // ===== ANIMATION STYLES =====
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(400px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                opacity: 1;
+                transform: translateX(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(400px);
+            }
+        }
+
+        @keyframes fadeOut {
+            from {
+                opacity: 1;
+            }
+            to {
+                opacity: 0;
+            }
+        }
+
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .fa-spin {
+            animation: spin 1s linear infinite;
+        }
+    `;
+    document.head.appendChild(style);
+
+    // ===== EXPORT FOR TESTING =====
+    window.dashboardAPI = {
+        fetchStats: fetchDashboardStats,
+        fetchActivities: fetchRecentActivities,
+        fetchTimeline: fetchElectionTimeline,
+        fetchCommitteeInfo: fetchCommitteeInfo,
+        refresh: refreshDashboard,
+        showNotification: showNotification
+    };
+
+    // ===== MESSAGE FUNCTIONS =====
+    function toggleCommitteeMessages() {
+        const modal = document.getElementById('committeeMessagesModal');
+        modal.classList.add('active');
+        loadCommitteeMessages();
+    }
+
+    function closeCommitteeMessages() {
+        document.getElementById('committeeMessagesModal').classList.remove('active');
+    }
+
+    function loadCommitteeMessages() {
+        fetch('/api/messages/', {
+            method: 'GET',
+            headers: {
+                'X-CSRFToken': csrftoken,
+                'Content-Type': 'application/json',
+            },
+            credentials: 'same-origin'
+        })
+        .then(response => response.json())
+        .then(data => {
+            const messages = data.messages || [];
+            const unreadCount = data.unread_count || 0;
+            renderCommitteeMessages(messages);
+        })
+        .catch(error => console.error('Error loading messages:', error));
+    }
+
+    function renderCommitteeMessages(messages) {
+        const body = document.getElementById('committeeMessagesBody');
+        if (!messages || messages.length === 0) {
+            body.innerHTML = '<div class="messages-empty"><i class="fas fa-inbox"></i><p>No messages yet</p></div>';
+            return;
+        }
+
+        body.innerHTML = messages.map(msg => {
+            const createdDate = new Date(msg.created_at);
+            const now = new Date();
+            const diffMs = now - createdDate;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            const diffDays = Math.floor(diffMs / 86400000);
+            
+            let timeStr = '';
+            if (diffMins < 1) timeStr = 'Just now';
+            else if (diffMins < 60) timeStr = `${diffMins}m ago`;
+            else if (diffHours < 24) timeStr = `${diffHours}h ago`;
+            else if (diffDays < 7) timeStr = `${diffDays}d ago`;
+            else timeStr = createdDate.toLocaleDateString();
+
+            return `
+                <div class="message-item message-item-type-${msg.message_type} ${msg.is_read ? '' : 'unread'}">
+                    <div class="message-content" onclick="markCommitteeMessageAsRead(${msg.id})">
+                        <div class="message-meta">
+                            <span class="message-type-badge">${msg.message_type}</span>
+                            <span class="message-date">${timeStr}</span>
+                        </div>
+                        <h4>${msg.title.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</h4>
+                        <div class="message-body">${msg.content.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>
+                    </div>
+                    <div class="message-actions">
+                        <button class="message-btn" onclick="event.stopPropagation(); deleteCommitteeMessage(${msg.id})" title="Delete">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function markCommitteeMessageAsRead(messageId) {
+        fetch('/api/messages/mark-read/', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrftoken,
+                'Content-Type': 'application/json',
+            },
+            credentials: 'same-origin',
+            body: JSON.stringify({ message_id: messageId })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) loadCommitteeMessages();
+        })
+        .catch(error => console.error('Error marking message as read:', error));
+    }
+
+    function deleteCommitteeMessage(messageId) {
+        if (!confirm('Delete this message?')) return;
+        
+        fetch('/api/messages/delete/', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrftoken,
+                'Content-Type': 'application/json',
+            },
+            credentials: 'same-origin',
+            body: JSON.stringify({ message_id: messageId })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) loadCommitteeMessages();
+        })
+        .catch(error => console.error('Error deleting message:', error));
+    }
+
+    function loadCommitteeAnnouncements() {
+        const announcementsList = document.getElementById('committeeAnnouncementsList');
+        if (!announcementsList) return;
+
+        fetch('/api/accounts/announcements/', {
+            method: 'GET',
+            credentials: 'same-origin'
+        })
+        .then(response => response.json())
+        .then(data => {
+            const announcements = data.announcements || [];
+            if (announcements.length === 0) {
+                announcementsList.innerHTML = '<div class="announcements-empty"><p>No announcements at this time</p></div>';
+                return;
+            }
+
+            announcementsList.innerHTML = announcements.map(ann => {
+                const date = new Date(ann.created_at).toLocaleDateString();
+                return `
+                    <div class="announcement-item">
+                        <div class="announcement-content">
+                            <h4>${ann.title.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</h4>
+                            <p>${ann.content.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>
+                            <div class="announcement-date">${date}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        })
+        .catch(error => {
+            console.error('Error loading announcements:', error);
+            announcementsList.innerHTML = '<div class="announcements-empty"><p>Failed to load announcements</p></div>';
+        });
+    }
+
+    // Load messages and announcements on page load
+    window.addEventListener('load', () => {
+        loadCommitteeMessages();
+        loadCommitteeAnnouncements();
+    });
+</script>

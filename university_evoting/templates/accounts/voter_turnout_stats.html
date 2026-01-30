@@ -1,0 +1,1068 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Voter Turnout Statistics - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+:root {
+    --primary-green: #00b359;
+    --secondary-green: #009d4d;
+    --dark-green: #007a3d;
+    --light-green: #e6f7f0;
+    --very-light-green: #f0faf6;
+    --background: #f5f7fa;
+    --text: #1e293b;
+    --text-light: #64748b;
+    --border-color: #e2e8f0;
+    --success: #10b981;
+    --error: #ef4444;
+    --warning: #f59e0b;
+    --info: #3b82f6;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--background);
+    color: var(--text);
+    line-height: 1.6;
+}
+
+@keyframes slideInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes fillBar {
+    from { width: 0%; }
+    to { width: var(--fill-percentage, 0%); }
+}
+
+@keyframes bounce {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 20px;
+}
+
+#notificationContainer {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1000;
+    max-width: 400px;
+}
+
+.page-header {
+    text-align: center;
+    margin-bottom: 45px;
+    animation: slideInUp 0.6s ease-out;
+}
+
+.page-title {
+    font-size: 2.5em;
+    color: var(--text);
+    margin-bottom: 15px;
+    font-weight: 700;
+}
+
+.page-subtitle {
+    font-size: 1.1em;
+    color: var(--text-light);
+    margin-bottom: 25px;
+}
+
+.controls {
+    background: white;
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: var(--shadow);
+    margin-bottom: 35px;
+    animation: slideInUp 0.6s ease-out 0.1s both;
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.filter-btn {
+    padding: 10px 18px;
+    border: 2px solid var(--border-color);
+    background: white;
+    color: var(--text-light);
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: var(--transition);
+    font-size: 0.9em;
+}
+
+.filter-btn:hover {
+    border-color: var(--primary-green);
+    color: var(--primary-green);
+}
+
+.filter-btn.active {
+    background: var(--primary-green);
+    color: white;
+    border-color: var(--primary-green);
+}
+
+.time-range {
+    select {
+        padding: 10px 15px;
+        border: 2px solid var(--border-color);
+        border-radius: 8px;
+        background: white;
+        color: var(--text);
+        cursor: pointer;
+        font-weight: 600;
+        transition: var(--transition);
+    }
+}
+
+.key-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 35px;
+    animation: slideInUp 0.6s ease-out 0.2s both;
+}
+
+.metric-card {
+    background: white;
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: var(--shadow);
+    border-top: 4px solid var(--primary-green);
+    transition: var(--transition);
+}
+
+.metric-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+}
+
+.metric-value {
+    font-size: 2.2em;
+    color: var(--primary-green);
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.metric-label {
+    font-size: 0.85em;
+    color: var(--text-light);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.metric-status {
+    font-size: 0.8em;
+    padding: 6px 12px;
+    border-radius: 20px;
+    display: inline-block;
+    background: linear-gradient(135deg, var(--light-green) 0%, var(--very-light-green) 100%);
+    color: var(--primary-green);
+    font-weight: 600;
+}
+
+.charts-section {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 25px;
+    margin-bottom: 35px;
+}
+
+.chart-card {
+    background: white;
+    border-radius: 12px;
+    padding: 30px;
+    box-shadow: var(--shadow);
+    animation: slideInUp 0.6s ease-out 0.3s both;
+}
+
+.chart-title {
+    font-size: 1.2em;
+    color: var(--text);
+    font-weight: 700;
+    margin-bottom: 25px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.chart-title i {
+    color: var(--primary-green);
+    font-size: 1.3em;
+}
+
+.bar-container {
+    margin-bottom: 20px;
+}
+
+.bar-label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 0.9em;
+    color: var(--text);
+    font-weight: 600;
+}
+
+.bar-value {
+    color: var(--primary-green);
+    font-weight: 700;
+}
+
+.bar {
+    height: 30px;
+    background: linear-gradient(135deg, var(--light-green) 0%, var(--very-light-green) 100%);
+    border-radius: 8px;
+    overflow: hidden;
+    border: 2px solid var(--border-color);
+}
+
+.bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary-green) 0%, var(--secondary-green) 100%);
+    border-radius: 6px;
+    animation: fillBar 1.2s ease-out;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 10px;
+    color: white;
+    font-weight: 700;
+    font-size: 0.8em;
+}
+
+.departments-section {
+    background: white;
+    border-radius: 12px;
+    padding: 30px;
+    box-shadow: var(--shadow);
+    margin-bottom: 35px;
+    animation: slideInUp 0.6s ease-out 0.4s both;
+}
+
+.section-title {
+    font-size: 1.3em;
+    color: var(--text);
+    font-weight: 700;
+    margin-bottom: 25px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.section-title i {
+    color: var(--primary-green);
+}
+
+.department-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+.department-item {
+    padding: 20px;
+    background: linear-gradient(135deg, var(--light-green) 0%, var(--very-light-green) 100%);
+    border-radius: 10px;
+    border-left: 4px solid var(--primary-green);
+    transition: var(--transition);
+}
+
+.department-item:hover {
+    transform: translateX(5px);
+}
+
+.dept-name {
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+    font-size: 0.95em;
+}
+
+.dept-stats {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85em;
+    color: var(--text-light);
+}
+
+.dept-votes {
+    font-weight: 600;
+    color: var(--primary-green);
+}
+
+.trends-card {
+    background: white;
+    border-radius: 12px;
+    padding: 30px;
+    box-shadow: var(--shadow);
+    animation: slideInUp 0.6s ease-out 0.5s both;
+}
+
+.trend-item {
+    padding: 15px 0;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.trend-item:last-child {
+    border-bottom: none;
+}
+
+.trend-label {
+    font-weight: 600;
+    color: var(--text);
+}
+
+.trend-value {
+    color: var(--primary-green);
+    font-weight: 700;
+    font-size: 1.1em;
+}
+
+.trend-change {
+    font-size: 0.85em;
+    padding: 4px 10px;
+    border-radius: 12px;
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--primary-green);
+    font-weight: 600;
+    margin-left: 10px;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 15px;
+    margin-top: 30px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    padding: 14px 24px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.95em;
+    font-weight: 600;
+    transition: var(--transition);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+}
+
+.btn-primary {
+    background: var(--primary-green);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: var(--secondary-green);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(0, 179, 89, 0.2);
+}
+
+.btn-secondary {
+    background: white;
+    color: var(--primary-green);
+    border: 2px solid var(--primary-green);
+}
+
+.btn-secondary:hover {
+    background: var(--light-green);
+    transform: translateY(-3px);
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.notification {
+    padding: 14px 18px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    animation: slideInUp 0.3s ease-out;
+}
+
+.notification.success {
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--primary-green);
+    border-left: 4px solid var(--primary-green);
+}
+
+.notification.error {
+    background: rgba(239, 68, 68, 0.15);
+    color: #991b1b;
+    border-left: 4px solid var(--error);
+}
+
+.notification.info {
+    background: rgba(59, 130, 246, 0.15);
+    color: #1e40af;
+    border-left: 4px solid var(--info);
+}
+
+.last-updated {
+    text-align: center;
+    color: var(--text-light);
+    font-size: 0.85em;
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-color);
+}
+
+@media (max-width: 768px) {
+    .container {
+        padding: 20px 15px;
+    }
+
+    .page-title {
+        font-size: 1.8em;
+    }
+
+    .charts-section {
+        grid-template-columns: 1fr;
+    }
+
+    .key-metrics {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filter-btn,
+    .time-range select {
+        width: 100%;
+    }
+
+    #notificationContainer {
+        left: 10px;
+        right: 10px;
+        max-width: none;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container" data-page="voter_turnout_stats">
+    <div id="notificationContainer"></div>
+
+    <div class="page-header">
+        <h1 class="page-title">📊 Voter Turnout Statistics</h1>
+        <p class="page-subtitle">Real-time voting participation analytics and trending data</p>
+    </div>
+
+    <div class="controls">
+        <button class="filter-btn active" onclick="voterTurnoutController?.filterData('all')">
+            <i class="fas fa-list"></i> All Elections
+        </button>
+        <button class="filter-btn" onclick="voterTurnoutController?.filterData('ongoing')">
+            <i class="fas fa-clock"></i> Ongoing
+        </button>
+        <button class="filter-btn" onclick="voterTurnoutController?.filterData('completed')">
+            <i class="fas fa-check-circle"></i> Completed
+        </button>
+        <select class="time-range" onchange="voterTurnoutController?.changeTimeRange(this.value)">
+            <option value="last_30">Last 30 Days</option>
+            <option value="last_90">Last 90 Days</option>
+            <option value="this_year">This Year</option>
+            <option value="all_time">All Time</option>
+        </select>
+        <div style="margin-left: auto; display: flex; gap: 10px;">
+            <button class="btn btn-secondary" onclick="voterTurnoutController?.exportStats()">
+                <i class="fas fa-download"></i> Export
+            </button>
+            <button class="btn btn-secondary" onclick="voterTurnoutController?.shareDashboard()">
+                <i class="fas fa-share-alt"></i> Share
+            </button>
+        </div>
+    </div>
+
+    <div class="key-metrics">
+        <div class="metric-card">
+            <div class="metric-label"><i class="fas fa-vote-yea"></i> Total Votes Cast</div>
+            <div class="metric-value" id="totalVotes">12,450</div>
+            <span class="metric-status" id="totalVotesStatus">+12% from last period</span>
+        </div>
+        <div class="metric-card">
+            <div class="metric-label"><i class="fas fa-percentage"></i> Average Turnout</div>
+            <div class="metric-value" id="avgTurnout">78.5%</div>
+            <span class="metric-status" id="avgTurnoutStatus">↑ Excellent</span>
+        </div>
+        <div class="metric-card">
+            <div class="metric-label"><i class="fas fa-users"></i> Eligible Voters</div>
+            <div class="metric-value" id="eligibleVoters">15,845</div>
+            <span class="metric-status" id="eligibleStatus">Across 12 elections</span>
+        </div>
+        <div class="metric-card">
+            <div class="metric-label"><i class="fas fa-chart-line"></i> Peak Turnout</div>
+            <div class="metric-value" id="peakTurnout">95.2%</div>
+            <span class="metric-status" id="peakStatus">Engineering Dept.</span>
+        </div>
+    </div>
+
+    <div class="charts-section">
+        <div class="chart-card">
+            <div class="chart-title">
+                <i class="fas fa-building"></i> Turnout by Department
+            </div>
+            <div id="departmentChart">
+                <div class="bar-container">
+                    <div class="bar-label">
+                        <span>Engineering</span>
+                        <span class="bar-value">95.2%</span>
+                    </div>
+                    <div class="bar">
+                        <div class="bar-fill" style="--fill-percentage: 95.2%; width: 95.2%;">95.2%</div>
+                    </div>
+                </div>
+                <div class="bar-container">
+                    <div class="bar-label">
+                        <span>Business</span>
+                        <span class="bar-value">82.1%</span>
+                    </div>
+                    <div class="bar">
+                        <div class="bar-fill" style="--fill-percentage: 82.1%; width: 82.1%;">82.1%</div>
+                    </div>
+                </div>
+                <div class="bar-container">
+                    <div class="bar-label">
+                        <span>Arts & Sciences</span>
+                        <span class="bar-value">71.8%</span>
+                    </div>
+                    <div class="bar">
+                        <div class="bar-fill" style="--fill-percentage: 71.8%; width: 71.8%;">71.8%</div>
+                    </div>
+                </div>
+                <div class="bar-container">
+                    <div class="bar-label">
+                        <span>Medicine</span>
+                        <span class="bar-value">88.5%</span>
+                    </div>
+                    <div class="bar">
+                        <div class="bar-fill" style="--fill-percentage: 88.5%; width: 88.5%;">88.5%</div>
+                    </div>
+                </div>
+                <div class="bar-container">
+                    <div class="bar-label">
+                        <span>Law</span>
+                        <span class="bar-value">76.3%</span>
+                    </div>
+                    <div class="bar">
+                        <div class="bar-fill" style="--fill-percentage: 76.3%; width: 76.3%;">76.3%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <div class="chart-title">
+                <i class="fas fa-calendar"></i> Monthly Trend
+            </div>
+            <div id="monthlyChart">
+                <div class="bar-container">
+                    <div class="bar-label">
+                        <span>January</span>
+                        <span class="bar-value">2,450</span>
+                    </div>
+                    <div class="bar">
+                        <div class="bar-fill" style="--fill-percentage: 100%; width: 100%;">2,450</div>
+                    </div>
+                </div>
+                <div class="bar-container">
+                    <div class="bar-label">
+                        <span>February</span>
+                        <span class="bar-value">1,890</span>
+                    </div>
+                    <div class="bar">
+                        <div class="bar-fill" style="--fill-percentage: 77%; width: 77%;">1,890</div>
+                    </div>
+                </div>
+                <div class="bar-container">
+                    <div class="bar-label">
+                        <span>March</span>
+                        <span class="bar-value">2,180</span>
+                    </div>
+                    <div class="bar">
+                        <div class="bar-fill" style="--fill-percentage: 89%; width: 89%;">2,180</div>
+                    </div>
+                </div>
+                <div class="bar-container">
+                    <div class="bar-label">
+                        <span>April</span>
+                        <span class="bar-value">2,340</span>
+                    </div>
+                    <div class="bar">
+                        <div class="bar-fill" style="--fill-percentage: 95%; width: 95%;">2,340</div>
+                    </div>
+                </div>
+                <div class="bar-container">
+                    <div class="bar-label">
+                        <span>May</span>
+                        <span class="bar-value">2,590</span>
+                    </div>
+                    <div class="bar">
+                        <div class="bar-fill" style="--fill-percentage: 100%; width: 100%;">2,590</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="departments-section">
+        <div class="section-title">
+            <i class="fas fa-list-check"></i> Departmental Breakdown
+        </div>
+        <div class="department-list">
+            <div class="department-item">
+                <div class="dept-name">Engineering</div>
+                <div class="dept-stats">
+                    <span>Votes: <span class="dept-votes">3,850</span></span>
+                    <span>Turnout: <span class="dept-votes">95.2%</span></span>
+                </div>
+            </div>
+            <div class="department-item">
+                <div class="dept-name">Business Studies</div>
+                <div class="dept-stats">
+                    <span>Votes: <span class="dept-votes">2,450</span></span>
+                    <span>Turnout: <span class="dept-votes">82.1%</span></span>
+                </div>
+            </div>
+            <div class="department-item">
+                <div class="dept-name">Arts & Sciences</div>
+                <div class="dept-stats">
+                    <span>Votes: <span class="dept-votes">1,840</span></span>
+                    <span>Turnout: <span class="dept-votes">71.8%</span></span>
+                </div>
+            </div>
+            <div class="department-item">
+                <div class="dept-name">Medicine & Health</div>
+                <div class="dept-stats">
+                    <span>Votes: <span class="dept-votes">2,120</span></span>
+                    <span>Turnout: <span class="dept-votes">88.5%</span></span>
+                </div>
+            </div>
+            <div class="department-item">
+                <div class="dept-name">Law & Justice</div>
+                <div class="dept-stats">
+                    <span>Votes: <span class="dept-votes">1,190</span></span>
+                    <span>Turnout: <span class="dept-votes">76.3%</span></span>
+                </div>
+            </div>
+            <div class="department-item">
+                <div class="dept-name">Graduate Programs</div>
+                <div class="dept-stats">
+                    <span>Votes: <span class="dept-votes">1,000</span></span>
+                    <span>Turnout: <span class="dept-votes">80.5%</span></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="trends-card">
+        <div class="section-title">
+            <i class="fas fa-chart-line"></i> Year-over-Year Comparison
+        </div>
+        <div class="trend-item">
+            <span class="trend-label">2024 Total Votes</span>
+            <span class="trend-value">10,250 <span class="trend-change">+21.4%</span></span>
+        </div>
+        <div class="trend-item">
+            <span class="trend-label">2023 Total Votes</span>
+            <span class="trend-value">8,440</span>
+        </div>
+        <div class="trend-item">
+            <span class="trend-label">Average Turnout 2024</span>
+            <span class="trend-value">75.2% <span class="trend-change">+4.2%</span></span>
+        </div>
+        <div class="trend-item">
+            <span class="trend-label">Average Turnout 2023</span>
+            <span class="trend-value">71%</span>
+        </div>
+        <div class="trend-item">
+            <span class="trend-label">Peak Participation Rate</span>
+            <span class="trend-value">95.2% <span class="trend-change">+2.8%</span></span>
+        </div>
+        <div class="trend-item">
+            <span class="trend-label">Eligible Voters</span>
+            <span class="trend-value">15,845</span>
+        </div>
+    </div>
+
+    <div class="action-buttons">
+        <button class="btn btn-primary" onclick="voterTurnoutController?.generateReport()">
+            <i class="fas fa-file-pdf"></i> Generate Full Report
+        </button>
+        <button class="btn btn-secondary" onclick="voterTurnoutController?.viewDetails()">
+            <i class="fas fa-eye"></i> View Details
+        </button>
+        <button class="btn btn-secondary" onclick="window.location.href='/accounts/election-list/'">
+            <i class="fas fa-home"></i> Back to Elections
+        </button>
+    </div>
+
+    <div class="last-updated">
+        <p><i class="fas fa-sync"></i> Last updated: <span id="lastUpdated">Today at 2:45 PM</span></p>
+        <p style="font-size: 0.8em; margin-top: 8px;">Data refreshes every 5 minutes</p>
+    </div>
+</div>
+
+<script>
+/**
+ * VoterTurnoutController - Manages voter turnout statistics and analytics
+ * Features: Real-time stats, charts, exports, comparisons, trending data
+ */
+class VoterTurnoutController {
+    constructor() {
+        this.state = {
+            csrfToken: '',
+            currentFilter: 'all',
+            currentTimeRange: 'last_30',
+            isExporting: false,
+            isLoading: false,
+            apiBaseUrl: '/api/accounts',
+            data: {
+                totalVotes: 12450,
+                avgTurnout: 78.5,
+                eligibleVoters: 15845,
+                peakTurnout: 95.2,
+                departments: [
+                    { name: 'Engineering', votes: 3850, turnout: 95.2 },
+                    { name: 'Business', votes: 2450, turnout: 82.1 },
+                    { name: 'Arts & Sciences', votes: 1840, turnout: 71.8 },
+                    { name: 'Medicine', votes: 2120, turnout: 88.5 },
+                    { name: 'Law', votes: 1190, turnout: 76.3 },
+                    { name: 'Graduate', votes: 1000, turnout: 80.5 }
+                ],
+                monthlyVotes: [2450, 1890, 2180, 2340, 2590]
+            }
+        };
+        this.init();
+    }
+
+    init() {
+        console.log('VoterTurnoutController initializing...');
+        this.getCsrfToken();
+        this.setupEventListeners();
+        this.updateLastUpdated();
+        this.trackPageView();
+        this.logUserInteraction('page_load', { page: 'voter_turnout_stats' });
+    }
+
+    getCsrfToken() {
+        const token = document.querySelector('input[name="csrfmiddlewaretoken"]')?.value ||
+                      document.cookie.split(';')
+                        .find(c => c.trim().startsWith('csrftoken='))
+                        ?.split('=')[1];
+        this.state.csrfToken = token || '';
+    }
+
+    setupEventListeners() {
+        document.addEventListener('keydown', (e) => {
+            if (e.altKey && e.key === 'e') this.exportStats();
+            if (e.altKey && e.key === 'f') this.filterData('all');
+            if (e.altKey && e.key === 'h') window.location.href = '/accounts/election-list/';
+        });
+    }
+
+    filterData(type) {
+        this.state.currentFilter = type;
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        event.target.classList.add('active');
+
+        const messages = {
+            'all': 'Showing all elections',
+            'ongoing': 'Showing ongoing elections',
+            'completed': 'Showing completed elections'
+        };
+
+        this.showNotification(messages[type] || 'Filter applied', 'info');
+        this.logUserInteraction('filter_applied', { filter_type: type });
+    }
+
+    changeTimeRange(range) {
+        this.state.currentTimeRange = range;
+        this.showNotification(`Displaying data for: ${range}`, 'info');
+        this.updateMetrics();
+        this.logUserInteraction('time_range_changed', { time_range: range });
+    }
+
+    updateMetrics() {
+        const metrics = {
+            'last_30': { votes: 12450, turnout: 78.5, eligible: 15845 },
+            'last_90': { votes: 10250, turnout: 75.2, eligible: 15845 },
+            'this_year': { votes: 12450, turnout: 78.5, eligible: 15845 },
+            'all_time': { votes: 20150, turnout: 76.8, eligible: 26200 }
+        };
+
+        const data = metrics[this.state.currentTimeRange] || metrics['last_30'];
+        document.getElementById('totalVotes').textContent = this.formatNumber(data.votes);
+        document.getElementById('avgTurnout').textContent = data.turnout.toFixed(1) + '%';
+        document.getElementById('eligibleVoters').textContent = this.formatNumber(data.eligible);
+    }
+
+    formatNumber(num) {
+        return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    }
+
+    async exportStats() {
+        if (this.state.isExporting) {
+            this.showNotification('Export already in progress...', 'info');
+            return;
+        }
+
+        this.state.isExporting = true;
+        const btn = event.target.closest('button');
+        const originalHTML = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Exporting...';
+        btn.disabled = true;
+
+        try {
+            const response = await fetch(`${this.state.apiBaseUrl}/turnout/export/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': this.state.csrfToken
+                },
+                body: JSON.stringify({
+                    filter_type: this.state.currentFilter,
+                    time_range: this.state.currentTimeRange,
+                    timestamp: new Date().toISOString()
+                }),
+                credentials: 'same-origin'
+            });
+
+            if (response.ok) {
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `turnout-stats-${new Date().toISOString().split('T')[0]}.csv`;
+                a.click();
+                window.URL.revokeObjectURL(url);
+
+                this.showNotification('✓ Statistics exported successfully!', 'success');
+                this.logUserInteraction('stats_exported', {
+                    filter: this.state.currentFilter,
+                    time_range: this.state.currentTimeRange
+                });
+            } else {
+                throw new Error('Export failed');
+            }
+        } catch (error) {
+            console.error('Export error:', error);
+            this.showNotification(`Export failed: ${error.message}`, 'error');
+            this.logUserInteraction('export_failed', { error: error.message });
+        } finally {
+            this.state.isExporting = false;
+            btn.innerHTML = originalHTML;
+            btn.disabled = false;
+        }
+    }
+
+    shareDashboard() {
+        const shareText = 'Check out our voter turnout statistics dashboard!';
+        const shareUrl = window.location.href;
+
+        if (navigator.share) {
+            navigator.share({
+                title: 'Voter Turnout Statistics',
+                text: shareText,
+                url: shareUrl
+            }).catch(err => console.log('Share error:', err));
+        } else {
+            navigator.clipboard.writeText(`${shareText} ${shareUrl}`);
+            this.showNotification('Share link copied to clipboard!', 'success');
+        }
+
+        this.logUserInteraction('dashboard_shared', { method: navigator.share ? 'native' : 'clipboard' });
+    }
+
+    generateReport() {
+        this.showNotification('Generating comprehensive report...', 'info');
+        this.logUserInteraction('report_generation_started', {
+            filter: this.state.currentFilter,
+            time_range: this.state.currentTimeRange
+        });
+
+        setTimeout(() => {
+            const reportData = {
+                timestamp: new Date().toISOString(),
+                filter: this.state.currentFilter,
+                timeRange: this.state.currentTimeRange,
+                metrics: {
+                    totalVotes: this.state.data.totalVotes,
+                    avgTurnout: this.state.data.avgTurnout,
+                    peakTurnout: this.state.data.peakTurnout
+                }
+            };
+
+            const reportJSON = JSON.stringify(reportData, null, 2);
+            const element = document.createElement('a');
+            element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(reportJSON));
+            element.setAttribute('download', `report-${new Date().toISOString().split('T')[0]}.json`);
+            element.style.display = 'none';
+            document.body.appendChild(element);
+            element.click();
+            document.body.removeChild(element);
+
+            this.showNotification('✓ Report generated and downloaded!', 'success');
+            this.logUserInteraction('report_generated', { timestamp: new Date().toISOString() });
+        }, 800);
+    }
+
+    viewDetails() {
+        this.showNotification('Opening detailed analytics view...', 'info');
+        this.logUserInteraction('details_view_opened', {});
+        // Navigate to detailed analytics page
+        window.location.href = '/accounts/election-list/?view=detailed';
+    }
+
+    updateLastUpdated() {
+        const now = new Date();
+        const options = { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true };
+        const formatted = now.toLocaleDateString('en-US', options);
+        document.getElementById('lastUpdated').textContent = `Today at ${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+        setInterval(() => {
+            const updated = new Date();
+            document.getElementById('lastUpdated').textContent = `Today at ${updated.getHours()}:${String(updated.getMinutes()).padStart(2, '0')}`;
+        }, 300000);
+    }
+
+    showNotification(message, type = 'info') {
+        const container = document.getElementById('notificationContainer');
+        const notification = document.createElement('div');
+        notification.className = `notification ${type}`;
+
+        const iconMap = {
+            'success': 'fas fa-check-circle',
+            'error': 'fas fa-exclamation-circle',
+            'info': 'fas fa-info-circle'
+        };
+
+        notification.innerHTML = `
+            <i class="${iconMap[type]}"></i>
+            <span>${message}</span>
+        `;
+
+        container.appendChild(notification);
+
+        if (type !== 'info') {
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                setTimeout(() => notification.remove(), 300);
+            }, 4000);
+        }
+    }
+
+    trackPageView() {
+        this.logUserInteraction('page_view', {
+            page: 'voter_turnout_stats',
+            filter: this.state.currentFilter,
+            timestamp: new Date().toISOString()
+        });
+    }
+
+    logUserInteraction(action, data = {}) {
+        const payload = {
+            action: action,
+            page: 'voter_turnout_stats',
+            timestamp: new Date().toISOString(),
+            user_agent: navigator.userAgent,
+            ...data
+        };
+
+        if (navigator.sendBeacon) {
+            try {
+                navigator.sendBeacon(
+                    `${this.state.apiBaseUrl}/analytics/`,
+                    JSON.stringify(payload)
+                );
+            } catch (e) {
+                console.log('sendBeacon failed, using fetch');
+                this.logWithFetch(payload);
+            }
+        } else {
+            this.logWithFetch(payload);
+        }
+    }
+
+    logWithFetch(payload) {
+        fetch(`${this.state.apiBaseUrl}/analytics/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': this.state.csrfToken
+            },
+            body: JSON.stringify(payload),
+            keepalive: true,
+            credentials: 'same-origin'
+        }).catch(e => console.log('Analytics logging error:', e.message));
+    }
+
+    destroy() {
+        console.log('VoterTurnoutController destroyed');
+    }
+}
+
+// Initialize on document ready
+let voterTurnoutController;
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+        voterTurnoutController = new VoterTurnoutController();
+    });
+} else {
+    voterTurnoutController = new VoterTurnoutController();
+}
+
+window.addEventListener('unload', () => {
+    if (voterTurnoutController) voterTurnoutController.destroy();
+});
+</script>
+{% endblock %}
+
+{% block extra_js %}{% endblock %}

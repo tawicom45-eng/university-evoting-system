@@ -1,0 +1,135 @@
+{% extends 'accounts/univote_base_modern.html' %}
+{% load static %}
+
+{% block title %}Export Complete - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+:root {
+    --primary-green: #00b359;
+    --secondary-green: #009d4d;
+    --light: #f5f7fa;
+    --border: #e2e8f0;
+    --text: #1e293b;
+    --muted: #64748b;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+body { background: var(--light); font-family: 'Segoe UI', Tahoma, sans-serif; color: var(--text); }
+.success-container { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 32px; }
+.success-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); padding: 36px; max-width: 720px; width: 100%; text-align: center; }
+.success-icon { width: 72px; height: 72px; border-radius: 50%; background: rgba(0,179,89,0.12); color: var(--primary-green); display:flex; align-items:center; justify-content:center; margin:0 auto 16px; font-size:32px; font-weight:800; }
+.success-title { font-size: 26px; font-weight: 800; margin-bottom: 8px; }
+.success-subtitle { color: var(--muted); margin-bottom: 20px; }
+.report-info { margin-bottom: 22px; }
+.report-name { font-weight: 700; font-size: 18px; margin-bottom: 8px; }
+.report-details { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; color: var(--muted); font-size: 14px; }
+.detail-item i { color: var(--primary-green); margin-right:6px; }
+.info-section { background: #f0faf6; border: 1px solid #def7eb; border-radius: 12px; padding: 16px; text-align:left; }
+.info-title { font-weight: 700; margin-bottom: 8px; display:flex; align-items:center; gap:8px; color: var(--text); }
+.feature-list { list-style:none; margin:0; padding:0; color: var(--muted); }
+.feature-list li { padding: 6px 0 6px 22px; position: relative; }
+.feature-list li:before { content:'✓'; position:absolute; left:0; color: var(--primary-green); font-weight:700; }
+.action-buttons { display:grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin:20px 0; }
+.btn { border:none; border-radius:10px; padding:12px 14px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; }
+.btn-primary { background: linear-gradient(135deg, var(--primary-green), var(--secondary-green)); color:#fff; }
+.btn-secondary { background:#e2e8f0; color:var(--text); }
+.timer { color: var(--muted); font-size: 14px; }
+.countdown { color: var(--primary-green); font-weight: 700; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="success-container">
+  <div class="success-card">
+    <div class="success-icon">✓</div>
+    <h1 class="success-title">Export Successful!</h1>
+    <p class="success-subtitle">Your report has been exported and downloaded.</p>
+
+    <div class="report-info">
+      <div class="report-name" id="reportName">Report</div>
+      <div class="report-details">
+        <span class="detail-item"><i class="fas fa-calendar"></i><span id="exportDate">Today</span></span>
+        <span class="detail-item"><i class="fas fa-file-alt"></i><span id="exportFormat">Format</span></span>
+        <span class="detail-item"><i class="fas fa-check-circle"></i>Verified</span>
+      </div>
+    </div>
+
+    <div class="info-section">
+      <div class="info-title"><i class="fas fa-info-circle"></i> What's next?</div>
+      <ul class="feature-list">
+        <li>Your file is in your downloads folder.</li>
+        <li>You can open, share, or print it anytime.</li>
+        <li>Report is digitally signed for verification.</li>
+      </ul>
+    </div>
+
+    <div class="action-buttons">
+      <button class="btn btn-primary" id="viewReportBtn"><i class="fas fa-eye"></i> View Report</button>
+      <button class="btn btn-secondary" id="backBtn"><i class="fas fa-arrow-left"></i> Back to Reports</button>
+    </div>
+
+    <div class="timer">
+      Redirecting to transparency reports in <span class="countdown" id="countdown">5</span> seconds...
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+class ExportCompletePage {
+  constructor() {
+    this.state = {
+      reportId: this.getParam('report_id') || this.getParam('id') || '',
+      reportName: decodeURIComponent(this.getParam('name') || 'Report'),
+      format: (this.getParam('format') || 'PDF').toUpperCase(),
+      csrf: this.getCsrf()
+    };
+    this.init();
+  }
+  getParam(key) { return new URLSearchParams(window.location.search).get(key); }
+  getCsrf() {
+    return (document.cookie.split(';').find(c => c.trim().startsWith('csrftoken=')) || '').split('=')[1] || '';
+  }
+  init() {
+    document.getElementById('reportName').textContent = this.state.reportName;
+    document.getElementById('exportFormat').textContent = this.state.format;
+    document.getElementById('exportDate').textContent = new Date().toLocaleString();
+    document.getElementById('viewReportBtn').onclick = () => window.location.href = `/accounts/report-detail/?id=${this.state.reportId}`;
+    document.getElementById('backBtn').onclick = () => window.location.href = '/accounts/transparency-report/';
+    this.startCountdown();
+    this.logAnalytics();
+  }
+  startCountdown() {
+    let c = 5;
+    const el = document.getElementById('countdown');
+    const iv = setInterval(() => {
+      c -= 1;
+      el.textContent = c;
+      if (c <= 0) { clearInterval(iv); window.location.href = '/accounts/transparency-report/'; }
+    }, 1000);
+  }
+  logAnalytics() {
+    const payload = {
+      action: 'export_complete_viewed',
+      page: 'export_complete',
+      report_id: this.state.reportId,
+      report_name: this.state.reportName,
+      format: this.state.format,
+      timestamp: new Date().toISOString()
+    };
+    try {
+      navigator.sendBeacon('/api/accounts/transparency/analytics/', JSON.stringify(payload));
+    } catch (e) {
+      fetch('/api/accounts/transparency/analytics/', {
+        method:'POST',
+        headers:{'Content-Type':'application/json','X-CSRFToken':this.state.csrf},
+        body:JSON.stringify(payload),
+        keepalive:true
+      }).catch(()=>{});
+    }
+  }
+}
+document.addEventListener('DOMContentLoaded', () => new ExportCompletePage());
+</script>
+{% endblock %}

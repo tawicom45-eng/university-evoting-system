@@ -1,0 +1,592 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Candidate Forum - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+
+    .content-wrapper {
+        animation: fadeIn 0.6s ease-out;
+    }
+
+    .page-header {
+        background: linear-gradient(135deg, #10b981 0%, #059669 50%, #0891b2 100%);
+        color: #ffffff;
+        padding: 80px 40px;
+        border-radius: 14px;
+        margin-bottom: 50px;
+        box-shadow: 0 8px 32px rgba(16, 185, 129, 0.4);
+        text-align: center;
+    }
+
+    .page-header h1 {
+        font-size: 48px;
+        margin: 0 0 16px 0;
+        font-weight: 700;
+        color: #ffffff;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .page-header p {
+        font-size: 20px;
+        opacity: 1;
+        margin: 0;
+        font-weight: 600;
+        color: #ffffff;
+        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 50px;
+        animation: slideUp 0.6s ease-out 0.1s both;
+    }
+
+    .stat-card {
+        background: white;
+        border: 2px solid var(--border);
+        border-radius: 14px;
+        padding: 28px;
+        text-align: center;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--accent) 0%, #0891b2 100%);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 28px rgba(16, 185, 129, 0.2);
+        border-color: var(--accent);
+    }
+
+    .stat-value {
+        font-size: 36px;
+        font-weight: 700;
+        color: var(--accent);
+        margin-bottom: 8px;
+    }
+
+    .stat-label {
+        font-size: 14px;
+        color: var(--text-secondary);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .section-card {
+        background: white;
+        border: 2px solid var(--border);
+        border-radius: 14px;
+        padding: 32px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        animation: slideUp 0.6s ease-out both;
+    }
+
+    .section-card:nth-child(3) { animation-delay: 0.2s; }
+    .section-card:nth-child(4) { animation-delay: 0.3s; }
+    .section-card:nth-child(5) { animation-delay: 0.4s; }
+    .section-card:nth-child(6) { animation-delay: 0.5s; }
+
+    .section-title {
+        color: var(--primary);
+        font-size: 24px;
+        font-weight: 700;
+        margin: 0 0 24px 0;
+        padding-bottom: 16px;
+        border-bottom: 3px solid var(--accent);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .section-title i {
+        font-size: 26px;
+        color: var(--accent);
+    }
+
+    .discussion-item {
+        padding: 20px;
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.05) 0%, rgba(8, 145, 178, 0.05) 100%);
+        border-radius: 10px;
+        border-left: 4px solid var(--accent);
+        margin-bottom: 16px;
+        transition: all 0.3s ease;
+    }
+
+    .discussion-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .discussion-item:hover {
+        transform: translateX(4px);
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(8, 145, 178, 0.08) 100%);
+    }
+
+    .discussion-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        gap: 16px;
+    }
+
+    .discussion-title {
+        color: var(--primary);
+        font-size: 16px;
+        font-weight: 700;
+        margin: 0;
+        flex: 1;
+    }
+
+    .discussion-meta {
+        color: var(--text-secondary);
+        font-size: 12px;
+        font-weight: 600;
+        background: rgba(16, 185, 129, 0.15);
+        padding: 6px 12px;
+        border-radius: 6px;
+        white-space: nowrap;
+    }
+
+    .discussion-content {
+        color: var(--text-secondary);
+        font-size: 14px;
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    .discussion-stats {
+        display: flex;
+        gap: 20px;
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid rgba(16, 185, 129, 0.2);
+        font-size: 13px;
+        color: var(--text-secondary);
+    }
+
+    .stat-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .stat-item i {
+        color: var(--accent);
+        font-size: 14px;
+    }
+
+    .event-item {
+        padding: 20px;
+        background: white;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        margin-bottom: 16px;
+        transition: all 0.3s ease;
+        display: flex;
+        gap: 20px;
+        align-items: flex-start;
+    }
+
+    .event-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .event-item:hover {
+        border-color: var(--accent);
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.1);
+    }
+
+    .event-date {
+        background: linear-gradient(135deg, var(--accent) 0%, #0d9488 100%);
+        color: white;
+        padding: 16px;
+        border-radius: 10px;
+        text-align: center;
+        min-width: 80px;
+        font-weight: 700;
+    }
+
+    .event-date-day {
+        font-size: 24px;
+        display: block;
+    }
+
+    .event-date-month {
+        font-size: 12px;
+        text-transform: uppercase;
+        opacity: 0.9;
+    }
+
+    .event-details {
+        flex: 1;
+    }
+
+    .event-title {
+        color: var(--primary);
+        font-size: 16px;
+        font-weight: 700;
+        margin: 0 0 8px 0;
+    }
+
+    .event-time {
+        color: var(--text-secondary);
+        font-size: 13px;
+        margin: 0 0 8px 0;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .event-time i {
+        color: var(--accent);
+    }
+
+    .event-location {
+        color: var(--text-secondary);
+        font-size: 13px;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .event-location i {
+        color: var(--accent);
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 16px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin: 0;
+        padding: 0;
+    }
+
+    .btn {
+        padding: 12px 28px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 14px;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: #ffffff;
+        box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35);
+        font-weight: 700;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 28px rgba(16, 185, 129, 0.4);
+        background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    }
+
+    .btn-secondary {
+        background: #ffffff;
+        color: #10b981;
+        border: 3px solid #10b981;
+        font-weight: 700;
+    }
+
+    .btn-secondary:hover {
+        background: #10b981;
+        color: #ffffff;
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3);
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .page-container {
+            padding: 20px 12px;
+        }
+
+        .page-header {
+            padding: 40px 24px;
+        }
+
+        .page-header h1 {
+            font-size: 32px;
+        }
+
+        .page-header p {
+            font-size: 16px;
+        }
+
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .section-card {
+            padding: 24px;
+        }
+
+        .event-item {
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .event-date {
+            min-width: auto;
+            width: 100%;
+            padding: 12px;
+            font-size: 14px;
+        }
+
+        .discussion-header {
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .discussion-meta {
+            align-self: flex-start;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .page-header h1 {
+            font-size: 26px;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .discussion-stats {
+            flex-direction: column;
+            gap: 8px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block hero %}
+<div class="page-container" data-page="candidate_forum">
+    <div class="content-wrapper">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1>Candidate Forum</h1>
+            <p>Engage with candidates, ask questions, and participate in live discussions</p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value">{{ total_discussions|default:"342" }}</div>
+                <div class="stat-label">Discussions</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ total_questions|default:"1,284" }}</div>
+                <div class="stat-label">Questions Asked</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ total_events|default:"8" }}</div>
+                <div class="stat-label">Forum Events</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ total_participants|default:"2,156" }}</div>
+                <div class="stat-label">Participants</div>
+            </div>
+        </div>
+
+        <!-- Featured Discussions -->
+        <div class="section-card">
+            <h2 class="section-title">
+                <i class="fas fa-comments"></i> Featured Discussions
+            </h2>
+            <div class="discussion-item">
+                <div class="discussion-header">
+                    <h3 class="discussion-title">How will you improve campus sustainability and green initiatives?</h3>
+                    <span class="discussion-meta">24 replies</span>
+                </div>
+                <p class="discussion-content">Candidates share their vision for making campus more environmentally friendly, including renewable energy, waste reduction, and green transportation options.</p>
+                <div class="discussion-stats">
+                    <div class="stat-item"><i class="fas fa-eye"></i> 324 views</div>
+                    <div class="stat-item"><i class="fas fa-comment-dots"></i> 24 replies</div>
+                    <div class="stat-item"><i class="fas fa-clock"></i> 2 days ago</div>
+                </div>
+            </div>
+
+            <div class="discussion-item">
+                <div class="discussion-header">
+                    <h3 class="discussion-title">What's your approach to mental health and student wellbeing support?</h3>
+                    <span class="discussion-meta">18 replies</span>
+                </div>
+                <p class="discussion-content">An important conversation about increasing access to mental health resources, creating support networks, and reducing stigma around mental health discussions.</p>
+                <div class="discussion-stats">
+                    <div class="stat-item"><i class="fas fa-eye"></i> 287 views</div>
+                    <div class="stat-item"><i class="fas fa-comment-dots"></i> 18 replies</div>
+                    <div class="stat-item"><i class="fas fa-clock"></i> 3 days ago</div>
+                </div>
+            </div>
+
+            <div class="discussion-item">
+                <div class="discussion-header">
+                    <h3 class="discussion-title">How will you ensure transparent communication with your constituents?</h3>
+                    <span class="discussion-meta">32 replies</span>
+                </div>
+                <p class="discussion-content">Candidates discuss their commitment to open communication, regular updates, feedback mechanisms, and accountability throughout their term.</p>
+                <div class="discussion-stats">
+                    <div class="stat-item"><i class="fas fa-eye"></i> 456 views</div>
+                    <div class="stat-item"><i class="fas fa-comment-dots"></i> 32 replies</div>
+                    <div class="stat-item"><i class="fas fa-clock"></i> 5 days ago</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upcoming Forum Events -->
+        <div class="section-card">
+            <h2 class="section-title">
+                <i class="fas fa-calendar-alt"></i> Upcoming Forum Events
+            </h2>
+            <div class="event-item">
+                <div class="event-date">
+                    <span class="event-date-day">28</span>
+                    <span class="event-date-month">Jan</span>
+                </div>
+                <div class="event-details">
+                    <h3 class="event-title">Live Candidate Q&A Session</h3>
+                    <p class="event-time"><i class="fas fa-clock"></i> 6:00 PM - 7:30 PM</p>
+                    <p class="event-location"><i class="fas fa-map-marker-alt"></i> Student Center Grand Hall</p>
+                </div>
+            </div>
+
+            <div class="event-item">
+                <div class="event-date">
+                    <span class="event-date-day">31</span>
+                    <span class="event-date-month">Jan</span>
+                </div>
+                <div class="event-details">
+                    <h3 class="event-title">Online Forum: Budget & Finance Discussion</h3>
+                    <p class="event-time"><i class="fas fa-clock"></i> 4:00 PM - 5:00 PM</p>
+                    <p class="event-location"><i class="fas fa-link"></i> Zoom Link (sent to registered participants)</p>
+                </div>
+            </div>
+
+            <div class="event-item">
+                <div class="event-date">
+                    <span class="event-date-day">03</span>
+                    <span class="event-date-month">Feb</span>
+                </div>
+                <div class="event-details">
+                    <h3 class="event-title">Candidate Panel: Diversity & Inclusion</h3>
+                    <p class="event-time"><i class="fas fa-clock"></i> 3:00 PM - 4:30 PM</p>
+                    <p class="event-location"><i class="fas fa-map-marker-alt"></i> Diversity Center Auditorium</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Questions -->
+        <div class="section-card">
+            <h2 class="section-title">
+                <i class="fas fa-question-circle"></i> Recent Questions from Students
+            </h2>
+            <div class="discussion-item">
+                <h3 class="discussion-title">Will you address the parking situation on campus?</h3>
+                <p class="discussion-content">Student asks about candidates' plans to improve parking availability and transportation solutions for commuter students.</p>
+                <div class="discussion-stats">
+                    <div class="stat-item"><i class="fas fa-comment-dots"></i> 8 answers</div>
+                    <div class="stat-item"><i class="fas fa-clock"></i> 1 hour ago</div>
+                </div>
+            </div>
+
+            <div class="discussion-item">
+                <h3 class="discussion-title">What's your position on lowering dining hall costs?</h3>
+                <p class="discussion-content">Questions about affordability and accessibility of campus dining, meal plan pricing, and alternatives for food-insecure students.</p>
+                <div class="discussion-stats">
+                    <div class="stat-item"><i class="fas fa-comment-dots"></i> 12 answers</div>
+                    <div class="stat-item"><i class="fas fa-clock"></i> 3 hours ago</div>
+                </div>
+            </div>
+
+            <div class="discussion-item">
+                <h3 class="discussion-title">How will you make campus more accessible for students with disabilities?</h3>
+                <p class="discussion-content">Discussion about ADA compliance, accessibility services, campus infrastructure improvements, and support for differently-abled students.</p>
+                <div class="discussion-stats">
+                    <div class="stat-item"><i class="fas fa-comment-dots"></i> 15 answers</div>
+                    <div class="stat-item"><i class="fas fa-clock"></i> 5 hours ago</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Participate Section -->
+        <div class="section-card">
+            <h2 class="section-title">
+                <i class="fas fa-megaphone"></i> Join the Conversation
+            </h2>
+            <p style="color: var(--text-secondary); font-size: 15px; line-height: 1.8; margin-bottom: 20px;">
+                Have a question for the candidates? Want to participate in forum discussions? Sign up for live events and submit your questions. Your voice matters in this election, and these forums are designed to help you learn directly from the candidates about their plans and vision.
+            </p>
+            <div class="action-buttons">
+                <a href="#" class="btn btn-primary">
+                    <i class="fas fa-comment"></i> Ask a Question
+                </a>
+                <a href="#" class="btn btn-primary">
+                    <i class="fas fa-calendar-check"></i> Register for Event
+                </a>
+                <a href="#" class="btn btn-secondary">
+                    <i class="fas fa-info-circle"></i> Forum Guidelines
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block content %}{% endblock %}
+{% block pagination %}{% endblock %}

@@ -1,0 +1,1050 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Final Results - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #0f172a;
+        --accent: #10b981;
+        --secondary: #0891b2;
+        --light: #f8fafc;
+        --border: #e2e8f0;
+        --text: #1e293b;
+        --text-light: #64748b;
+        --shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+        --success: #10b981;
+        --warning: #f59e0b;
+        --danger: #ef4444;
+        --transition: all 0.3s ease;
+    }
+    
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    
+    body {
+        background: linear-gradient(135deg, var(--light) 0%, #e4edf5 100%);
+        min-height: 100vh;
+        padding: 20px;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    }
+    
+    .container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+    
+    .page-header {
+        background: white;
+        padding: 50px 40px;
+        border-radius: 16px;
+        box-shadow: var(--shadow);
+        margin-bottom: 40px;
+        animation: slideDown 0.5s ease-out;
+    }
+    
+    .page-header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 20px;
+    }
+    
+    .page-header h1 {
+        font-size: 36px;
+        color: var(--primary);
+        margin-bottom: 10px;
+        background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    
+    .page-header p {
+        font-size: 16px;
+        color: var(--text-light);
+        margin-bottom: 0;
+    }
+    
+    .header-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+    
+    .header-actions a {
+        padding: 10px 16px;
+        background: white;
+        border: 2px solid var(--border);
+        border-radius: 8px;
+        color: var(--secondary);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 13px;
+        transition: var(--transition);
+        white-space: nowrap;
+    }
+    
+    .header-actions a:hover {
+        border-color: var(--secondary);
+        background: rgba(8, 145, 178, 0.05);
+    }
+    
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    @keyframes countUp {
+        from {
+            transform: scale(0.8);
+            opacity: 0;
+        }
+        to {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+    
+    @keyframes fillBar {
+        from {
+            width: 0;
+        }
+    }
+    
+    .filters-section {
+        background: white;
+        padding: 25px;
+        border-radius: 16px;
+        box-shadow: var(--shadow);
+        margin-bottom: 30px;
+        animation: slideUp 0.5s ease-out 0.1s both;
+    }
+    
+    .filter-group {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+    
+    .filter-label {
+        font-weight: 600;
+        color: var(--primary);
+        font-size: 14px;
+    }
+    
+    .filter-buttons {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    
+    .filter-btn {
+        padding: 8px 16px;
+        border: 2px solid var(--border);
+        background: white;
+        border-radius: 8px;
+        color: var(--primary);
+        font-weight: 600;
+        font-size: 13px;
+        cursor: pointer;
+        transition: var(--transition);
+    }
+    
+    .filter-btn:hover {
+        border-color: var(--accent);
+        background: rgba(16, 185, 129, 0.05);
+    }
+    
+    .filter-btn.active {
+        background: var(--accent);
+        color: white;
+        border-color: var(--accent);
+    }
+    
+    .results-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 20px;
+        margin-bottom: 40px;
+    }
+    
+    .result-card {
+        background: white;
+        border: 2px solid var(--border);
+        border-radius: 12px;
+        padding: 25px;
+        animation: slideUp 0.5s ease-out;
+        transition: var(--transition);
+        overflow: hidden;
+        position: relative;
+    }
+    
+    .result-card:hover {
+        box-shadow: var(--shadow);
+        border-color: var(--accent);
+        transform: translateY(-4px);
+    }
+    
+    .result-card.winner {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(16, 185, 129, 0.05) 100%);
+        border: 2px solid var(--accent);
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+    }
+    
+    .result-card.winner::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--accent) 0%, var(--success) 100%);
+    }
+    
+    .winner-badge {
+        display: inline-block;
+        background: var(--accent);
+        color: white;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+    }
+    
+    .candidate-name {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 8px;
+    }
+    
+    .candidate-info {
+        font-size: 13px;
+        color: var(--text-light);
+        margin-bottom: 12px;
+        display: flex;
+        gap: 15px;
+    }
+    
+    .candidate-stat {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .stat-label {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--text-light);
+        margin-bottom: 2px;
+    }
+    
+    .stat-value {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--accent);
+    }
+    
+    .progress-container {
+        margin-top: 15px;
+    }
+    
+    .progress-label {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+        color: var(--text-light);
+        margin-bottom: 6px;
+    }
+    
+    .progress-bar {
+        width: 100%;
+        height: 8px;
+        background: var(--border);
+        border-radius: 4px;
+        overflow: hidden;
+    }
+    
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--accent) 0%, var(--success) 100%);
+        border-radius: 4px;
+        animation: fillBar 1s ease-out forwards;
+    }
+    
+    .stats-section {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+        margin-bottom: 40px;
+    }
+    
+    .stat-box {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        border: 2px solid var(--border);
+        text-align: center;
+        animation: slideUp 0.5s ease-out;
+    }
+    
+    .stat-box-number {
+        font-size: 28px;
+        font-weight: 700;
+        color: var(--accent);
+        animation: countUp 0.6s ease-out;
+    }
+    
+    .stat-box-label {
+        font-size: 12px;
+        color: var(--text-light);
+        margin-top: 5px;
+        text-transform: uppercase;
+    }
+    
+    .summary-card {
+        background: white;
+        border: 2px solid var(--border);
+        border-radius: 12px;
+        padding: 30px;
+        margin-bottom: 30px;
+        animation: slideUp 0.5s ease-out 0.2s both;
+    }
+    
+    .summary-card h2 {
+        font-size: 20px;
+        color: var(--primary);
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .summary-card h2 i {
+        font-size: 24px;
+        color: var(--accent);
+    }
+    
+    .summary-details {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+    }
+    
+    .detail-item {
+        padding: 15px;
+        background: var(--light);
+        border-radius: 8px;
+        border-left: 4px solid var(--accent);
+    }
+    
+    .detail-label {
+        font-size: 11px;
+        text-transform: uppercase;
+        color: var(--text-light);
+        margin-bottom: 5px;
+    }
+    
+    .detail-value {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--primary);
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 30px;
+        justify-content: center;
+    }
+    
+    .btn {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: var(--transition);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .btn-primary {
+        background: var(--accent);
+        color: white;
+    }
+    
+    .btn-primary:hover {
+        background: #059669;
+        transform: translateY(-2px);
+        box-shadow: var(--shadow);
+    }
+    
+    .btn-secondary {
+        background: white;
+        color: var(--secondary);
+        border: 2px solid var(--border);
+    }
+    
+    .btn-secondary:hover {
+        background: var(--light);
+        border-color: var(--secondary);
+    }
+    
+    .alert {
+        padding: 15px 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        display: none;
+        animation: slideDown 0.3s ease-out;
+        align-items: center;
+        gap: 12px;
+    }
+    
+    .alert.show {
+        display: flex;
+    }
+    
+    .alert-success {
+        background: rgba(16, 185, 129, 0.1);
+        border: 1px solid var(--success);
+        color: #047857;
+    }
+    
+    .alert-info {
+        background: rgba(8, 145, 178, 0.1);
+        border: 1px solid var(--secondary);
+        color: #0c4a6e;
+    }
+    
+    .alert-icon {
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+    
+    .empty-state {
+        background: white;
+        border: 2px dashed var(--border);
+        border-radius: 12px;
+        padding: 60px 40px;
+        text-align: center;
+    }
+    
+    .empty-state-icon {
+        font-size: 48px;
+        margin-bottom: 15px;
+        opacity: 0.5;
+    }
+    
+    .empty-state-text {
+        color: var(--text-light);
+        font-size: 16px;
+        margin-bottom: 10px;
+    }
+    
+    .support-section {
+        background: white;
+        padding: 40px;
+        border-radius: 16px;
+        box-shadow: var(--shadow);
+        margin-top: 40px;
+        animation: slideUp 0.5s ease-out 0.3s both;
+    }
+    
+    .support-section h2 {
+        color: var(--primary);
+        margin-bottom: 20px;
+        font-size: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .support-section h2 i {
+        font-size: 24px;
+        color: var(--accent);
+    }
+    
+    .support-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 15px;
+    }
+    
+    .support-card {
+        padding: 20px;
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(8, 145, 178, 0.1));
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        text-align: center;
+        transition: var(--transition);
+    }
+    
+    .support-card:hover {
+        border-color: var(--accent);
+        box-shadow: var(--shadow);
+    }
+    
+    .support-card-icon {
+        font-size: 28px;
+        margin-bottom: 10px;
+    }
+    
+    .support-card-title {
+        font-size: 13px;
+        color: var(--primary);
+        margin-bottom: 8px;
+        font-weight: 600;
+    }
+    
+    .support-card a {
+        color: var(--secondary);
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .support-card a:hover {
+        text-decoration: underline;
+    }
+
+    /* Toasts & spinner */
+    .toast-container { position: fixed; top: 18px; right: 18px; z-index: 2000; display: flex; flex-direction: column; gap: 10px; }
+    .toast { min-width: 240px; padding: 12px 14px; border-radius: 10px; color: #0f172a; background: #e2e8f0; box-shadow: var(--shadow); display:flex; align-items:center; gap:10px; opacity:0.95; }
+    .toast.success { background: #dcfce7; color: #166534; }
+    .toast.error { background: #fee2e2; color: #991b1b; }
+    .toast.info { background: #e0f2fe; color: #0ea5e9; }
+    .toast .close { margin-left:auto; cursor:pointer; }
+    .spinner-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.08); display: none; align-items: center; justify-content: center; z-index: 1500; }
+    .spinner-backdrop.show { display: flex; }
+    .spinner-ring { width: 64px; height: 64px; border: 6px solid #e2e8f0; border-top-color: var(--accent); border-radius: 50%; animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    
+    @media (max-width: 768px) {
+        .page-header {
+            padding: 30px 20px;
+        }
+        
+        .page-header-content {
+            flex-direction: column;
+        }
+        
+        .page-header h1 {
+            font-size: 28px;
+        }
+        
+        .results-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .header-actions {
+            justify-content: flex-start;
+        }
+        
+        .action-buttons {
+            justify-content: space-between;
+        }
+        
+        .btn {
+            flex: 1;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container" data-page="final_results">
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+    <div class="spinner-backdrop" id="pageSpinner" role="status" aria-label="Loading">
+        <div class="spinner-ring"></div>
+    </div>
+    <!-- Header -->
+    <div class="page-header">
+        <div class="page-header-content">
+            <div>
+                <h1>Final Results</h1>
+                <p>Official election results and final vote counts</p>
+            </div>
+            <div class="header-actions">
+                <a href="{% url 'accounts:faq' %}"><i class="fas fa-question-circle"></i> FAQ</a>
+                <a href="{% url 'accounts:account_settings' %}"><i class="fas fa-cog"></i> Settings</a>
+                <a href="{% url 'dashboard:dashboard' %}"><i class="fas fa-home"></i> Dashboard</a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Alerts -->
+    <div id="infoAlert" class="alert alert-info">
+        <div class="alert-icon">ℹ</div>
+        <div id="infoMessage"></div>
+    </div>
+    
+    <div id="successAlert" class="alert alert-success">
+        <div class="alert-icon">✓</div>
+        <div id="successMessage"></div>
+    </div>
+    
+    <!-- Filters -->
+    <div class="filters-section">
+        <div class="filter-group">
+            <span class="filter-label">Election Type:</span>
+            <div class="filter-buttons" id="electionFilters">
+                <button class="filter-btn active" data-election="all">All Elections</button>
+                <button class="filter-btn" data-election="president">Presidential</button>
+                <button class="filter-btn" data-election="senate">Senate</button>
+                <button class="filter-btn" data-election="class">Class Representatives</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Statistics -->
+    <div class="stats-section" id="statsSection">
+        <div class="stat-box">
+            <div class="stat-box-number" id="totalVotes">0</div>
+            <div class="stat-box-label">Total Votes Cast</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-box-number" id="eligibleVoters">0</div>
+            <div class="stat-box-label">Eligible Voters</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-box-number" id="turnoutPercent">0%</div>
+            <div class="stat-box-label">Voter Turnout</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-box-number" id="validVotes">0</div>
+            <div class="stat-box-label">Valid Votes</div>
+        </div>
+    </div>
+    
+    <!-- Election Summary -->
+    <div class="summary-card">
+        <h2>
+            <i class="fas fa-info-circle"></i>
+            Election Information
+        </h2>
+        <div class="summary-details">
+            <div class="detail-item">
+                <div class="detail-label">Election Name</div>
+                <div class="detail-value" id="electionName">Student Government Election 2026</div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Status</div>
+                <div class="detail-value" id="electionStatus">
+                    <span style="color: var(--success);">✓ Concluded</span>
+                </div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Date Concluded</div>
+                <div class="detail-value" id="conclusionDate">January 26, 2026</div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Total Candidates</div>
+                <div class="detail-value" id="totalCandidates">0</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Results -->
+    <div class="results-grid" id="resultsContainer">
+        <!-- Results populated by JavaScript -->
+    </div>
+    
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+        <button class="btn btn-primary" id="downloadBtn">
+            <i class="fas fa-download"></i> Download Results
+        </button>
+        <button class="btn btn-secondary" id="shareBtn">
+            <i class="fas fa-share-alt"></i> Share Results
+        </button>
+        <button class="btn btn-secondary" id="printBtn">
+            <i class="fas fa-print"></i> Print Results
+        </button>
+    </div>
+    
+    <!-- Support Section -->
+    <div class="support-section">
+        <h2>
+            <i class="fas fa-headset"></i>
+            Help & Support
+        </h2>
+        <div class="support-grid">
+            <div class="support-card">
+                <div class="support-card-icon"><i class="fas fa-book"></i></div>
+                <div class="support-card-title">FAQ</div>
+                <a href="{% url 'accounts:faq' %}">
+                    <i class="fas fa-arrow-right"></i> Read FAQ
+                </a>
+            </div>
+            <div class="support-card">
+                <div class="support-card-icon"><i class="fas fa-envelope"></i></div>
+                <div class="support-card-title">Email Support</div>
+                <a href="mailto:support@evoting.edu">
+                    <i class="fas fa-arrow-right"></i> Contact Us
+                </a>
+            </div>
+            <div class="support-card">
+                <div class="support-card-icon"><i class="fas fa-cog"></i></div>
+                <div class="support-card-title">Account Settings</div>
+                <a href="{% url 'accounts:account_settings' %}">
+                    <i class="fas fa-arrow-right"></i> Go to Settings
+                </a>
+            </div>
+            <div class="support-card">
+                <div class="support-card-icon"><i class="fas fa-sync"></i></div>
+                <div class="support-card-title">System Status</div>
+                <a href="https://status.evoting.edu" target="_blank">
+                    <i class="fas fa-arrow-right"></i> View Status
+                </a>
+            </div>
+            <div class="support-card">
+                <div class="support-card-icon"><i class="fas fa-home"></i></div>
+                <div class="support-card-title">Dashboard</div>
+                <a href="{% url 'dashboard:dashboard' %}">
+                    <i class="fas fa-arrow-right"></i> Go to Dashboard
+                </a>
+            </div>
+            <div class="support-card">
+                <div class="support-card-icon"><i class="fas fa-file-export"></i></div>
+                <div class="support-card-title">Export Data</div>
+                <a href="{% url 'accounts:export_formats' %}">
+                    <i class="fas fa-arrow-right"></i> Export
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ============ State & Config ============
+    const apiBase = '/api/accounts';
+    const state = {
+        positions: [],
+        summary: { total_votes: 0, total_positions: 0 },
+        activeFilter: 'all'
+    };
+
+    // ============ Utility Helpers ============
+    const toastContainer = document.getElementById('toastContainer');
+    const spinner = document.getElementById('pageSpinner');
+
+    function getCSRFToken() {
+        const match = document.cookie.match(/csrftoken=([^;]+)/);
+        return match ? match[1] : '';
+    }
+
+    function formatNumber(value) {
+        return Number(value || 0).toLocaleString();
+    }
+
+    function categorizePosition(name = '') {
+        const lower = name.toLowerCase();
+        if (lower.includes('president')) return 'presidential';
+        if (lower.includes('senate') || lower.includes('senator')) return 'senate';
+        if (lower.includes('class')) return 'class';
+        return 'other';
+    }
+
+    function filteredPositions() {
+        if (state.activeFilter === 'all') return state.positions;
+        return state.positions.filter(p => p.type === state.activeFilter);
+    }
+
+    function setLoading(isLoading) {
+        if (!spinner) return;
+        spinner.classList.toggle('show', !!isLoading);
+    }
+
+    function showToast(type, message) {
+        if (!toastContainer) return;
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.innerHTML = `<span>${message}</span><span class="close" aria-label="Close">&times;</span>`;
+        toast.querySelector('.close').onclick = () => toast.remove();
+        toastContainer.appendChild(toast);
+        setTimeout(() => toast.remove(), 4000);
+    }
+
+    // ============ Rendering ============
+    function updateStatistics() {
+        const positions = filteredPositions();
+        const totalVotes = positions.reduce((sum, p) => sum + (p.total_votes || 0), 0);
+        const totalCandidates = positions.reduce((sum, p) => sum + p.candidates.length, 0);
+        const eligibleVoters = state.summary.eligible_voters || 0;
+        const turnout = eligibleVoters ? Math.round((totalVotes / eligibleVoters) * 100) : 0;
+        const validVotes = state.summary.valid_votes || totalVotes;
+
+        document.getElementById('totalVotes').textContent = formatNumber(totalVotes);
+        document.getElementById('eligibleVoters').textContent = formatNumber(eligibleVoters);
+        document.getElementById('turnoutPercent').textContent = `${turnout}%`;
+        document.getElementById('validVotes').textContent = formatNumber(validVotes);
+        document.getElementById('totalCandidates').textContent = formatNumber(totalCandidates);
+    }
+
+    function renderElectionInfo() {
+        const name = state.summary.election_name || 'University Election Results';
+        const status = state.summary.status || 'Concluded';
+        const concluded = state.summary.concluded_at || state.summary.last_updated || '';
+
+        document.getElementById('electionName').textContent = name;
+        document.getElementById('electionStatus').innerHTML = `<span style="color: var(--success);">✓ ${status}</span>`;
+        if (concluded) {
+            document.getElementById('conclusionDate').textContent = new Date(concluded).toLocaleString();
+        }
+    }
+
+    function renderResults() {
+        const container = document.getElementById('resultsContainer');
+        const positions = filteredPositions();
+
+        if (!positions.length) {
+            container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📭</div><div class="empty-state-text">No election data available</div></div>';
+            updateStatistics();
+            return;
+        }
+
+        container.innerHTML = positions.map(position => {
+            const totalVotes = position.total_votes || position.candidates.reduce((s, c) => s + (c.votes || 0), 0);
+            const sorted = [...position.candidates].sort((a, b) => (b.votes || 0) - (a.votes || 0));
+
+            return `
+                <div class="result-card">
+                    <div class="result-header">
+                        <div>
+                            <h3>${position.name}</h3>
+                            <div class="result-meta">
+                                <span><i class="fas fa-flag"></i> ${sorted.length} candidates</span>
+                                <span><i class="fas fa-ticket-alt"></i> ${formatNumber(totalVotes)} votes</span>
+                            </div>
+                        </div>
+                        <div class="winner-badge"><i class="fas fa-trophy"></i> Winner</div>
+                    </div>
+                    <div class="candidate-list">
+                        ${sorted.map((candidate, idx) => {
+                            const pct = totalVotes ? Math.round((candidate.votes || 0) / totalVotes * 100) : 0;
+                            return `
+                                <div class="candidate-row">
+                                    <div class="candidate-info">
+                                        <div class="candidate-avatar">${candidate.avatar || '🗳️'}</div>
+                                        <div>
+                                            <div class="candidate-name">${candidate.name}</div>
+                                            <div class="candidate-party">${candidate.party || 'Independent'}</div>
+                                        </div>
+                                    </div>
+                                    <div class="candidate-votes">
+                                        <div class="candidate-percentage">${pct}%</div>
+                                        <div class="progress-bar">
+                                            <div class="progress-fill" style="width:${pct}%;"></div>
+                                        </div>
+                                        <div class="candidate-vote-count">${formatNumber(candidate.votes || 0)} votes</div>
+                                    </div>
+                                    ${idx === 0 ? '<div class="winner-tag">Winner</div>' : ''}
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        updateStatistics();
+    }
+
+    // ============ Data Fetching ============
+    async function fetchResults() {
+        setLoading(true);
+        try {
+            const res = await fetch(`${apiBase}/election/results/`, { credentials: 'same-origin' });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+
+            state.positions = (data.positions || []).map(pos => ({
+                ...pos,
+                type: categorizePosition(pos.name),
+                candidates: (pos.candidates || []).map(c => ({ ...c, party: c.party || '', avatar: c.avatar || '' }))
+            }));
+            state.summary = {
+                ...state.summary,
+                ...data.summary,
+                last_updated: new Date().toISOString()
+            };
+
+            if (!state.positions.length) throw new Error('No positions returned');
+            showToast('success', 'Live results loaded');
+        } catch (err) {
+            console.warn('Falling back to sample results:', err);
+            state.positions = [
+                {
+                    name: 'Presidential Election 2026',
+                    type: 'presidential',
+                    total_votes: 3824,
+                    candidates: [
+                        { name: 'Alice Johnson', party: 'Unity Party', votes: 1245, avatar: '👩‍💼' },
+                        { name: 'Bob Smith', party: 'Progressive League', votes: 1089, avatar: '👨‍💼' },
+                        { name: 'Carol Davis', party: 'Innovation Front', votes: 856, avatar: '👩‍🎓' },
+                        { name: 'David Wilson', party: 'Community Voice', votes: 634, avatar: '👨‍🎓' }
+                    ]
+                },
+                {
+                    name: 'Senate Election 2026',
+                    type: 'senate',
+                    total_votes: 6495,
+                    candidates: [
+                        { name: 'Emma Brown', party: 'Majority Coalition', votes: 2341, avatar: '👩‍⚖️' },
+                        { name: 'Frank Miller', party: 'Action Alliance', votes: 2156, avatar: '👨‍⚖️' },
+                        { name: 'Grace Lee', party: 'Progress United', votes: 1998, avatar: '👩‍💻' }
+                    ]
+                },
+                {
+                    name: 'Class Representatives Election 2026',
+                    type: 'class',
+                    total_votes: 1599,
+                    candidates: [
+                        { name: 'Henry Taylor', party: 'Class 2024', votes: 567, avatar: '👨‍🎯' },
+                        { name: 'Iris Martinez', party: 'Class 2024', votes: 543, avatar: '👩‍🎯' },
+                        { name: 'Jack Thompson', party: 'Class 2024', votes: 489, avatar: '👨‍📚' }
+                    ]
+                }
+            ];
+            state.summary = {
+                total_votes: 11918,
+                total_positions: 3,
+                eligible_voters: 5200,
+                valid_votes: 11918,
+                status: 'Concluded',
+                election_name: 'Student Government Election 2026',
+                concluded_at: new Date().toISOString()
+            };
+            showToast('info', 'Showing sample results (API unavailable)');
+        }
+
+        renderElectionInfo();
+        renderResults();
+        setLoading(false);
+    }
+
+    // ============ Actions ============
+    function downloadResults() {
+        const rows = [];
+        filteredPositions().forEach(pos => {
+            pos.candidates.forEach(c => rows.push([pos.name, c.name, c.party || 'Independent', c.votes || 0]));
+        });
+
+        let csv = 'Election,Candidate,Party,Votes\n';
+        rows.forEach(r => { csv += `${r[0]},${r[1]},${r[2]},${r[3]}\n`; });
+
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `election-results-${state.activeFilter}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+
+        logAnalytics('download_results', { filter: state.activeFilter, rows: rows.length });
+        showToast('success', 'Results CSV downloaded');
+    }
+
+    function shareResults() {
+        const text = `Latest election results (${state.activeFilter} filter).`;
+        if (navigator.share) {
+            navigator.share({ title: document.title, text, url: window.location.href })
+                .then(() => logAnalytics('share_results', { method: 'web_share' }))
+                .catch(() => showToast('error', 'Share failed'));
+        } else {
+            navigator.clipboard.writeText(`${text}\n${window.location.href}`)
+                .then(() => {
+                    showToast('success', 'Results link copied to clipboard');
+                    return logAnalytics('share_results', { method: 'clipboard' });
+                })
+                .catch(() => showToast('error', 'Copy failed'));
+        }
+    }
+
+    function printResults() {
+        logAnalytics('print_results', { filter: state.activeFilter });
+        window.print();
+        showToast('info', 'Opening print dialog');
+    }
+
+    async function logAnalytics(action, data = {}) {
+        try {
+            await fetch(`${apiBase}/analytics/log/`, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCSRFToken()
+                },
+                body: JSON.stringify({ action, page: 'final_results', data })
+            });
+        } catch (_) {
+            // ignore analytics failures
+        }
+    }
+
+    // ============ Event Wiring ============
+    document.addEventListener('DOMContentLoaded', () => {
+        fetchResults();
+
+        document.querySelectorAll('[data-election]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('[data-election]').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                state.activeFilter = btn.getAttribute('data-election');
+                renderResults();
+                logAnalytics('filter_changed', { filter: state.activeFilter });
+            });
+        });
+
+        document.getElementById('downloadBtn').addEventListener('click', downloadResults);
+        document.getElementById('shareBtn').addEventListener('click', shareResults);
+        document.getElementById('printBtn').addEventListener('click', printResults);
+
+        document.addEventListener('keydown', (e) => {
+            const key = e.key.toLowerCase();
+            if (e.ctrlKey && key === 'd') { e.preventDefault(); downloadResults(); }
+            if (e.ctrlKey && key === 's') { e.preventDefault(); shareResults(); }
+            if (e.ctrlKey && key === 'p') { e.preventDefault(); printResults(); }
+        });
+    });
+    
+    window.addEventListener('afterprint', () => {
+        document.body.style.background = 'linear-gradient(135deg, var(--light) 0%, #e4edf5 100%)';
+    });
+</script>
+
+{% endblock %}

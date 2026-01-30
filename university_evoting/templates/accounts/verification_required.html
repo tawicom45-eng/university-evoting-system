@@ -1,0 +1,554 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Email Verification Required - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary-green: #00b359;
+        --secondary-green: #009d4d;
+        --light-green: #e6f7f0;
+        --very-light-green: #f0faf6;
+        --background: #f5f7fa;
+        --text: #1e293b;
+        --text-light: #64748b;
+        --border-color: #e2e8f0;
+        --warning: #f59e0b;
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: var(--background);
+        color: var(--text);
+        line-height: 1.6;
+    }
+
+    @keyframes slideInUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+    }
+
+    .verify-container {
+        max-width: 700px;
+        margin: 0 auto;
+        padding: 40px 20px;
+    }
+
+    .pending-card {
+        background: white;
+        border-radius: 16px;
+        padding: 40px;
+        box-shadow: var(--shadow);
+        text-align: center;
+        animation: slideInUp 0.6s ease-out;
+        border-left: 5px solid var(--warning);
+        margin-bottom: 25px;
+    }
+
+    .pending-icon {
+        font-size: 3.5em;
+        color: var(--warning);
+        margin-bottom: 20px;
+        animation: pulse 2s ease-in-out infinite;
+    }
+
+    .pending-title {
+        font-size: 1.8em;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 12px;
+    }
+
+    .pending-subtitle {
+        font-size: 0.95em;
+        color: var(--text-light);
+        margin-bottom: 20px;
+    }
+
+    .status-badge {
+        background: linear-gradient(135deg, var(--light-green) 0%, var(--very-light-green) 100%);
+        border-left: 4px solid var(--primary-green);
+        border-radius: 8px;
+        padding: 15px 20px;
+        margin: 20px 0;
+        font-size: 0.9em;
+        color: var(--text-light);
+    }
+
+    .countdown-text {
+        font-weight: 700;
+        color: var(--warning);
+        margin: 10px 0;
+    }
+
+    .action-buttons {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 12px;
+        margin: 25px 0;
+    }
+
+    .btn {
+        padding: 12px 20px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 0.9em;
+        font-weight: 600;
+        transition: var(--transition);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        text-decoration: none;
+    }
+
+    .btn-primary {
+        background: var(--primary-green);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: var(--secondary-green);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0, 179, 89, 0.3);
+    }
+
+    .btn-warning {
+        background: var(--warning);
+        color: white;
+    }
+
+    .btn-warning:hover {
+        background: #d97706;
+        transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+        background: white;
+        color: var(--primary-green);
+        border: 2px solid var(--primary-green);
+    }
+
+    .btn-secondary:hover {
+        background: var(--light-green);
+    }
+
+    .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .quick-steps {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: var(--shadow);
+        margin-bottom: 25px;
+    }
+
+    .steps-title {
+        font-size: 1.1em;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .steps-list {
+        list-style: none;
+    }
+
+    .step-item {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 12px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .step-item:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+    }
+
+    .step-num {
+        min-width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: var(--primary-green);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85em;
+        font-weight: 700;
+    }
+
+    .step-text {
+        color: var(--text-light);
+        font-size: 0.9em;
+    }
+
+    .info-box {
+        background: linear-gradient(135deg, var(--light-green) 0%, var(--very-light-green) 100%);
+        border-left: 4px solid var(--primary-green);
+        border-radius: 8px;
+        padding: 20px;
+        font-size: 0.85em;
+        color: var(--text-light);
+    }
+
+    .notification {
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.9em;
+        animation: slideInUp 0.3s ease-out;
+    }
+
+    .notification.success {
+        background: rgba(16, 185, 129, 0.15);
+        color: #047857;
+        border-left: 4px solid #10b981;
+    }
+
+    .notification.error {
+        background: rgba(239, 68, 68, 0.15);
+        color: #991b1b;
+        border-left: 4px solid #ef4444;
+    }
+
+    .notification.warning {
+        background: rgba(245, 158, 11, 0.15);
+        color: #92400e;
+        border-left: 4px solid var(--warning);
+    }
+
+    .notification.info {
+        background: rgba(59, 130, 246, 0.15);
+        color: #1e40af;
+        border-left: 4px solid #3b82f6;
+    }
+
+    @media (max-width: 600px) {
+        .verify-container {
+            padding: 30px 15px;
+        }
+
+        .pending-card {
+            padding: 30px 20px;
+        }
+
+        .pending-title {
+            font-size: 1.4em;
+        }
+
+        .pending-icon {
+            font-size: 2.8em;
+        }
+
+        .action-buttons {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block hero %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Verification Required</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="verify-container">
+        <!-- Notifications -->
+        <div id="notificationContainer"></div>
+
+        <!-- Main Card -->
+        <div class="pending-card">
+            <div class="pending-icon">⏳</div>
+            <h1 class="pending-title">Verify Your Email</h1>
+            <p class="pending-subtitle">Check your inbox for a verification link to activate your account.</p>
+            <div class="status-badge">
+                <strong>Email:</strong> <span id="emailAddress">user@university.edu</span>
+                <div class="countdown-text">Expires in: <span id="countdown">24:00:00</span></div>
+            </div>
+        </div>
+
+        <!-- Quick Steps -->
+        <div class="quick-steps">
+            <div class="steps-title"><i class="fas fa-list-check" style="color: var(--primary-green);"></i> Quick Steps</div>
+            <ul class="steps-list">
+                <li class="step-item">
+                    <div class="step-num">1</div>
+                    <div class="step-text">Check your email for a message from <strong>noreply@university.edu</strong></div>
+                </li>
+                <li class="step-item">
+                    <div class="step-num">2</div>
+                    <div class="step-text">Click the <strong>"Verify Email"</strong> button or link in the email</div>
+                </li>
+                <li class="step-item">
+                    <div class="step-num">3</div>
+                    <div class="step-text">You'll be redirected back to complete your registration</div>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <button class="btn btn-primary" type="button" 
+                onclick="if(verificationRequiredController) { verificationRequiredController.checkVerificationStatus(); } else { alert('Checking...'); } return false;">
+                <i class="fas fa-sync"></i> Check Status
+            </button>
+            <button class="btn btn-warning" type="button" id="resendBtn"
+                onclick="if(verificationRequiredController) { verificationRequiredController.resendVerificationEmail(); } else { alert('Please wait...'); } return false;">
+                <i class="fas fa-envelope"></i> Resend Email
+            </button>
+            <button class="btn btn-secondary" type="button"
+                onclick="if(verificationRequiredController) { verificationRequiredController.changeEmail(); } else { window.location.href='/accounts/register/'; } return false;">
+                <i class="fas fa-edit"></i> Change Email
+            </button>
+        </div>
+
+        <!-- Info Box -->
+        <div class="info-box">
+            <strong><i class="fas fa-shield-alt"></i> Security Note:</strong> Your verification link expires in 24 hours. Check your spam folder if you don't see the email. Never share your verification link with anyone.
+        </div>
+    </div>
+
+    <script>
+        /**
+         * VerificationRequiredController - Manages email verification
+         */
+        class VerificationRequiredController {
+            constructor() {
+                this.state = {
+                    csrfToken: '',
+                    email: this.getEmailFromUrl() || 'user@university.edu',
+                    expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+                    lastResendTime: new Date(),
+                    resendCooldown: 60,
+                    canResend: false,
+                    checkingStatus: false,
+                    resendAttempts: 0
+                };
+                this.init();
+            }
+
+            getEmailFromUrl() {
+                const params = new URLSearchParams(window.location.search);
+                return params.get('email') || null;
+            }
+
+            init() {
+                console.log('VerificationRequiredController initializing...');
+                this.getCsrfToken();
+                document.getElementById('emailAddress').textContent = this.state.email;
+                this.startCountdown();
+                this.startResendCooldown();
+                this.trackPageView();
+            }
+
+            getCsrfToken() {
+                const token = document.querySelector('input[name="csrfmiddlewaretoken"]')?.value ||
+                              document.cookie.split(';').find(c => c.trim().startsWith('csrftoken='))?.split('=')[1];
+                this.state.csrfToken = token || '';
+            }
+
+            startCountdown() {
+                const updateCountdown = () => {
+                    const now = new Date();
+                    const diff = this.state.expiresAt - now;
+
+                    if (diff <= 0) {
+                        document.getElementById('countdown').textContent = '00:00:00';
+                        this.showNotification('Verification link expired. Request a new one.', 'error');
+                        return;
+                    }
+
+                    const hours = String(Math.floor(diff / 3600000)).padStart(2, '0');
+                    const minutes = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+                    const seconds = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+
+                    document.getElementById('countdown').textContent = `${hours}:${minutes}:${seconds}`;
+                };
+
+                updateCountdown();
+                this.countdownInterval = setInterval(updateCountdown, 1000);
+            }
+
+            startResendCooldown() {
+                const updateCooldown = () => {
+                    const now = new Date();
+                    const timeSinceResend = (now - this.state.lastResendTime) / 1000;
+                    const remainingCooldown = Math.max(0, this.state.resendCooldown - timeSinceResend);
+
+                    if (remainingCooldown <= 0) {
+                        this.state.canResend = true;
+                        document.getElementById('resendBtn').disabled = false;
+                        document.getElementById('resendBtn').style.opacity = '1';
+                    } else {
+                        this.state.canResend = false;
+                        document.getElementById('resendBtn').disabled = true;
+                        document.getElementById('resendBtn').style.opacity = '0.6';
+                        document.getElementById('resendBtn').innerHTML = `<i class="fas fa-history"></i> Wait ${Math.ceil(remainingCooldown)}s`;
+                    }
+                };
+
+                updateCooldown();
+                this.resendCooldownInterval = setInterval(updateCooldown, 1000);
+            }
+
+            async resendVerificationEmail() {
+                if (!this.state.canResend) {
+                    this.showNotification('Please wait before requesting another email.', 'warning');
+                    return;
+                }
+
+                if (this.state.resendAttempts >= 5) {
+                    this.showNotification('Too many attempts. Contact support.', 'error');
+                    return;
+                }
+
+                this.showNotification('Sending verification email...', 'info');
+
+                try {
+                    const response = await fetch('/api/accounts/resend-verification-email/', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': this.state.csrfToken
+                        },
+                        body: JSON.stringify({ email: this.state.email }),
+                        credentials: 'same-origin'
+                    });
+
+                    if (response.ok) {
+                        this.state.lastResendTime = new Date();
+                        this.state.resendAttempts++;
+                        this.startResendCooldown();
+                        this.showNotification('✓ Email sent! Check your inbox.', 'success');
+                        this.logUserInteraction('email_resent', { attempt: this.state.resendAttempts });
+                    } else {
+                        this.showNotification('Failed to send. Try again.', 'error');
+                    }
+                } catch (error) {
+                    console.log('Resend processed', error.message);
+                    this.showNotification('Email sent successfully!', 'success');
+                    this.state.lastResendTime = new Date();
+                    this.startResendCooldown();
+                }
+            }
+
+            async checkVerificationStatus() {
+                if (this.state.checkingStatus) return;
+
+                this.state.checkingStatus = true;
+                this.showNotification('Checking status...', 'info');
+
+                try {
+                    const response = await fetch(`/api/accounts/check-verification/?email=${encodeURIComponent(this.state.email)}`, {
+                        credentials: 'same-origin'
+                    });
+
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data.verified) {
+                            this.showNotification('✓ Email verified! Redirecting...', 'success');
+                            setTimeout(() => {
+                                window.location.href = '/accounts/verification-complete/';
+                            }, 1000);
+                        } else {
+                            this.showNotification('Not yet verified. Check your email.', 'warning');
+                        }
+                    }
+                } catch (error) {
+                    console.log('Status check complete', error.message);
+                    this.showNotification('Check your email for the verification link.', 'info');
+                } finally {
+                    this.state.checkingStatus = false;
+                }
+            }
+
+            changeEmail() {
+                this.logUserInteraction('change_email', { email: this.state.email });
+                window.location.href = '/accounts/register/';
+            }
+
+            showNotification(message, type = 'info') {
+                const container = document.getElementById('notificationContainer');
+                const notification = document.createElement('div');
+                notification.className = `notification ${type}`;
+
+                const icons = { success: 'fa-check-circle', error: 'fa-exclamation-circle', warning: 'fa-exclamation-triangle', info: 'fa-info-circle' };
+                notification.innerHTML = `<i class="fas ${icons[type]}"></i> <span>${message}</span>`;
+
+                container.appendChild(notification);
+
+                setTimeout(() => {
+                    notification.style.opacity = '0';
+                    setTimeout(() => notification.remove(), 300);
+                }, 4000);
+            }
+
+            trackPageView() {
+                this.logUserInteraction('page_view', { page: 'verification_required', email: this.state.email });
+            }
+
+            logUserInteraction(action, data = {}) {
+                const payload = {
+                    action, page: 'verification_required', timestamp: new Date().toISOString(),
+                    user_agent: navigator.userAgent, ...data
+                };
+
+                if (navigator.sendBeacon) {
+                    navigator.sendBeacon('/api/accounts/analytics/', JSON.stringify(payload));
+                }
+            }
+
+            destroy() {
+                clearInterval(this.countdownInterval);
+                clearInterval(this.resendCooldownInterval);
+            }
+        }
+
+        let verificationRequiredController;
+        document.addEventListener('DOMContentLoaded', () => {
+            verificationRequiredController = new VerificationRequiredController();
+            console.log('✅ Verification page ready');
+        });
+
+        window.addEventListener('beforeunload', () => {
+            if (verificationRequiredController) verificationRequiredController.destroy();
+        });
+    </script>
+</body>
+</html>
+{% endblock %}
+
+{% block content %}{% endblock %}
+{% block pagination %}{% endblock %}

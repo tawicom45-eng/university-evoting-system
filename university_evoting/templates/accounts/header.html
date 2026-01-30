@@ -1,0 +1,1299 @@
+<!-- Header fragment (include-only) -->
+{% load static %}
+<style>
+    /* ============================================================================
+       HEADER NAVIGATION - MODERN DESIGN SYSTEM
+       ============================================================================ */
+
+    /* Root Variables - Theme Colors */
+    :root {
+        --primary: #0f172a;           /* Navy Blue */
+        --accent: #10b981;            /* Emerald Green */
+        --secondary: #0891b2;         /* Teal Blue */
+        --light-bg: #f8fafc;          /* Light Background */
+        --border: #e2e8f0;            /* Border Color */
+        --text-primary: #1e293b;      /* Primary Text */
+        --text-secondary: #64748b;    /* Secondary Text */
+        --white: #ffffff;             /* White */
+        --success: #10b981;           /* Success Green */
+        --warning: #f59e0b;           /* Warning Orange */
+        --error: #ef4444;             /* Error Red */
+        --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        --transition: all 0.3s ease;
+    }
+
+    /* Animations */
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.7; }
+    }
+
+    /* Header Container */
+    .nav-header {
+        background: linear-gradient(135deg, var(--primary) 0%, #1e3a8a 100%);
+        box-shadow: var(--shadow);
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        padding: 0;
+        margin: 0;
+    }
+
+    .header-container {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem 2rem;
+        max-width: 1400px;
+        margin: 0 auto;
+        width: 100%;
+        gap: 2rem;
+    }
+
+    /* Logo Section */
+    .nav-logo {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        text-decoration: none;
+        color: var(--white);
+        font-size: 1.25rem;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+        transition: var(--transition);
+        flex-shrink: 0;
+    }
+
+    .nav-logo:hover {
+        color: var(--accent);
+        transform: scale(1.05);
+    }
+
+    .logo-icon {
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        overflow: hidden;
+        background: transparent;
+    }
+
+    .logo-img {
+        width: 36px;
+        height: 36px;
+        display: block;
+        object-fit: cover;
+    }
+    }
+
+    /* Navigation Menu */
+    .nav-menu {
+        display: flex;
+        align-items: center;
+        gap: 0;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        flex: 1;
+    }
+
+    .nav-item {
+        position: relative;
+    }
+
+    .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.25rem;
+        color: rgba(255, 255, 255, 0.8);
+        text-decoration: none;
+        font-size: 0.95rem;
+        font-weight: 500;
+        transition: var(--transition);
+        cursor: pointer;
+        border-radius: 6px;
+        margin: 0 0.25rem;
+        position: relative;
+    }
+
+    .nav-link:hover {
+        color: var(--white);
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    .nav-link.active {
+        color: var(--accent);
+        background: rgba(16, 185, 129, 0.15);
+        font-weight: 600;
+    }
+
+    .nav-link.active::after {
+        content: '';
+        position: absolute;
+        bottom: -1px;
+        left: 1.25rem;
+        right: 1.25rem;
+        height: 3px;
+        background: var(--accent);
+        border-radius: 3px 3px 0 0;
+    }
+
+    /* Dropdown Menu */
+    .nav-dropdown {
+        position: relative;
+    }
+
+    .dropdown-toggle::after {
+        content: '▼';
+        font-size: 0.65rem;
+        margin-left: 0.5rem;
+        transition: var(--transition);
+    }
+
+    .nav-dropdown.open .dropdown-toggle::after {
+        transform: rotate(180deg);
+    }
+
+    .dropdown-menu {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        background: var(--white);
+        min-width: 220px;
+        border-radius: 8px;
+        box-shadow: var(--shadow);
+        list-style: none;
+        padding: 0.5rem 0;
+        margin: 0.5rem 0 0 0;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-10px);
+        transition: var(--transition);
+        z-index: 100;
+    }
+
+    .nav-dropdown.open .dropdown-menu {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+
+    .dropdown-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem 1.25rem;
+        color: var(--text-primary);
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: var(--transition);
+        cursor: pointer;
+    }
+
+    .dropdown-item:hover {
+        background: var(--light-bg);
+        color: var(--accent);
+        padding-left: 1.5rem;
+    }
+
+    .dropdown-divider {
+        height: 1px;
+        background: var(--border);
+        margin: 0.5rem 0;
+    }
+
+    /* Search Bar */
+    .nav-search {
+        display: flex;
+        align-items: center;
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 24px;
+        padding: 0.5rem 1rem;
+        gap: 0.5rem;
+        min-width: 200px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        transition: var(--transition);
+    }
+
+    .nav-search:hover,
+    .nav-search.focused {
+        background: rgba(255, 255, 255, 0.25);
+        border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    .nav-search input {
+        background: transparent;
+        border: none;
+        color: var(--white);
+        font-size: 0.9rem;
+        outline: none;
+        flex: 1;
+        padding: 0;
+    }
+
+    .nav-search input::placeholder {
+        color: rgba(255, 255, 255, 0.6);
+    }
+
+    .nav-search input:-webkit-autofill {
+        -webkit-box-shadow: 0 0 0 1000px transparent inset;
+        -webkit-text-fill-color: var(--white);
+    }
+
+    .search-icon {
+        width: 18px;
+        height: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: rgba(255, 255, 255, 0.6);
+        cursor: pointer;
+    }
+
+    /* User Profile Section */
+    .nav-user {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+
+    .user-profile {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.5rem 1rem;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 24px;
+        cursor: pointer;
+        transition: var(--transition);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .user-profile:hover,
+    .user-profile.active {
+        background: rgba(255, 255, 255, 0.2);
+        border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    .user-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .avatar-img { width: 100%; height: 100%; object-fit: cover; display:block }
+
+    .user-info {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        text-align: left;
+    }
+
+    .user-name {
+        color: var(--white);
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .user-role {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.75rem;
+    }
+
+    .user-dropdown {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        background: var(--white);
+        min-width: 200px;
+        border-radius: 8px;
+        box-shadow: var(--shadow);
+        list-style: none;
+        padding: 0.5rem 0;
+        margin: 0.75rem 0 0 0;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-10px);
+        transition: var(--transition);
+        z-index: 100;
+    }
+
+    .user-profile.active .user-dropdown {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+
+    .user-dropdown-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem 1.25rem;
+        color: var(--text-primary);
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: var(--transition);
+        cursor: pointer;
+    }
+
+    .user-dropdown-item:hover {
+        background: var(--light-bg);
+        color: var(--accent);
+        padding-left: 1.5rem;
+    }
+
+    .user-dropdown-danger {
+        color: var(--error);
+    }
+
+    .user-dropdown-danger:hover {
+        background: rgba(239, 68, 68, 0.1);
+        color: #dc2626;
+    }
+
+    /* Notification Bell */
+    .notification-bell {
+        position: relative;
+        cursor: pointer;
+        font-size: 1.25rem;
+        color: rgba(255, 255, 255, 0.8);
+        transition: var(--transition);
+        background: none;
+        border: none;
+        padding: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .notification-bell:hover {
+        color: var(--white);
+        transform: scale(1.1);
+    }
+
+    .notification-badge {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        width: 20px;
+        height: 20px;
+        background: var(--error);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--white);
+        font-size: 0.65rem;
+        font-weight: 700;
+        animation: pulse 2s ease-in-out infinite;
+    }
+
+    /* Mobile Menu Toggle */
+    .mobile-menu-toggle {
+        display: none;
+        flex-direction: column;
+        gap: 6px;
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 0.5rem;
+        color: var(--white);
+    }
+
+    .menu-line {
+        width: 24px;
+        height: 2px;
+        background: var(--white);
+        border-radius: 2px;
+        transition: var(--transition);
+    }
+
+    .mobile-menu-toggle.active .menu-line:nth-child(1) {
+        transform: rotate(45deg) translate(10px, 10px);
+    }
+
+    .mobile-menu-toggle.active .menu-line:nth-child(2) {
+        opacity: 0;
+    }
+
+    .mobile-menu-toggle.active .menu-line:nth-child(3) {
+        transform: rotate(-45deg) translate(7px, -7px);
+    }
+
+    /* Mobile Menu Panel */
+    .mobile-nav-menu {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: linear-gradient(135deg, var(--primary) 0%, #1e3a8a 100%);
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: var(--shadow);
+        list-style: none;
+        margin: 0;
+        padding: 1rem 0;
+        animation: slideDown 0.3s ease;
+        z-index: 999;
+    }
+
+    .mobile-nav-menu.active {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .mobile-nav-item {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .mobile-nav-item:last-child {
+        border-bottom: none;
+    }
+
+    .mobile-nav-link {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 1rem 2rem;
+        color: rgba(255, 255, 255, 0.8);
+        text-decoration: none;
+        font-size: 0.95rem;
+        transition: var(--transition);
+    }
+
+    .mobile-nav-link:hover,
+    .mobile-nav-link.active {
+        color: var(--white);
+        background: rgba(16, 185, 129, 0.15);
+        padding-left: 2.5rem;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1024px) {
+        .header-container {
+            padding: 0.75rem 1rem;
+            gap: 1rem;
+        }
+
+        .nav-menu {
+            gap: 0;
+        }
+
+        .nav-link {
+            padding: 0.6rem 0.9rem;
+            font-size: 0.85rem;
+        }
+
+        .nav-search {
+            min-width: 160px;
+        }
+
+        .user-name,
+        .user-role {
+            display: none;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .header-container {
+            padding: 0.75rem 1rem;
+        }
+
+        .nav-menu,
+        .nav-search {
+            display: none;
+        }
+
+        .mobile-menu-toggle {
+            display: flex;
+        }
+
+        .nav-user {
+            gap: 1rem;
+        }
+
+        .header-container {
+            gap: 1rem;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .header-container {
+            padding: 0.75rem 0.75rem;
+        }
+
+        .nav-logo {
+            font-size: 1.1rem;
+        }
+
+        .logo-icon {
+            width: 28px;
+            height: 28px;
+            font-size: 0.95rem;
+        }
+
+        .notification-bell {
+            font-size: 1.1rem;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            font-size: 0.85rem;
+        }
+
+        .user-profile {
+            padding: 0.4rem 0.75rem;
+        }
+
+        .mobile-nav-link {
+            padding: 0.85rem 1.5rem;
+        }
+
+        .mobile-nav-link:hover,
+        .mobile-nav-link.active {
+            padding-left: 2rem;
+        }
+    }
+
+    /* Active State Indicator */
+    .nav-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        background: var(--accent);
+        color: var(--white);
+        border-radius: 50%;
+        font-size: 0.65rem;
+        font-weight: 700;
+        margin-left: 0.5rem;
+    }
+
+    /* Accessibility */
+    .nav-link:focus-visible,
+    .dropdown-item:focus-visible,
+    .user-dropdown-item:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+    }
+
+    .nav-search input:focus {
+        color: var(--white);
+    }
+
+    /* Loading State */
+    .nav-loading {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-top-color: var(--white);
+        border-radius: 50%;
+        animation: spin 0.6s linear infinite;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    /* Tooltip */
+    .nav-tooltip {
+        position: relative;
+    }
+
+    .nav-tooltip:hover::after {
+        content: attr(data-tooltip);
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--text-primary);
+        color: var(--white);
+        padding: 0.5rem 0.75rem;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        white-space: nowrap;
+        margin-bottom: 0.5rem;
+        z-index: 101;
+    }
+
+    .nav-tooltip:hover::before {
+        content: '';
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 0;
+        height: 0;
+        border-left: 4px solid transparent;
+        border-right: 4px solid transparent;
+        border-top: 4px solid var(--text-primary);
+        margin-bottom: -4px;
+        z-index: 101;
+    }
+</style>
+
+<!-- Navigation Header -->
+<header class="nav-header" role="banner">
+    <div class="header-container">
+        <!-- Logo -->
+        <a href="/accounts/profile/" class="nav-logo" title="Go to Dashboard">
+            <div class="logo-icon">
+                <img src="{% static 'images/logo.svg' %}" alt="UniVote" class="logo-img" />
+            </div>
+            <span>University eVoting</span>
+        </a>
+
+        <!-- Main Navigation Menu -->
+        <nav class="nav-menu" role="navigation" aria-label="Main navigation">
+            <li class="nav-item">
+                <a href="/accounts/profile/" class="nav-link" data-page="dashboard">
+                    <span>📊 Dashboard</span>
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a href="{% url 'election-list' %}" class="nav-link" data-page="elections">
+                    <span>🗳️ Elections</span>
+                </a>
+            </li>
+
+            <li class="nav-item nav-dropdown" role="button" tabindex="0" aria-haspopup="true" aria-label="Information menu">
+                <a href="#" class="nav-link dropdown-toggle" data-page="info">
+                    <span>ℹ️ Information</span>
+                </a>
+                <ul class="dropdown-menu" role="menu">
+                    <li><a href="/faq/" class="dropdown-item" role="menuitem">FAQ</a></li>
+                    <li><a href="{% url 'verify-email' %}" class="dropdown-item" role="menuitem">Email Verification</a></li>
+                    <li class="dropdown-divider"></li>
+                    <li><a href="{% url 'election-watch' %}" class="dropdown-item" role="menuitem">Live Updates</a></li>
+                    <li><a href="{% url 'accounts:results' %}" class="dropdown-item" role="menuitem">View Results</a></li>
+                </ul>
+            </li>
+
+            <li class="nav-item">
+                <a href="{% url 'accounts:contact-us' %}" class="nav-link" data-page="contact">
+                    <span>📧 Contact</span>
+                </a>
+            </li>
+        </nav>
+
+        <!-- Search Bar -->
+        <div class="nav-search" role="search">
+            <span class="search-icon">🔍</span>
+            <input type="text" placeholder="Search..." aria-label="Search elections and information" id="search-input">
+        </div>
+
+        <!-- User Section -->
+        <div class="nav-user">
+            <!-- Notification Bell -->
+            <button class="notification-bell" type="button" aria-label="Notifications" title="View notifications">
+                🔔
+                <span class="notification-badge" id="notif-count">0</span>
+            </button>
+
+            <!-- User Profile -->
+            <div class="user-profile" role="button" tabindex="0" aria-haspopup="true" aria-label="User menu">
+                <div class="user-avatar" id="user-avatar">
+                    <img src="{% static 'images/avatar.svg' %}" alt="User avatar" class="avatar-img" />
+                </div>
+                <div class="user-info">
+                    <div class="user-name" id="user-name">User</div>
+                    <div class="user-role" id="user-role">Student</div>
+                </div>
+                <ul class="user-dropdown" role="menu">
+                    <li><a href="{% url 'accounts:profile-settings' %}" class="user-dropdown-item" role="menuitem">⚙️ Account Settings</a></li>
+                    <li><a href="{% url 'verify-email' %}" class="user-dropdown-item" role="menuitem">✉️ Email Verification</a></li>
+                    <li class="dropdown-divider"></li>
+                    <li><a href="/faq/" class="user-dropdown-item" role="menuitem">❓ Help & FAQ</a></li>
+                    <li><a href="{% url 'accounts:contact-us' %}" class="user-dropdown-item" role="menuitem">📞 Support</a></li>
+                    <li class="dropdown-divider"></li>
+                    <li><a href="{% url 'logout' %}" class="user-dropdown-item user-dropdown-danger" role="menuitem">🚪 Logout</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Toggle -->
+        <button class="mobile-menu-toggle" type="button" aria-label="Toggle navigation menu" id="mobile-menu-toggle">
+            <span class="menu-line"></span>
+            <span class="menu-line"></span>
+            <span class="menu-line"></span>
+        </button>
+    </div>
+
+    <!-- Mobile Navigation Menu -->
+    <ul class="mobile-nav-menu" id="mobile-nav-menu" role="navigation" aria-label="Mobile navigation">
+        <li class="mobile-nav-item"><a href="/accounts/profile/" class="mobile-nav-link" data-page="dashboard">📊 Dashboard</a></li>
+        <li class="mobile-nav-item"><a href="{% url 'election-list' %}" class="mobile-nav-link" data-page="elections">🗳️ Elections</a></li>
+        <li class="mobile-nav-item"><a href="/faq/" class="mobile-nav-link" data-page="faq">ℹ️ FAQ</a></li>
+        <li class="mobile-nav-item"><a href="{% url 'verify-email' %}" class="mobile-nav-link" data-page="email">✉️ Email Verification</a></li>
+        <li class="mobile-nav-item"><a href="{% url 'election-watch' %}" class="mobile-nav-link" data-page="watch">🔴 Live Updates</a></li>
+        <li class="mobile-nav-item"><a href="{% url 'accounts:results' %}" class="mobile-nav-link" data-page="results">📈 Results</a></li>
+        <li class="mobile-nav-item"><a href="{% url 'accounts:profile-settings' %}" class="mobile-nav-link" data-page="settings">⚙️ Settings</a></li>
+        <li class="mobile-nav-item"><a href="{% url 'logout' %}" class="mobile-nav-link" data-page="logout" style="color: #ef4444;">🚪 Logout</a></li>
+    </ul>
+</header>
+
+<script>
+    // ============================================================================
+    // HEADER NAVIGATION - MODERN JAVASCRIPT
+    // ============================================================================
+
+    // Configuration
+    const CONFIG = {
+        activeClass: 'active',
+        transitionDuration: 300,
+        debounceDelay: 200,
+        searchMinChars: 2,
+        autoCloseDelay: 5000,
+        notificationPollInterval: 30000,
+    };
+
+    // State Management
+    const state = {
+        mobileMenuOpen: false,
+        userDropdownOpen: false,
+        activeDropdown: null,
+        searchActive: false,
+        notifications: 0,
+        currentPage: getCurrentPage(),
+    };
+
+    // DOM Elements Cache
+    const elements = {
+        header: document.querySelector('.nav-header'),
+        logo: document.querySelector('.nav-logo'),
+        navMenu: document.querySelector('.nav-menu'),
+        navLinks: document.querySelectorAll('.nav-link'),
+        dropdown: document.querySelector('.nav-dropdown'),
+        dropdownToggle: document.querySelector('.dropdown-toggle'),
+        navSearch: document.querySelector('.nav-search'),
+        searchInput: document.getElementById('search-input'),
+        notificationBell: document.querySelector('.notification-bell'),
+        notifCount: document.getElementById('notif-count'),
+        userProfile: document.querySelector('.user-profile'),
+        userAvatar: document.getElementById('user-avatar'),
+        userName: document.getElementById('user-name'),
+        userRole: document.getElementById('user-role'),
+        mobileMenuToggle: document.getElementById('mobile-menu-toggle'),
+        mobileNavMenu: document.getElementById('mobile-nav-menu'),
+        mobileNavLinks: document.querySelectorAll('.mobile-nav-link'),
+    };
+
+    // ============================================================================
+    // UTILITY FUNCTIONS
+    // ============================================================================
+
+    /**
+     * Get current page from data attribute or URL
+     */
+    function getCurrentPage() {
+        const path = window.location.pathname;
+        return path.includes('dashboard') ? 'dashboard' :
+               path.includes('election') ? 'elections' :
+               path.includes('faq') ? 'faq' :
+               path.includes('email') ? 'email' :
+               path.includes('settings') ? 'settings' : 'unknown';
+    }
+
+    /**
+     * Debounce function for performance
+     */
+    function debounce(func, delay) {
+        let timeoutId;
+        return function(...args) {
+            clearTimeout(timeoutId);
+            timeoutId = setTimeout(() => func(...args), delay);
+        };
+    }
+
+    /**
+     * Check if element is visible in viewport
+     */
+    function isInViewport(element) {
+        const rect = element.getBoundingClientRect();
+        return rect.top >= 0 && rect.left >= 0 &&
+               rect.bottom <= window.innerHeight &&
+               rect.right <= window.innerWidth;
+    }
+
+    /**
+     * Animate element with custom animation
+     */
+    function animateElement(element, animationName, duration = 300) {
+        return new Promise((resolve) => {
+            element.style.animation = `${animationName} ${duration}ms ease forwards`;
+            setTimeout(() => {
+                element.style.animation = '';
+                resolve();
+            }, duration);
+        });
+    }
+
+    // ============================================================================
+    // ACTIVE LINK MANAGEMENT
+    // ============================================================================
+
+    /**
+     * Set active link based on current page
+     */
+    function setActiveLink() {
+        elements.navLinks.forEach(link => {
+            const page = link.getAttribute('data-page');
+            if (page === state.currentPage) {
+                link.classList.add(CONFIG.activeClass);
+            } else {
+                link.classList.remove(CONFIG.activeClass);
+            }
+        });
+
+        elements.mobileNavLinks.forEach(link => {
+            const page = link.getAttribute('data-page');
+            if (page === state.currentPage) {
+                link.classList.add(CONFIG.activeClass);
+            } else {
+                link.classList.remove(CONFIG.activeClass);
+            }
+        });
+    }
+
+    // ============================================================================
+    // DROPDOWN MENU MANAGEMENT
+    // ============================================================================
+
+    /**
+     * Toggle dropdown menu
+     */
+    function toggleDropdown(event) {
+        event.preventDefault();
+        event.stopPropagation();
+
+        const dropdown = event.target.closest('.nav-dropdown');
+        if (!dropdown) return;
+
+        const isOpen = dropdown.classList.contains(CONFIG.activeClass);
+
+        // Close all other dropdowns
+        closeAllDropdowns();
+
+        if (!isOpen) {
+            dropdown.classList.add(CONFIG.activeClass);
+            state.activeDropdown = dropdown;
+        }
+    }
+
+    /**
+     * Close all dropdown menus
+     */
+    function closeAllDropdowns() {
+        const openDropdowns = document.querySelectorAll('.nav-dropdown.active');
+        openDropdowns.forEach(dropdown => {
+            dropdown.classList.remove(CONFIG.activeClass);
+        });
+        state.activeDropdown = null;
+    }
+
+    /**
+     * Handle dropdown item click
+     */
+    function handleDropdownItemClick(event) {
+        const href = event.target.getAttribute('href');
+        if (href && !href.startsWith('#')) {
+            closeAllDropdowns();
+            closeMobileMenu();
+        }
+    }
+
+    // ============================================================================
+    // USER PROFILE MENU
+    // ============================================================================
+
+    /**
+     * Toggle user profile dropdown
+     */
+    function toggleUserDropdown(event) {
+        event.preventDefault();
+        event.stopPropagation();
+
+        const isOpen = state.userDropdownOpen;
+        state.userDropdownOpen = !isOpen;
+
+        if (!isOpen) {
+            elements.userProfile.classList.add(CONFIG.activeClass);
+        } else {
+            elements.userProfile.classList.remove(CONFIG.activeClass);
+        }
+    }
+
+    /**
+     * Close user dropdown
+     */
+    function closeUserDropdown() {
+        state.userDropdownOpen = false;
+        elements.userProfile.classList.remove(CONFIG.activeClass);
+    }
+
+    /**
+     * Load user information from localStorage or API
+     */
+    function loadUserInfo() {
+        const userInfo = {
+            name: localStorage.getItem('user_name') || 'User',
+            role: localStorage.getItem('user_role') || 'Student',
+            initials: (localStorage.getItem('user_name') || 'U')[0].toUpperCase(),
+        };
+
+        elements.userName.textContent = userInfo.name;
+        elements.userRole.textContent = userInfo.role;
+        elements.userAvatar.textContent = userInfo.initials;
+    }
+
+    // ============================================================================
+    // MOBILE MENU
+    // ============================================================================
+
+    /**
+     * Toggle mobile menu
+     */
+    function toggleMobileMenu(event) {
+        event.preventDefault();
+        state.mobileMenuOpen = !state.mobileMenuOpen;
+
+        if (state.mobileMenuOpen) {
+            elements.mobileMenuToggle.classList.add(CONFIG.activeClass);
+            elements.mobileNavMenu.classList.add(CONFIG.activeClass);
+            document.body.style.overflow = 'hidden';
+        } else {
+            closeMobileMenu();
+        }
+    }
+
+    /**
+     * Close mobile menu
+     */
+    function closeMobileMenu() {
+        state.mobileMenuOpen = false;
+        elements.mobileMenuToggle.classList.remove(CONFIG.activeClass);
+        elements.mobileNavMenu.classList.remove(CONFIG.activeClass);
+        document.body.style.overflow = '';
+    }
+
+    /**
+     * Handle mobile nav link click
+     */
+    function handleMobileNavClick(event) {
+        const href = event.target.getAttribute('href');
+        if (href && !href.startsWith('#')) {
+            closeMobileMenu();
+        }
+    }
+
+    // ============================================================================
+    // SEARCH FUNCTIONALITY
+    // ============================================================================
+
+    /**
+     * Handle search input
+     */
+    const handleSearch = debounce(function(query) {
+        if (query.length < CONFIG.searchMinChars) return;
+
+        console.log('Searching for:', query);
+
+        // Implement search logic here
+        // Could filter navigation items, search elections, etc.
+        performSearch(query);
+    }, CONFIG.debounceDelay);
+
+    /**
+     * Perform search
+     */
+    function performSearch(query) {
+        // Example: Search elections or FAQs
+        const suggestions = [
+            { title: 'Dashboard', url: '/accounts/profile/' },
+            { title: 'Elections', url: '{% url "election-list" %}' },
+            { title: 'FAQ', url: '/faq/' },
+            { title: 'Results', url: '{% url "accounts:results" %}' },
+        ];
+
+        const results = suggestions.filter(item =>
+            item.title.toLowerCase().includes(query.toLowerCase())
+        );
+
+        if (results.length > 0) {
+            console.log('Found results:', results);
+        }
+    }
+
+    /**
+     * Handle search input focus
+     */
+    function handleSearchFocus() {
+        state.searchActive = true;
+        elements.navSearch.classList.add('focused');
+    }
+
+    /**
+     * Handle search input blur
+     */
+    function handleSearchBlur() {
+        state.searchActive = false;
+        elements.navSearch.classList.remove('focused');
+    }
+
+    // ============================================================================
+    // NOTIFICATIONS
+    // ============================================================================
+
+    /**
+     * Update notification count
+     */
+    function updateNotificationCount(count) {
+        state.notifications = count;
+        elements.notifCount.textContent = count;
+
+        if (count > 0) {
+            elements.notificationBell.style.color = '#10b981';
+        } else {
+            elements.notificationBell.style.color = 'rgba(255, 255, 255, 0.8)';
+        }
+    }
+
+    /**
+     * Poll for notifications
+     */
+    function pollNotifications() {
+        // In production, this would make an API call
+        const savedCount = localStorage.getItem('notification_count') || 0;
+        updateNotificationCount(parseInt(savedCount));
+    }
+
+    /**
+     * Handle notification click
+     */
+    function handleNotificationClick() {
+        console.log('Notification clicked');
+        // Implement notification center or redirect
+    }
+
+    // ============================================================================
+    // KEYBOARD NAVIGATION
+    // ============================================================================
+
+    /**
+     * Handle keyboard shortcuts
+     */
+    function handleKeyboardNavigation(event) {
+        // Escape key: close all menus
+        if (event.key === 'Escape') {
+            closeAllDropdowns();
+            closeUserDropdown();
+            closeMobileMenu();
+        }
+
+        // Alt + H: Focus header search
+        if (event.altKey && event.key === 'h') {
+            event.preventDefault();
+            elements.searchInput.focus();
+        }
+
+        // Alt + M: Toggle mobile menu
+        if (event.altKey && event.key === 'm') {
+            event.preventDefault();
+            if (window.innerWidth < 768) {
+                toggleMobileMenu({ preventDefault: () => {} });
+            }
+        }
+
+        // Tab navigation through dropdowns
+        if (event.key === 'Tab') {
+            const activeDropdown = elements.dropdown;
+            if (activeDropdown && activeDropdown.classList.contains(CONFIG.activeClass)) {
+                const items = activeDropdown.querySelectorAll('.dropdown-item');
+                if (items.length > 0 && event.shiftKey === false) {
+                    event.preventDefault();
+                    items[0].focus();
+                }
+            }
+        }
+    }
+
+    // ============================================================================
+    // STICKY HEADER EFFECTS
+    // ============================================================================
+
+    /**
+     * Handle scroll effects on header
+     */
+    function handleScrollEffect() {
+        const scrollTop = window.scrollY;
+
+        if (scrollTop > 50) {
+            elements.header.style.boxShadow = '0 8px 24px rgba(0, 0, 0, 0.15)';
+        } else {
+            elements.header.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.1)';
+        }
+    }
+
+    // ============================================================================
+    // EVENT LISTENERS
+    // ============================================================================
+
+    // Dropdown menu toggle
+    if (elements.dropdown) {
+        elements.dropdown.addEventListener('click', toggleDropdown);
+        elements.dropdown.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                toggleDropdown(e);
+            }
+        });
+    }
+
+    // Dropdown items
+    document.querySelectorAll('.dropdown-item').forEach(item => {
+        item.addEventListener('click', handleDropdownItemClick);
+    });
+
+    // User profile dropdown
+    elements.userProfile.addEventListener('click', toggleUserDropdown);
+    elements.userProfile.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            toggleUserDropdown(e);
+        }
+    });
+
+    // User dropdown items
+    document.querySelectorAll('.user-dropdown-item').forEach(item => {
+        item.addEventListener('click', () => closeUserDropdown());
+    });
+
+    // Mobile menu toggle
+    elements.mobileMenuToggle.addEventListener('click', toggleMobileMenu);
+
+    // Mobile nav links
+    elements.mobileNavLinks.forEach(link => {
+        link.addEventListener('click', handleMobileNavClick);
+    });
+
+    // Search input
+    elements.searchInput.addEventListener('input', (e) => {
+        handleSearch(e.target.value);
+    });
+    elements.searchInput.addEventListener('focus', handleSearchFocus);
+    elements.searchInput.addEventListener('blur', handleSearchBlur);
+
+    // Notification bell
+    elements.notificationBell.addEventListener('click', handleNotificationClick);
+
+    // Keyboard navigation
+    document.addEventListener('keydown', handleKeyboardNavigation);
+
+    // Scroll effects
+    window.addEventListener('scroll', debounce(handleScrollEffect, 50));
+
+    // Close menus on click outside
+    document.addEventListener('click', (event) => {
+        if (!event.target.closest('.nav-dropdown')) {
+            closeAllDropdowns();
+        }
+        if (!event.target.closest('.user-profile')) {
+            closeUserDropdown();
+        }
+        if (!event.target.closest('.nav-header') && !event.target.closest('.mobile-menu-toggle')) {
+            closeMobileMenu();
+        }
+    });
+
+    // Close menus on window resize
+    window.addEventListener('resize', () => {
+        if (window.innerWidth >= 768) {
+            closeMobileMenu();
+        }
+    });
+
+    // ============================================================================
+    // INITIALIZATION
+    // ============================================================================
+
+    /**
+     * Initialize header navigation
+     */
+    function initializeHeader() {
+        setActiveLink();
+        loadUserInfo();
+        pollNotifications();
+
+        // Poll for notifications every 30 seconds
+        setInterval(pollNotifications, CONFIG.notificationPollInterval);
+
+        console.log('✓ Header navigation initialized successfully');
+    }
+
+    // Initialize when DOM is ready
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initializeHeader);
+    } else {
+        initializeHeader();
+    }
+
+    // ============================================================================
+    // PUBLIC API
+    // ============================================================================
+
+    window.HeaderNav = {
+        closeMenus: () => {
+            closeAllDropdowns();
+            closeUserDropdown();
+            closeMobileMenu();
+        },
+        updateNotifications: updateNotificationCount,
+        setActivePage: (page) => {
+            state.currentPage = page;
+            setActiveLink();
+        },
+        getUserInfo: () => ({
+            name: elements.userName.textContent,
+            role: elements.userRole.textContent,
+        }),
+    };
+</script>

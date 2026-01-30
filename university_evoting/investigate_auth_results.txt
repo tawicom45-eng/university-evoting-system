@@ -1,0 +1,88 @@
+AUTHENTICATION_BACKENDS:
+ - django.contrib.auth.backends.ModelBackend
+
+SAMPLE USERS CHECK (first 6 from admin_credentials_voters.txt)
+
+User #1: username=jmutiso1 email=jose.mutiso1@student.university.ac.ke inst=U2024/10001
+ DB user found: True
+  is_active=True is_staff=False is_superuser=False
+  check_password(password) => True
+  authenticate(username) => True
+  institution_id field on user: U2024/10001
+  Profile exists: True
+   role=student
+   department=None
+   student_id=U2024/10001
+   year_of_study=None
+   Profile fields: ['id', 'user', 'student_id', 'role', 'status', 'campus', 'faculty', 'is_suspended', 'suspension_until', 'suspension_reason', 'attributes']
+
+User #2: username=akariuki2 email=aisha.kariuki2@students.university.ke inst=U2024/10002
+ DB user found: True
+  is_active=True is_staff=False is_superuser=False
+  check_password(password) => True
+  authenticate(username) => True
+  institution_id field on user: U2024/10002
+  Profile exists: True
+   role=student
+   department=None
+   student_id=U2024/10002
+   year_of_study=None
+   Profile fields: ['id', 'user', 'student_id', 'role', 'status', 'campus', 'faculty', 'is_suspended', 'suspension_until', 'suspension_reason', 'attributes']
+
+User #3: username=mkiptanui3 email=mary.kiptanui3@student.university.ac.ke inst=STU/2025/0004
+ DB user found: True
+  is_active=True is_staff=False is_superuser=False
+  check_password(password) => True
+  authenticate(username) => True
+  institution_id field on user: STU/2025/0004
+  Profile exists: True
+   role=student
+   department=None
+   student_id=STU/2025/0004
+   year_of_study=None
+   Profile fields: ['id', 'user', 'student_id', 'role', 'status', 'campus', 'faculty', 'is_suspended', 'suspension_until', 'suspension_reason', 'attributes']
+
+User #4: username=couma4 email=chelangat.ouma4@students.university.ke inst=STU/2023/0005
+ DB user found: True
+  is_active=True is_staff=False is_superuser=False
+  check_password(password) => True
+  authenticate(username) => True
+  institution_id field on user: STU/2023/0005
+  Profile exists: True
+   role=student
+   department=None
+   student_id=STU/2023/0005
+   year_of_study=None
+   Profile fields: ['id', 'user', 'student_id', 'role', 'status', 'campus', 'faculty', 'is_suspended', 'suspension_until', 'suspension_reason', 'attributes']
+
+User #5: username=wodinga5 email=wambui.odinga5@student.university.ac.ke inst=STU/2023/0006
+ DB user found: True
+  is_active=True is_staff=False is_superuser=False
+  check_password(password) => True
+  authenticate(username) => True
+  institution_id field on user: STU/2023/0006
+  Profile exists: True
+   role=student
+   department=None
+   student_id=STU/2023/0006
+   year_of_study=None
+   Profile fields: ['id', 'user', 'student_id', 'role', 'status', 'campus', 'faculty', 'is_suspended', 'suspension_until', 'suspension_reason', 'attributes']
+
+User #6: username=dnjoroge6 email=david.njoroge6@student.university.ac.ke inst=STU/2025/0007
+ DB user found: True
+  is_active=True is_staff=False is_superuser=False
+  check_password(password) => True
+  authenticate(username) => True
+  institution_id field on user: STU/2025/0007
+  Profile exists: True
+   role=student
+   department=None
+   student_id=STU/2025/0007
+   year_of_study=None
+   Profile fields: ['id', 'user', 'student_id', 'role', 'status', 'campus', 'faculty', 'is_suspended', 'suspension_until', 'suspension_reason', 'attributes']
+
+DEPARTMENT MODEL CHECKS
+ No Department model found in known locations.
+ Could not count Profile.department: Cannot resolve keyword 'department' into field. Choices are: attributes, campus, faculty, id, is_suspended, role, status, student_id, suspension_reason, suspension_until, user, user_id
+
+DONE

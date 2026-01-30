@@ -1,0 +1,255 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Ballot Preview - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .ballot-minimal {
+        max-width: 600px;
+        margin: 0 auto;
+        animation: fadeIn 0.4s ease-out;
+    }
+
+    .ballot-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .ballot-header h1 {
+        color: var(--accent);
+        font-size: 28px;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .ballot-header p {
+        color: var(--text-secondary);
+        font-size: 15px;
+    }
+
+    .election-summary {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(16, 185, 129, 0.03) 100%);
+        border: 1px solid rgba(16, 185, 129, 0.15);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 25px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+    }
+
+    .summary-item {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .summary-item label {
+        font-size: 12px;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 600;
+    }
+
+    .summary-item span {
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--primary);
+    }
+
+    .positions-list {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 25px;
+    }
+
+    .positions-list h3 {
+        color: var(--accent);
+        font-size: 16px;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .position-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--border);
+        font-size: 14px;
+    }
+
+    .position-item:last-child {
+        border-bottom: none;
+    }
+
+    .position-item .pos-name {
+        color: var(--primary);
+        font-weight: 500;
+    }
+
+    .position-item .pos-count {
+        background: rgba(16, 185, 129, 0.1);
+        color: var(--accent);
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .ballot-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .btn-vote {
+        background: linear-gradient(135deg, var(--accent) 0%, #0d9488 100%);
+        color: white;
+        padding: 14px 24px;
+        border: none;
+        border-radius: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-size: 16px;
+        text-decoration: none;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-vote:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35);
+    }
+
+    .btn-cancel {
+        background: white;
+        color: var(--text-secondary);
+        border: 1px solid var(--border);
+        padding: 12px 24px;
+        border-radius: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-size: 15px;
+        text-decoration: none;
+    }
+
+    .btn-cancel:hover {
+        background: var(--light-bg);
+        color: var(--primary);
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (max-width: 480px) {
+        .ballot-minimal {
+            padding: 0 15px;
+        }
+
+        .election-summary {
+            grid-template-columns: 1fr;
+        }
+
+        .ballot-header h1 {
+            font-size: 24px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ballot-minimal" data-page="ballot_preview">
+    <!-- Header -->
+    <div class="ballot-header">
+        <h1><i class="fas fa-ballot"></i> Ready to Vote?</h1>
+        <p>Review the election details and positions below</p>
+    </div>
+
+    <!-- Election Summary -->
+    <div class="election-summary">
+        <div class="summary-item">
+            <label>Total Positions</label>
+            <span>6</span>
+        </div>
+        <div class="summary-item">
+            <label>Total Candidates</label>
+            <span>24</span>
+        </div>
+        <div class="summary-item">
+            <label>Voting Time</label>
+            <span>5 days</span>
+        </div>
+        <div class="summary-item">
+            <label>Status</label>
+            <span>Active</span>
+        </div>
+    </div>
+
+    <!-- Positions List -->
+    <div class="positions-list">
+        <h3><i class="fas fa-list"></i> Positions</h3>
+        <div class="position-item">
+            <span class="pos-name">President</span>
+            <span class="pos-count">4 Candidates</span>
+        </div>
+        <div class="position-item">
+            <span class="pos-name">Vice President</span>
+            <span class="pos-count">3 Candidates</span>
+        </div>
+        <div class="position-item">
+            <span class="pos-name">Secretary</span>
+            <span class="pos-count">3 Candidates</span>
+        </div>
+        <div class="position-item">
+            <span class="pos-name">Treasurer</span>
+            <span class="pos-count">2 Candidates</span>
+        </div>
+        <div class="position-item">
+            <span class="pos-name">Senators</span>
+            <span class="pos-count">9 Candidates</span>
+        </div>
+        <div class="position-item">
+            <span class="pos-name">Audit Committee</span>
+            <span class="pos-count">3 Candidates</span>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="ballot-actions">
+        <a href="{% url 'voting_booth' %}" class="btn-vote">
+            <i class="fas fa-vote-yea"></i> Start Voting
+        </a>
+        <a href="{% url 'accounts:voting-home' %}" class="btn-cancel">
+            <i class="fas fa-arrow-left"></i> Back
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block pagination %}{% endblock %}

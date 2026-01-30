@@ -1,0 +1,1451 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Help Center - Get Support & Find Answers{% endblock %}
+
+{% block content %}
+<style>
+    /* ============================================================================
+       HELP CENTER - MODERN DESIGN SYSTEM
+       ============================================================================ */
+
+    /* Root Variables */
+    :root {
+        --primary: #0f172a;
+        --accent: #10b981;
+        --secondary: #0891b2;
+        --light-bg: #f8fafc;
+        --border: #e2e8f0;
+        --text-primary: #1e293b;
+        --text-secondary: #64748b;
+        --white: #ffffff;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --error: #ef4444;
+        --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        --shadow-lg: 0 12px 24px rgba(0, 0, 0, 0.15);
+        --transition: all 0.3s ease;
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideInLeft {
+        from { opacity: 0; transform: translateX(-20px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes slideInRight {
+        from { opacity: 0; transform: translateX(20px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.7; }
+    }
+
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+        20%, 40%, 60%, 80% { transform: translateX(5px); }
+    }
+
+    /* Page Container */
+    .help-page {
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        min-height: 100vh;
+        padding: 2rem 1rem;
+    }
+
+    .help-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    /* Header Section */
+    .help-header {
+        text-align: center;
+        margin-bottom: 3rem;
+        animation: fadeIn 0.6s ease;
+    }
+
+    .help-header h1 {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: var(--primary);
+        margin: 0 0 0.5rem 0;
+        letter-spacing: -1px;
+    }
+
+    .help-header p {
+        font-size: 1.1rem;
+        color: var(--text-secondary);
+        margin: 0;
+    }
+
+    /* Search Bar */
+    .search-section {
+        margin: 2rem 0 3rem 0;
+        animation: slideInLeft 0.6s ease 0.1s both;
+    }
+
+    .search-wrapper {
+        position: relative;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .search-input {
+        width: 100%;
+        padding: 1rem 1.25rem 1rem 3.5rem;
+        font-size: 1rem;
+        border: 2px solid var(--border);
+        border-radius: 12px;
+        background: var(--white);
+        color: var(--text-primary);
+        transition: var(--transition);
+        box-shadow: var(--shadow);
+    }
+
+    .search-input:hover {
+        border-color: var(--accent);
+        box-shadow: 0 6px 16px rgba(16, 185, 129, 0.15);
+    }
+
+    .search-input:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 8px 20px rgba(16, 185, 129, 0.2);
+    }
+
+    .search-input::placeholder {
+        color: var(--text-secondary);
+    }
+
+    .search-icon {
+        position: absolute;
+        left: 1.25rem;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 1.25rem;
+        color: var(--text-secondary);
+    }
+
+    .search-results-count {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        margin-top: 0.5rem;
+        transition: var(--transition);
+    }
+
+    /* Category Filter */
+    .category-section {
+        margin-bottom: 2rem;
+        animation: slideInRight 0.6s ease 0.2s both;
+    }
+
+    .category-label {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 1rem;
+        display: block;
+    }
+
+    .category-buttons {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .category-btn {
+        padding: 0.65rem 1.25rem;
+        border: 2px solid var(--border);
+        background: var(--white);
+        color: var(--text-primary);
+        border-radius: 24px;
+        cursor: pointer;
+        font-size: 0.9rem;
+        font-weight: 500;
+        transition: var(--transition);
+        white-space: nowrap;
+    }
+
+    .category-btn:hover {
+        border-color: var(--accent);
+        background: rgba(16, 185, 129, 0.05);
+    }
+
+    .category-btn.active {
+        background: var(--accent);
+        color: var(--white);
+        border-color: var(--accent);
+    }
+
+    /* Main Content Layout */
+    .content-layout {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+
+    /* Help Articles */
+    .articles-section {
+        animation: fadeIn 0.6s ease 0.3s both;
+    }
+
+    .articles-list {
+        display: grid;
+        gap: 1.5rem;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .article-item {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1.5rem;
+        cursor: pointer;
+        transition: var(--transition);
+        box-shadow: var(--shadow);
+        position: relative;
+    }
+
+    .article-item:hover {
+        border-color: var(--accent);
+        box-shadow: var(--shadow-lg);
+        transform: translateY(-2px);
+    }
+
+    .article-header {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .article-icon {
+        font-size: 1.5rem;
+        flex-shrink: 0;
+        min-width: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .article-title-section {
+        flex: 1;
+    }
+
+    .article-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin: 0 0 0.25rem 0;
+        word-break: break-word;
+    }
+
+    .article-category {
+        font-size: 0.75rem;
+        color: var(--accent);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .article-excerpt {
+        font-size: 0.95rem;
+        color: var(--text-secondary);
+        margin: 0;
+        line-height: 1.5;
+        display: none;
+    }
+
+    .article-item.expanded .article-excerpt {
+        display: block;
+        margin-top: 1rem;
+    }
+
+    .article-content {
+        font-size: 0.95rem;
+        color: var(--text-secondary);
+        line-height: 1.6;
+        display: none;
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border);
+    }
+
+    .article-item.expanded .article-content {
+        display: block;
+    }
+
+    .article-toggle {
+        font-size: 1.25rem;
+        color: var(--text-secondary);
+        transition: var(--transition);
+        flex-shrink: 0;
+    }
+
+    .article-item.expanded .article-toggle {
+        transform: rotate(180deg);
+        color: var(--accent);
+    }
+
+    .article-footer {
+        display: flex;
+        gap: 1.5rem;
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border);
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        display: none;
+    }
+
+    .article-item.expanded .article-footer {
+        display: flex;
+    }
+
+    .article-meta {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .article-action {
+        margin-left: auto;
+        display: flex;
+        gap: 0.75rem;
+    }
+
+    .article-btn {
+        padding: 0.5rem 1rem;
+        background: var(--accent);
+        color: var(--white);
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.85rem;
+        font-weight: 500;
+        transition: var(--transition);
+    }
+
+    .article-btn:hover {
+        background: #059669;
+        transform: scale(1.02);
+    }
+
+    .article-btn.secondary {
+        background: var(--secondary);
+    }
+
+    .article-btn.secondary:hover {
+        background: #0e7490;
+    }
+
+    /* No Results */
+    .no-results {
+        text-align: center;
+        padding: 3rem 1rem;
+        background: var(--white);
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+    }
+
+    .no-results-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+    }
+
+    .no-results h3 {
+        font-size: 1.25rem;
+        color: var(--text-primary);
+        margin: 0 0 0.5rem 0;
+    }
+
+    .no-results p {
+        color: var(--text-secondary);
+        margin: 0;
+    }
+
+    /* Quick Links Section */
+    .quick-links-section {
+        background: var(--white);
+        border-radius: 12px;
+        padding: 2rem;
+        box-shadow: var(--shadow);
+        animation: fadeIn 0.6s ease 0.4s both;
+    }
+
+    .section-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin: 0 0 1.5rem 0;
+    }
+
+    .quick-links-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+    }
+
+    .quick-link {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: var(--light-bg);
+        border-radius: 8px;
+        text-decoration: none;
+        color: var(--text-primary);
+        transition: var(--transition);
+        border-left: 4px solid var(--border);
+    }
+
+    .quick-link:hover {
+        background: var(--light-bg);
+        border-left-color: var(--accent);
+        color: var(--accent);
+        transform: translateX(4px);
+    }
+
+    .quick-link-icon {
+        font-size: 1.5rem;
+        flex-shrink: 0;
+    }
+
+    .quick-link-text {
+        font-weight: 500;
+    }
+
+    /* Contact Card */
+    .contact-card {
+        background: linear-gradient(135deg, var(--primary) 0%, #1e3a8a 100%);
+        color: var(--white);
+        border-radius: 12px;
+        padding: 2rem;
+        text-align: center;
+        margin-top: 2rem;
+        box-shadow: var(--shadow-lg);
+        animation: fadeIn 0.6s ease 0.5s both;
+    }
+
+    .contact-card h3 {
+        font-size: 1.5rem;
+        margin: 0 0 1rem 0;
+    }
+
+    .contact-card p {
+        margin: 0 0 1.5rem 0;
+        font-size: 0.95rem;
+        opacity: 0.9;
+    }
+
+    .contact-btn {
+        display: inline-block;
+        padding: 0.85rem 2rem;
+        background: var(--accent);
+        color: var(--white);
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: var(--transition);
+    }
+
+    .contact-btn:hover {
+        background: #059669;
+        transform: scale(1.05);
+        box-shadow: 0 8px 16px rgba(16, 185, 129, 0.3);
+    }
+
+    /* Ticket section */
+    .ticket-section {
+        margin-top: 2rem;
+        background: #0f172a;
+        color: #e2e8f0;
+        border-radius: 12px;
+        padding: 1.75rem;
+        box-shadow: var(--shadow-lg);
+    }
+    .ticket-section h3 {
+        margin: 0 0 0.5rem 0;
+        color: #fff;
+    }
+    .ticket-section p {
+        margin: 0 0 1.25rem 0;
+        color: #cbd5e1;
+    }
+    .ticket-form {
+        display: grid;
+        gap: 0.75rem;
+    }
+    .ticket-form label {
+        font-weight: 600;
+        color: #e2e8f0;
+    }
+    .ticket-form input,
+    .ticket-form textarea {
+        width: 100%;
+        padding: 0.85rem 1rem;
+        border-radius: 10px;
+        border: 1px solid #243b55;
+        background: #0b1220;
+        color: #e2e8f0;
+    }
+    .ticket-form textarea { min-height: 140px; resize: vertical; }
+    .ticket-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+    .ticket-submit {
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        padding: 0.9rem 1.6rem;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: 700;
+        transition: var(--transition);
+    }
+    .ticket-submit:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+    .ticket-status {
+        font-size: 0.95rem;
+        color: #cbd5e1;
+    }
+    .ticket-status.success { color: #34d399; }
+    .ticket-status.error { color: #f87171; }
+    .ticket-locked {
+        padding: 1rem;
+        background: #0b1220;
+        border: 1px solid #243b55;
+        border-radius: 10px;
+        color: #e2e8f0;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+        .help-header h1 {
+            font-size: 2rem;
+        }
+
+        .help-page {
+            padding: 1.5rem 1rem;
+        }
+
+        .help-container {
+            padding: 0 1rem;
+        }
+
+        .quick-links-grid {
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        }
+    }
+
+    @media (max-width: 640px) {
+        .help-page {
+            padding: 1rem 0.75rem;
+        }
+
+        .help-header h1 {
+            font-size: 1.65rem;
+        }
+
+        .help-header p {
+            font-size: 1rem;
+        }
+
+        .search-input {
+            padding: 0.85rem 1rem 0.85rem 3rem;
+            font-size: 16px;
+        }
+
+        .search-icon {
+            left: 1rem;
+        }
+
+        .category-buttons {
+            gap: 0.5rem;
+        }
+
+        .category-btn {
+            padding: 0.5rem 1rem;
+            font-size: 0.8rem;
+        }
+
+        .article-item {
+            padding: 1.25rem;
+        }
+
+        .article-title {
+            font-size: 1rem;
+        }
+
+        .quick-link {
+            padding: 0.85rem;
+        }
+
+        .contact-card {
+            padding: 1.5rem;
+        }
+
+        .quick-links-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Accessibility */
+    .search-input:focus-visible,
+    .category-btn:focus-visible,
+    .article-btn:focus-visible,
+    .quick-link:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+    }
+
+    .article-item:focus-within {
+        border-color: var(--accent);
+    }
+
+    /* Loading State */
+    .loading {
+        animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    /* Error Message */
+    .error-message {
+        background: rgba(239, 68, 68, 0.1);
+        color: var(--error);
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+        border-left: 4px solid var(--error);
+        animation: shake 0.4s ease;
+    }
+
+    .error-message.hidden {
+        display: none;
+    }
+
+    /* Success Message */
+    .success-message {
+        background: rgba(16, 185, 129, 0.1);
+        color: var(--success);
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+        border-left: 4px solid var(--success);
+        animation: fadeIn 0.3s ease;
+    }
+
+    .success-message.hidden {
+        display: none;
+    }
+</style>
+
+<!-- Page Content -->
+<div class="help-page">
+    <div class="help-container">
+        <!-- Header -->
+        <div class="help-header">
+            <h1>Help Center</h1>
+            <p>Find answers, learn how to use eVoting, and get support</p>
+        </div>
+
+        <!-- Search Section -->
+        <div class="search-section">
+            <div class="search-wrapper">
+                <span class="search-icon">🔍</span>
+                <input 
+                    type="text" 
+                    class="search-input" 
+                    id="help-search" 
+                    placeholder="Search help articles, FAQs, guides..." 
+                    aria-label="Search help articles"
+                >
+            </div>
+            <div class="search-results-count" id="results-count"></div>
+        </div>
+
+        <!-- Category Filter -->
+        <div class="category-section">
+            <label class="category-label">Filter by Category</label>
+            <div class="category-buttons">
+                <button class="category-btn active" data-category="all">All Topics</button>
+                <button class="category-btn" data-category="getting-started">Getting Started</button>
+                <button class="category-btn" data-category="voting">Voting Process</button>
+                <button class="category-btn" data-category="account">Account & Security</button>
+                <button class="category-btn" data-category="technical">Technical Issues</button>
+                <button class="category-btn" data-category="faq">FAQ</button>
+            </div>
+        </div>
+
+        <!-- Content Layout -->
+        <div class="content-layout">
+            <!-- Articles Section -->
+            <div class="articles-section">
+                <ul class="articles-list" id="articles-list">
+                    <!-- Articles will be populated by JavaScript -->
+                </ul>
+                <div class="no-results hidden" id="no-results">
+                    <div class="no-results-icon">🔍</div>
+                    <h3>No Results Found</h3>
+                    <p>Try a different search term or browse all topics</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="quick-links-section">
+            <h3 class="section-title">Quick Links</h3>
+            <div class="quick-links-grid">
+                <a href="/faq/" class="quick-link" title="View FAQ page">
+                    <span class="quick-link-icon">❓</span>
+                    <span class="quick-link-text">FAQ</span>
+                </a>
+                <a href="/accounts/profile/settings/" class="quick-link" title="Manage account settings">
+                    <span class="quick-link-icon">⚙️</span>
+                    <span class="quick-link-text">Account Settings</span>
+                </a>
+                <a href="/verify-email/" class="quick-link" title="Verify email address">
+                    <span class="quick-link-icon">✉️</span>
+                    <span class="quick-link-text">Email Verification</span>
+                </a>
+                <a href="/accounts/dashboard/" class="quick-link" title="Go to dashboard">
+                    <span class="quick-link-icon">📊</span>
+                    <span class="quick-link-text">Dashboard</span>
+                </a>
+                <a href="/accounts/elections/" class="quick-link" title="View elections">
+                    <span class="quick-link-icon">🗳️</span>
+                    <span class="quick-link-text">Elections</span>
+                </a>
+                <a href="/accounts/contact/" class="quick-link" title="Contact support">
+                    <span class="quick-link-icon">📞</span>
+                    <span class="quick-link-text">Contact Us</span>
+                </a>
+            </div>
+
+            <!-- Contact Card -->
+            <div class="contact-card">
+                <h3>Still Need Help?</h3>
+                <p>Our support team is ready to assist you. Reach out anytime with questions or issues.</p>
+                <a href="/accounts/contact/" class="contact-btn">Contact Support</a>
+            </div>
+
+            <!-- Ticket creation -->
+            <div class="ticket-section" id="ticket-section">
+                <h3>Open a Support Ticket</h3>
+                <p>Tell us what you need and we’ll create a ticket for our support team. You can track responses under “My Tickets”.</p>
+                {% if request.user.is_authenticated %}
+                <form id="ticket-form" class="ticket-form" novalidate>
+                    <div>
+                        <label for="ticket-subject">Subject</label>
+                        <input id="ticket-subject" name="subject" type="text" placeholder="Short summary" maxlength="120" required />
+                    </div>
+                    <div>
+                        <label for="ticket-description">Describe the issue</label>
+                        <textarea id="ticket-description" name="description" placeholder="Include steps to reproduce, expected vs actual behavior, and any screenshots/IDs." required></textarea>
+                    </div>
+                    <div class="ticket-actions">
+                        <div class="ticket-status" id="ticket-status" aria-live="polite"></div>
+                        <button type="submit" class="ticket-submit" id="ticket-submit">Submit Ticket</button>
+                    </div>
+                </form>
+                {% else %}
+                <div class="ticket-locked">
+                    Please <a href="/accounts/login/" style="color:#34d399; font-weight:600;">sign in</a> to submit a support ticket.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript -->
+<script>
+    // ============================================================================
+    // HELP CENTER - MODERN JAVASCRIPT
+    // ============================================================================
+
+    // Configuration
+    const CONFIG = {
+        debounceDelay: 300,
+        animationDuration: 300,
+        minSearchChars: 1,
+    };
+
+    // Help Articles Database
+    const ARTICLES = [
+        // Getting Started
+        {
+            id: 1,
+            title: 'Welcome to University eVoting',
+            category: 'getting-started',
+            icon: '👋',
+            excerpt: 'Get started with the university eVoting system in just a few steps.',
+            content: `Our online voting system is designed to make elections quick, secure, and accessible. 
+            Follow these steps to get started:\n\n
+            1. Log in with your university credentials\n
+            2. Verify your email address\n
+            3. Navigate to active elections\n
+            4. Review candidates and proposals\n
+            5. Cast your vote securely\n\n
+            For detailed instructions, see the guides below or contact support.`,
+            views: 1250,
+            updated: '2 days ago',
+        },
+        {
+            id: 2,
+            title: 'System Requirements & Browser Support',
+            category: 'getting-started',
+            icon: '💻',
+            excerpt: 'Learn about the browsers and devices supported by our platform.',
+            content: `Supported Browsers:\n
+            • Chrome 90+\n
+            • Firefox 88+\n
+            • Safari 14+\n
+            • Edge 90+\n\n
+            Supported Devices:\n
+            • Desktop/Laptop (Windows, Mac, Linux)\n
+            • Tablets (iPad, Android tablets)\n
+            • Mobile phones (iOS 14+, Android 10+)\n\n
+            Minimum Requirements:\n
+            • Internet connection: 2 Mbps or faster\n
+            • JavaScript enabled\n
+            • Cookies enabled (for session management)`,
+            views: 856,
+            updated: '1 week ago',
+        },
+        {
+            id: 3,
+            title: 'Creating Your Account',
+            category: 'getting-started',
+            icon: '📝',
+            excerpt: 'Step-by-step guide to setting up your eVoting account.',
+            content: `Setting Up Your Account:\n\n
+            1. Visit the login page\n
+            2. Click "Don't have an account? Sign up"\n
+            3. Enter your university email address\n
+            4. Create a strong password (min. 8 characters)\n
+            5. Verify your email by clicking the link sent\n
+            6. Complete your profile information\n\n
+            Password Tips:\n
+            • Use uppercase and lowercase letters\n
+            • Include numbers and special characters\n
+            • Avoid personal information\n
+            • Never share your password`,
+            views: 2100,
+            updated: '3 days ago',
+        },
+
+        // Voting Process
+        {
+            id: 4,
+            title: 'How to Vote in Elections',
+            category: 'voting',
+            icon: '🗳️',
+            excerpt: 'Complete guide to casting your vote safely and securely.',
+            content: `Step-by-Step Voting Guide:\n\n
+            1. Log in to your account\n
+            2. Go to "Elections" from the main menu\n
+            3. Select an active election\n
+            4. Review all candidates/proposals carefully\n
+            5. Select your choice(s) as specified\n
+            6. Verify your selections\n
+            7. Click "Cast Vote" to confirm\n
+            8. Your vote is recorded securely\n\n
+            Important:\n
+            • You can only vote once per election\n
+            • Votes are anonymous and secure\n
+            • You have until the election deadline to vote`,
+            views: 3450,
+            updated: '4 hours ago',
+        },
+        {
+            id: 5,
+            title: 'Viewing Live Election Updates',
+            category: 'voting',
+            icon: '📈',
+            excerpt: 'Monitor election progress and view real-time results.',
+            content: `Live Updates:\n
+            The Election Watch feature provides real-time information about ongoing elections.\n\n
+            Available Information:\n
+            • Current voting progress\n
+            • Candidate performance\n
+            • Voting statistics\n
+            • Time remaining\n
+            • Participation rates\n\n
+            Note: Detailed candidate vote counts are typically only available after voting closes.`,
+            views: 945,
+            updated: '2 hours ago',
+        },
+        {
+            id: 6,
+            title: 'Understanding Ballot Types',
+            category: 'voting',
+            icon: '📋',
+            excerpt: 'Learn about different voting formats and selection types.',
+            content: `Ballot Types:\n\n
+            Single Choice:\n
+            • Select one candidate or option\n
+            • Used for president, single positions\n\n
+            Multiple Choice:\n
+            • Select multiple candidates (up to specified limit)\n
+            • Used for council, committee seats\n\n
+            Ranked Choice:\n
+            • Rank candidates by preference\n
+            • Your ballot counts for highest-ranked available candidate\n\n
+            Yes/No Proposals:\n
+            • Voting for or against a specific proposal\n
+            • Used for constitutional changes, resolutions`,
+            views: 1678,
+            updated: '1 week ago',
+        },
+
+        // Account & Security
+        {
+            id: 7,
+            title: 'Email Verification - Why It\'s Important',
+            category: 'account',
+            icon: '✉️',
+            excerpt: 'Understand the role of email verification in securing your account.',
+            content: `Email Verification:\n
+            Email verification is a critical security measure that ensures:\n\n
+            • Only legitimate university members can vote\n
+            • Your account is properly authenticated\n
+            • Communication channels are established\n
+            • Lost accounts can be recovered\n\n
+            Verification Process:\n
+            1. You receive a verification email\n
+            2. Click the verification link\n
+            3. Your email is confirmed\n
+            4. You can now vote in elections\n\n
+            Didn't receive the email?\n
+            • Check spam/junk folder\n
+            • Wait a few minutes\n
+            • Request another verification email`,
+            views: 2234,
+            updated: '5 days ago',
+        },
+        {
+            id: 8,
+            title: 'Resetting Your Password',
+            category: 'account',
+            icon: '🔑',
+            excerpt: 'Instructions for recovering or changing your password.',
+            content: `Forgot Your Password?\n\n
+            1. Go to the login page\n
+            2. Click "Forgot Password?"\n
+            3. Enter your email address\n
+            4. Check your email for reset link\n
+            5. Click the link and create new password\n
+            6. Log in with new password\n\n
+            Password Reset Link Expires:\n
+            Links expire after 24 hours for security.\n\n
+            Strong Password Tips:\n
+            • Minimum 8 characters\n
+            • Mix of uppercase/lowercase\n
+            • Include numbers and symbols\n
+            • Avoid dictionary words\n
+            • Don't reuse old passwords`,
+            views: 3100,
+            updated: '2 weeks ago',
+        },
+        {
+            id: 9,
+            title: 'Account Security Best Practices',
+            category: 'account',
+            icon: '🔒',
+            excerpt: 'Keep your eVoting account safe with these security tips.',
+            content: `Security Best Practices:\n\n
+            1. Use Strong Passwords\n
+            • Change password every 90 days\n
+            • Never share password\n
+            • Don't use same password on multiple sites\n\n
+            2. Protect Your Device\n
+            • Keep OS and software updated\n
+            • Use antivirus software\n
+            • Enable firewall\n
+            • Use VPN on public networks\n\n
+            3. Secure Your Account\n
+            • Log out when finished\n
+            • Don't use public computers\n
+            • Review login activity\n
+            • Report suspicious activity\n\n
+            4. Email Security\n
+            • Keep email address current\n
+            • Verify authentication requests\n
+            • Review connected apps`,
+            views: 1892,
+            updated: '3 weeks ago',
+        },
+
+        // Technical Issues
+        {
+            id: 10,
+            title: 'Troubleshooting Login Issues',
+            category: 'technical',
+            icon: '⚠️',
+            excerpt: 'Solutions for common login problems.',
+            content: `Common Login Issues:\n\n
+            "Invalid Username or Password"\n
+            • Check caps lock\n
+            • Verify email spelling\n
+            • Try password reset\n
+            • Clear browser cookies\n\n
+            "Account Locked"\n
+            • Too many failed attempts\n
+            • Wait 30 minutes then try again\n
+            • Contact support if still locked\n\n
+            "Email Not Verified"\n
+            • Check confirmation email\n
+            • Request new verification link\n
+            • Check spam folder\n\n
+            "Page Not Loading"\n
+            • Clear browser cache\n
+            • Try different browser\n
+            • Check internet connection\n
+            • Disable browser extensions`,
+            views: 2567,
+            updated: '3 days ago',
+        },
+        {
+            id: 11,
+            title: 'Browser Cache and Cookies Explained',
+            category: 'technical',
+            icon: '🗑️',
+            excerpt: 'Understand and manage browser storage for optimal performance.',
+            content: `Browser Cache:\n
+            Stores website files to load pages faster.\n\n
+            How to Clear Cache:\n
+            • Chrome: Settings > Privacy > Clear browsing data\n
+            • Firefox: Preferences > Privacy > Clear Data\n
+            • Safari: Preferences > Privacy > Manage Website Data\n
+            • Edge: Settings > Privacy > Clear browsing data\n\n
+            Browser Cookies:\n
+            Store session information and preferences.\n\n
+            Enabling Cookies:\n
+            Required for login and voting functionality.\n
+            Enable in browser security settings.\n\n
+            Why Clear Cache/Cookies?\n
+            • Fixes loading errors\n
+            • Resolves login issues\n
+            • Improves performance\n
+            • Protects privacy on shared devices`,
+            views: 1456,
+            updated: '2 weeks ago',
+        },
+        {
+            id: 12,
+            title: 'Network and Connectivity Issues',
+            category: 'technical',
+            icon: '📡',
+            excerpt: 'Solutions for network and internet connection problems.',
+            content: `Slow Connection:\n
+            • Check internet speed (minimum 2 Mbps)\n
+            • Move closer to router\n
+            • Reduce background downloads\n
+            • Try wired connection\n\n
+            Frequent Disconnections:\n
+            • Restart router\n
+            • Check WiFi signal strength\n
+            • Move away from interference\n
+            • Contact ISP if persistent\n\n
+            Connection Timeout:\n
+            • Reduce number of open tabs\n
+            • Disable VPN temporarily\n
+            • Check firewall settings\n
+            • Wait and retry\n\n
+            Cannot Access Site:\n
+            • Check DNS settings\n
+            • Try different network\n
+            • Disable browser extensions\n
+            • Contact IT support`,
+            views: 987,
+            updated: '1 week ago',
+        },
+
+        // FAQ
+        {
+            id: 13,
+            title: 'Can I change my vote?',
+            category: 'faq',
+            icon: '❓',
+            excerpt: 'Information about modifying your vote after submission.',
+            content: `Vote Modification:\n
+            Most voting systems do NOT allow vote changes after submission.\n\n
+            Why?\n
+            • Maintains election integrity\n
+            • Prevents fraud\n
+            • Ensures anonymity\n
+            • Follows voting standards\n\n
+            Before Submitting:\n
+            • Review your selections carefully\n
+            • Verify all choices\n
+            • Confirm ballot details\n
+            • Double-check instructions\n\n
+            If Made a Mistake:\n
+            • Contact election officials immediately\n
+            • Explain the situation\n
+            • They may invalidate and reissue ballot\n
+            • Documentation required`,
+            views: 4120,
+            updated: 'Yesterday',
+        },
+        {
+            id: 14,
+            title: 'Are my votes really anonymous?',
+            category: 'faq',
+            icon: '❓',
+            excerpt: 'Understanding privacy and anonymity in the voting system.',
+            content: `Vote Anonymity:\n
+            YES - Your individual votes are completely anonymous.\n\n
+            How It Works:\n
+            • Your identity is authenticated for eligibility\n
+            • Your vote is encrypted immediately\n
+            • Vote is separated from your identity\n
+            • Results show only aggregate data\n
+            • No one can link votes to voters\n\n
+            Security Measures:\n
+            • End-to-end encryption\n
+            • Secure servers with firewall\n
+            • Regular security audits\n
+            • Compliance with election standards\n
+            • Multi-level access controls\n\n
+            Who Can See Results?\n
+            • Only aggregate/total results publicly visible\n
+            • Only authorized election officials\n
+            • Results contain no personal information`,
+            views: 3890,
+            updated: '4 days ago',
+        },
+        {
+            id: 15,
+            title: 'What if I miss the election deadline?',
+            category: 'faq',
+            icon: '❓',
+            excerpt: 'Options if you cannot vote before the election closes.',
+            content: `Missed Voting Deadline:\n
+            Unfortunately, you cannot vote after an election closes.\n\n
+            Why Strict Deadlines?\n
+            • Ensures fair election closure\n
+            • Allows timely result tabulation\n
+            • Prevents fraud or disputes\n
+            • Required by election regulations\n\n
+            What You Can Do:\n
+            1. Check election calendar for upcoming elections\n
+            2. Set reminders for election deadlines\n
+            3. Vote early when election opens\n
+            4. Contact election officials about extensions\n
+            5. Request voting accommodation if needed\n\n
+            Voting Tips:\n
+            • Don't wait until last minute\n
+            • Mark calendar with deadlines\n
+            • Vote as soon as possible\n
+            • Set multiple reminders`,
+            views: 2145,
+            updated: '1 week ago',
+        },
+    ];
+
+    // State Management
+    const state = {
+        currentCategory: 'all',
+        searchQuery: '',
+        expandedArticles: new Set(),
+        filteredArticles: [...ARTICLES],
+    };
+
+    // DOM Elements Cache
+    const elements = {
+        searchInput: document.getElementById('help-search'),
+        categoryButtons: document.querySelectorAll('.category-btn'),
+        articlesList: document.getElementById('articles-list'),
+        noResults: document.getElementById('no-results'),
+        resultsCount: document.getElementById('results-count'),
+    };
+
+    // ============================================================================
+    // UTILITY FUNCTIONS
+    // ============================================================================
+
+    function debounce(func, delay) {
+        let timeoutId;
+        return function(...args) {
+            clearTimeout(timeoutId);
+            timeoutId = setTimeout(() => func(...args), delay);
+        };
+    }
+
+    // ============================================================================
+    // FILTERING & SEARCHING
+    // ============================================================================
+
+    function filterArticles() {
+        const query = state.searchQuery.toLowerCase();
+        
+        state.filteredArticles = ARTICLES.filter(article => {
+            const matchesCategory = state.currentCategory === 'all' || 
+                                   article.category === state.currentCategory;
+            const matchesSearch = query === '' || 
+                                article.title.toLowerCase().includes(query) ||
+                                article.excerpt.toLowerCase().includes(query) ||
+                                article.content.toLowerCase().includes(query);
+            return matchesCategory && matchesSearch;
+        });
+
+        renderArticles();
+        updateResultsCount();
+    }
+
+    function updateResultsCount() {
+        const count = state.filteredArticles.length;
+        if (state.searchQuery.length > 0) {
+            elements.resultsCount.textContent = `Found ${count} result${count !== 1 ? 's' : ''}`;
+        } else {
+            elements.resultsCount.textContent = '';
+        }
+    }
+
+    // ============================================================================
+    // RENDERING
+    // ============================================================================
+
+    function renderArticles() {
+        elements.articlesList.innerHTML = '';
+        state.expandedArticles.clear();
+
+        if (state.filteredArticles.length === 0) {
+            elements.articlesList.style.display = 'none';
+            elements.noResults.classList.remove('hidden');
+            return;
+        }
+
+        elements.articlesList.style.display = '';
+        elements.noResults.classList.add('hidden');
+
+        state.filteredArticles.forEach((article, index) => {
+            const li = createArticleElement(article);
+            li.style.animation = `fadeIn 0.6s ease ${index * 0.05}s both`;
+            elements.articlesList.appendChild(li);
+        });
+
+        attachArticleListeners();
+    }
+
+    function createArticleElement(article) {
+        const li = document.createElement('li');
+        li.className = 'article-item';
+        li.dataset.id = article.id;
+
+        li.innerHTML = `
+            <div class="article-header">
+                <span class="article-icon">${article.icon}</span>
+                <div class="article-title-section">
+                    <h3 class="article-title">${escapeHtml(article.title)}</h3>
+                    <span class="article-category">${article.category.replace('-', ' ')}</span>
+                </div>
+                <span class="article-toggle">▼</span>
+            </div>
+            <p class="article-excerpt">${escapeHtml(article.excerpt)}</p>
+            <div class="article-content">${article.content.split('\n').join('<br>')}</div>
+            <div class="article-footer">
+                <span class="article-meta">
+                    👁️ ${article.views.toLocaleString()} views
+                </span>
+                <span class="article-meta">
+                    🕐 Updated ${article.updated}
+                </span>
+                <div class="article-action">
+                    <button class="article-btn secondary" onclick="copyArticleLink(${article.id})">
+                        📋 Copy Link
+                    </button>
+                    <button class="article-btn" onclick="helpfulArticle(${article.id})">
+                        👍 Helpful
+                    </button>
+                </div>
+            </div>
+        `;
+
+        return li;
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // ============================================================================
+    // EVENT HANDLERS
+    // ============================================================================
+
+    function handleSearch(event) {
+        state.searchQuery = event.target.value;
+        filterArticles();
+    }
+
+    function handleCategoryFilter(event) {
+        const btn = event.target;
+        elements.categoryButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.currentCategory = btn.dataset.category;
+        filterArticles();
+    }
+
+    function attachArticleListeners() {
+        const articles = document.querySelectorAll('.article-item');
+        articles.forEach(article => {
+            article.addEventListener('click', () => toggleArticle(article));
+            article.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    toggleArticle(article);
+                }
+            });
+        });
+    }
+
+    function toggleArticle(article) {
+        const id = article.dataset.id;
+        if (state.expandedArticles.has(id)) {
+            state.expandedArticles.delete(id);
+            article.classList.remove('expanded');
+        } else {
+            state.expandedArticles.add(id);
+            article.classList.add('expanded');
+        }
+    }
+
+    // ============================================================================
+    // PUBLIC API
+    // ============================================================================
+
+    window.copyArticleLink = function(articleId) {
+        const url = window.location.href.split('?')[0] + `?article=${articleId}`;
+        navigator.clipboard.writeText(url).then(() => {
+            showMessage('Link copied to clipboard!', 'success');
+        }).catch(() => {
+            showMessage('Failed to copy link', 'error');
+        });
+    };
+
+    window.helpfulArticle = function(articleId) {
+        showMessage('Thank you for your feedback!', 'success');
+    };
+
+    function showMessage(text, type) {
+        const div = document.createElement('div');
+        div.className = `${type}-message`;
+        div.textContent = text;
+        document.querySelector('.help-page').insertBefore(div, document.querySelector('.help-container'));
+        
+        setTimeout(() => {
+            div.classList.add('hidden');
+            setTimeout(() => div.remove(), 300);
+        }, 3000);
+    }
+
+    // ============================================================================
+    // SUPPORT TICKETS
+    // ============================================================================
+
+    function getCookie(name) {
+        const cookies = document.cookie ? document.cookie.split(';') : [];
+        for (let cookie of cookies) {
+            const [key, value] = cookie.trim().split('=');
+            if (key === name) return decodeURIComponent(value);
+        }
+        return null;
+    }
+
+    function wireTicketForm() {
+        const form = document.getElementById('ticket-form');
+        if (!form) return;
+        const statusEl = document.getElementById('ticket-status');
+        const submitBtn = document.getElementById('ticket-submit');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const subject = (document.getElementById('ticket-subject').value || '').trim();
+            const description = (document.getElementById('ticket-description').value || '').trim();
+            if (subject.length < 4 || description.length < 10) {
+                statusEl.textContent = 'Please enter a subject and at least 10 characters describing the issue.';
+                statusEl.className = 'ticket-status error';
+                return;
+            }
+
+            submitBtn.disabled = true;
+            statusEl.textContent = 'Submitting ticket...';
+            statusEl.className = 'ticket-status';
+            try {
+                const resp = await fetch('/api/ai/support/tickets', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken') || ''
+                    },
+                    body: JSON.stringify({ subject, description })
+                });
+                const data = await resp.json().catch(() => ({}));
+                if (resp.ok && data.ticket_id) {
+                    statusEl.textContent = `Ticket created: ${data.ticket_id}`;
+                    statusEl.className = 'ticket-status success';
+                    form.reset();
+                } else if (resp.status === 401) {
+                    statusEl.textContent = 'Please sign in to submit a ticket.';
+                    statusEl.className = 'ticket-status error';
+                } else {
+                    statusEl.textContent = data.detail || 'Unable to create ticket. Please try again.';
+                    statusEl.className = 'ticket-status error';
+                }
+            } catch (err) {
+                statusEl.textContent = 'Network error. Please try again.';
+                statusEl.className = 'ticket-status error';
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+    }
+
+    // ============================================================================
+    // INITIALIZATION
+    // ============================================================================
+
+    function initializeHelpCenter() {
+        elements.searchInput.addEventListener('input', debounce(handleSearch, CONFIG.debounceDelay));
+        elements.categoryButtons.forEach(btn => {
+            btn.addEventListener('click', handleCategoryFilter);
+        });
+
+        renderArticles();
+        wireTicketForm();
+        console.log('✓ Help Center initialized successfully');
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initializeHelpCenter);
+    } else {
+        initializeHelpCenter();
+    }
+</script>
+
+{% endblock %}

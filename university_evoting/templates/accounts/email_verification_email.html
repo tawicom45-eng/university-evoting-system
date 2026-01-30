@@ -1,0 +1,931 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Email Verification - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #0f172a;
+        --accent: #10b981;
+        --secondary: #0891b2;
+        --light: #f8fafc;
+        --border: #e2e8f0;
+        --text: #1e293b;
+        --text-light: #64748b;
+        --shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+        --warning: #f59e0b;
+        --danger: #ef4444;
+        --success: #10b981;
+        --transition: all 0.3s ease;
+    }
+    
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    
+    body {
+        background: linear-gradient(135deg, var(--light) 0%, #e4edf5 100%);
+        min-height: 100vh;
+        padding: 20px;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    }
+    
+    .container {
+        max-width: 500px;
+        margin: 0 auto;
+    }
+    
+    .verification-card {
+        background: white;
+        border-radius: 16px;
+        padding: 40px;
+        box-shadow: var(--shadow);
+        animation: slideUp 0.5s ease-out;
+    }
+    
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .verification-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+    
+    .verification-icon {
+        width: 80px;
+        height: 80px;
+        background: rgba(16, 185, 129, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        font-size: 40px;
+        color: var(--accent);
+    }
+    
+    .verification-header h1 {
+        font-size: 28px;
+        color: var(--primary);
+        margin-bottom: 10px;
+    }
+    
+    .verification-header p {
+        color: var(--text-light);
+        font-size: 15px;
+        line-height: 1.6;
+    }
+    
+    .email-display {
+        background: var(--light);
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin-top: 15px;
+        text-align: center;
+        font-weight: 600;
+        color: var(--accent);
+        word-break: break-all;
+    }
+    
+    .step-indicator {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 35px;
+        position: relative;
+    }
+    
+    .step-indicator::before {
+        content: '';
+        position: absolute;
+        top: 20px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--border);
+        z-index: 0;
+    }
+    
+    .step {
+        flex: 1;
+        text-align: center;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .step-number {
+        width: 40px;
+        height: 40px;
+        background: var(--border);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 8px;
+        font-weight: 700;
+        color: var(--text-light);
+        font-size: 14px;
+        transition: var(--transition);
+    }
+    
+    .step.active .step-number {
+        background: var(--accent);
+        color: white;
+        box-shadow: 0 0 0 8px rgba(16, 185, 129, 0.1);
+    }
+    
+    .step-label {
+        font-size: 12px;
+        color: var(--text-light);
+        font-weight: 600;
+    }
+    
+    .form-group {
+        margin-bottom: 25px;
+    }
+    
+    .form-label {
+        display: block;
+        font-weight: 600;
+        color: var(--primary);
+        margin-bottom: 10px;
+        font-size: 14px;
+    }
+    
+    .code-inputs {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+    }
+    
+    .code-input {
+        width: 50px;
+        height: 50px;
+        text-align: center;
+        font-size: 24px;
+        font-weight: 700;
+        border: 2px solid var(--border);
+        border-radius: 8px;
+        background: var(--light);
+        color: var(--primary);
+        transition: var(--transition);
+        cursor: text;
+    }
+    
+    .code-input:hover {
+        border-color: var(--accent);
+    }
+    
+    .code-input:focus {
+        outline: none;
+        border-color: var(--accent);
+        background: white;
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+    }
+    
+    .code-input.filled {
+        border-color: var(--accent);
+        background: rgba(16, 185, 129, 0.05);
+    }
+    
+    .code-input.error {
+        border-color: var(--danger);
+        background: rgba(239, 68, 68, 0.05);
+    }
+    
+    .alternative-input {
+        display: none;
+        margin-top: 15px;
+    }
+    
+    .alternative-input.show {
+        display: block;
+    }
+    
+    .form-input {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid var(--border);
+        border-radius: 8px;
+        font-size: 14px;
+        background: var(--light);
+        color: var(--primary);
+        transition: var(--transition);
+    }
+    
+    .form-input:hover {
+        border-color: var(--secondary);
+    }
+    
+    .form-input:focus {
+        outline: none;
+        border-color: var(--accent);
+        background: white;
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+    }
+    
+    .button-group {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+    
+    .btn {
+        flex: 1;
+        padding: 12px 20px;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: var(--transition);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+    
+    .btn-primary {
+        background: var(--accent);
+        color: white;
+        flex: 2;
+    }
+    
+    .btn-primary:hover {
+        background: #059669;
+        transform: translateY(-2px);
+    }
+    
+    .btn-primary:disabled {
+        background: #d1d5db;
+        cursor: not-allowed;
+        transform: none;
+    }
+    
+    .btn-secondary {
+        background: white;
+        color: var(--accent);
+        border: 2px solid var(--border);
+    }
+    
+    .btn-secondary:hover {
+        background: var(--light);
+        border-color: var(--accent);
+    }
+    
+    .resend-timer {
+        text-align: center;
+        color: var(--text-light);
+        font-size: 14px;
+        margin: 15px 0;
+    }
+    
+    .resend-link {
+        color: var(--accent);
+        text-decoration: none;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+    }
+    
+    .resend-link:hover {
+        text-decoration: underline;
+    }
+    
+    .resend-link.disabled {
+        color: #d1d5db;
+        cursor: not-allowed;
+        text-decoration: none;
+    }
+    
+    .alert {
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        display: none;
+        animation: slideDown 0.3s ease-out;
+    }
+    
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .alert.show {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    
+    .alert-success {
+        background: rgba(16, 185, 129, 0.1);
+        border: 1px solid var(--success);
+        color: #047857;
+    }
+    
+    .alert-error {
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid var(--danger);
+        color: #991b1b;
+    }
+    
+    .alert-warning {
+        background: rgba(245, 158, 11, 0.1);
+        border: 1px solid var(--warning);
+        color: #92400e;
+    }
+    
+    .alert-info {
+        background: rgba(8, 145, 178, 0.1);
+        border: 1px solid var(--secondary);
+        color: #0c4a6e;
+    }
+    
+    .alert-icon {
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+    
+    .loading {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 3px solid rgba(16, 185, 129, 0.2);
+        border-top: 3px solid var(--accent);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    
+    .divider {
+        display: flex;
+        align-items: center;
+        margin: 25px 0;
+        color: var(--text-light);
+        font-size: 13px;
+    }
+    
+    .divider::before,
+    .divider::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+    }
+    
+    .divider span {
+        padding: 0 10px;
+    }
+    
+    .footer-link {
+        text-align: center;
+        padding: 15px;
+        border-top: 1px solid var(--border);
+        margin-top: 25px;
+    }
+    
+    .footer-link a {
+        color: var(--accent);
+        text-decoration: none;
+        font-weight: 600;
+        transition: var(--transition);
+    }
+    
+    .footer-link a:hover {
+        text-decoration: underline;
+    }
+    
+    @media (max-width: 480px) {
+        .verification-card {
+            padding: 30px 20px;
+        }
+        
+        .verification-header h1 {
+            font-size: 24px;
+        }
+        
+        .step-indicator {
+            margin-bottom: 25px;
+        }
+        
+        .code-input {
+            width: 45px;
+            height: 45px;
+            font-size: 20px;
+        }
+        
+        .button-group {
+            flex-direction: column;
+        }
+        
+        .btn-primary {
+            flex: 1;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container" data-page="email_verification">
+    <div class="verification-card">
+        <!-- Header -->
+        <div class="verification-header">
+            <div class="verification-icon">
+                <i class="fas fa-envelope-circle-check"></i>
+            </div>
+            <h1>Verify Your Email</h1>
+            <p>We've sent a verification code to your email address. Please enter the code below to complete your account setup.</p>
+            <div class="email-display" id="emailDisplay">
+                {{ email|default:"your@email.com" }}
+            </div>
+        </div>
+        
+        <!-- Step Indicator -->
+        <div class="step-indicator">
+            <div class="step active">
+                <div class="step-number">1</div>
+                <div class="step-label">Enter Code</div>
+            </div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-label">Verify</div>
+            </div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-label">Complete</div>
+            </div>
+        </div>
+        
+        <!-- Alerts -->
+        <div id="successAlert" class="alert alert-success">
+            <div class="alert-icon">✓</div>
+            <div id="successMessage"></div>
+        </div>
+        
+        <div id="errorAlert" class="alert alert-error">
+            <div class="alert-icon">✕</div>
+            <div id="errorMessage"></div>
+        </div>
+        
+        <div id="warningAlert" class="alert alert-warning">
+            <div class="alert-icon">!</div>
+            <div id="warningMessage"></div>
+        </div>
+        
+        <div id="infoAlert" class="alert alert-info">
+            <div class="alert-icon">ℹ</div>
+            <div id="infoMessage"></div>
+        </div>
+        
+        <!-- Form -->
+        <form id="verificationForm">
+            {% csrf_token %}
+            
+            <!-- Code Entry -->
+            <div class="form-group">
+                <label class="form-label">Enter Verification Code</label>
+                <div class="code-inputs" id="codeInputs">
+                    <input type="text" class="code-input" id="code1" maxlength="1" inputmode="numeric" aria-label="Code digit 1">
+                    <input type="text" class="code-input" id="code2" maxlength="1" inputmode="numeric" aria-label="Code digit 2">
+                    <input type="text" class="code-input" id="code3" maxlength="1" inputmode="numeric" aria-label="Code digit 3">
+                    <input type="text" class="code-input" id="code4" maxlength="1" inputmode="numeric" aria-label="Code digit 4">
+                    <input type="text" class="code-input" id="code5" maxlength="1" inputmode="numeric" aria-label="Code digit 5">
+                    <input type="text" class="code-input" id="code6" maxlength="1" inputmode="numeric" aria-label="Code digit 6">
+                </div>
+                
+                <!-- Alternative: Paste Code -->
+                <div class="alternative-input" id="alternativeInput">
+                    <input type="text" class="form-input" id="codePaste" placeholder="Or paste the full code here..." maxlength="6" inputmode="numeric" aria-label="Full verification code">
+                </div>
+            </div>
+            
+            <!-- Buttons -->
+            <div class="button-group">
+                <button type="submit" class="btn btn-primary" id="verifyBtn">
+                    <span id="verifyBtnText">Verify Email</span>
+                </button>
+                <button type="button" class="btn btn-secondary" id="togglePasteBtn" title="Use paste mode">
+                    <i class="fas fa-paste"></i>
+                </button>
+            </div>
+            
+            <!-- Resend Timer -->
+            <div class="resend-timer" id="resendContainer">
+                Didn't receive the code? 
+                <span id="countdownText" style="display: none;">
+                    Resend in <strong id="countdown">60</strong>s
+                </span>
+                <a href="javascript:void(0)" class="resend-link disabled" id="resendLink" style="display: none;">
+                    Resend Code
+                </a>
+            </div>
+            
+            <!-- Divider -->
+            <div class="divider">
+                <span>or</span>
+            </div>
+            
+            <!-- Alternative Methods -->
+            <div class="form-group">
+                <label class="form-label">Alternative Methods</label>
+                <button type="button" class="btn btn-secondary" id="changeEmailBtn" style="width: 100%;">
+                    <i class="fas fa-envelope"></i> Change Email
+                </button>
+            </div>
+        </form>
+        
+        <!-- Footer -->
+        <div class="footer-link">
+            <a href="{% url 'login' %}">
+                <i class="fas fa-arrow-left"></i> Back to Login
+            </a>
+            &nbsp; | &nbsp;
+            <a href="{% url 'accounts:faq' %}" data-support-link="faq">
+                <i class="fas fa-question-circle"></i> FAQ
+            </a>
+            &nbsp; | &nbsp;
+            <a href="{% url 'accounts:account_settings' %}" data-support-link="settings">
+                <i class="fas fa-cog"></i> Settings
+            </a>
+        </div>
+        
+        <!-- Support Info Box -->
+        <div style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(8, 145, 178, 0.1)); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-top: 20px; font-size: 13px;">
+            <div style="color: var(--primary); font-weight: 600; margin-bottom: 10px;">
+                <i class="fas fa-headset" style="color: var(--accent); margin-right: 8px;"></i> Need Help?
+            </div>
+            <p style="color: var(--text-light); margin-bottom: 10px;">
+                Can't find your verification code? Check your spam folder or
+                <a href="mailto:support@evoting.edu" style="color: var(--secondary); font-weight: 600; text-decoration: none;">contact support</a>.
+            </p>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <a href="{% url 'accounts:faq' %}" style="padding: 6px 10px; background: var(--accent); color: white; border-radius: 6px; text-decoration: none; font-size: 12px; font-weight: 600;">
+                    <i class="fas fa-book"></i> Read FAQ
+                </a>
+                <a href="https://status.evoting.edu" target="_blank" style="padding: 6px 10px; border: 1px solid var(--border); background: white; color: var(--secondary); border-radius: 6px; text-decoration: none; font-size: 12px; font-weight: 600;">
+                    <i class="fas fa-heartbeat"></i> System Status
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ============ Configuration ============
+    const VERIFY_API = '{{ api_verify_email|default:"/api/auth/verify-email/" }}';
+    const RESEND_API = '{{ api_resend_email|default:"/api/auth/resend-verification/" }}';
+    const CSRF_TOKEN = getCookie('csrftoken');
+    const USER_EMAIL = '{{ email|default:"" }}';
+    
+    let resendCountdown = 60;
+    let countdownInterval = null;
+    let usePasteMode = false;
+    
+    // ============ Utility Functions ============
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    
+    function showAlert(type, message, icon = null) {
+        const alertTypes = {
+            'success': { element: 'successAlert', messageId: 'successMessage', icon: '✓' },
+            'error': { element: 'errorAlert', messageId: 'errorMessage', icon: '✕' },
+            'warning': { element: 'warningAlert', messageId: 'warningMessage', icon: '!' },
+            'info': { element: 'infoAlert', messageId: 'infoMessage', icon: 'ℹ' }
+        };
+        
+        const config = alertTypes[type];
+        if (!config) return;
+        
+        // Hide all alerts
+        Object.values(alertTypes).forEach(cfg => {
+            document.getElementById(cfg.element).classList.remove('show');
+        });
+        
+        // Show selected alert
+        const alertEl = document.getElementById(config.element);
+        const messageEl = document.getElementById(config.messageId);
+        messageEl.textContent = message;
+        alertEl.classList.add('show');
+        
+        // Auto-hide after 5 seconds for non-error messages
+        if (type !== 'error') {
+            setTimeout(() => alertEl.classList.remove('show'), 5000);
+        }
+    }
+    
+    function hideAllAlerts() {
+        ['successAlert', 'errorAlert', 'warningAlert', 'infoAlert'].forEach(id => {
+            document.getElementById(id).classList.remove('show');
+        });
+    }
+    
+    // ============ Code Input Handling ============
+    function setupCodeInputs() {
+        const inputs = document.querySelectorAll('.code-input');
+        
+        inputs.forEach((input, index) => {
+            input.addEventListener('input', function(e) {
+                const value = this.value;
+                
+                // Only allow digits
+                if (!/^\d*$/.test(value)) {
+                    this.value = '';
+                    return;
+                }
+                
+                // Move to next input if digit entered
+                if (value && index < inputs.length - 1) {
+                    inputs[index + 1].focus();
+                    inputs[index + 1].select();
+                }
+                
+                // Update visual state
+                this.classList.toggle('filled', !!value);
+                
+                // Check if all filled
+                const allFilled = Array.from(inputs).every(inp => inp.value);
+                if (allFilled) {
+                    updateStepIndicator(2);
+                }
+            });
+            
+            // Handle backspace
+            input.addEventListener('keydown', function(e) {
+                if (e.key === 'Backspace' && !this.value && index > 0) {
+                    inputs[index - 1].focus();
+                    inputs[index - 1].select();
+                }
+            });
+            
+            // Handle paste
+            input.addEventListener('paste', function(e) {
+                e.preventDefault();
+                const pastedText = (e.clipboardData || window.clipboardData).getData('text');
+                const digits = pastedText.replace(/\D/g, '').slice(0, 6);
+                
+                if (digits.length === 6) {
+                    digits.split('').forEach((digit, i) => {
+                        if (inputs[i]) inputs[i].value = digit;
+                        inputs[i].classList.add('filled');
+                    });
+                    updateStepIndicator(2);
+                } else {
+                    showAlert('error', 'Please paste a 6-digit code');
+                }
+            });
+        });
+    }
+    
+    function getCode() {
+        const inputs = document.querySelectorAll('.code-input');
+        return Array.from(inputs).map(inp => inp.value).join('');
+    }
+    
+    function clearCode() {
+        document.querySelectorAll('.code-input').forEach(inp => {
+            inp.value = '';
+            inp.classList.remove('filled', 'error');
+        });
+    }
+    
+    function markCodeError() {
+        document.querySelectorAll('.code-input').forEach(inp => {
+            inp.classList.add('error');
+        });
+        setTimeout(() => {
+            document.querySelectorAll('.code-input').forEach(inp => {
+                inp.classList.remove('error');
+            });
+        }, 600);
+    }
+    
+    // ============ Paste Mode Toggle ============
+    document.getElementById('togglePasteBtn').addEventListener('click', function(e) {
+        e.preventDefault();
+        usePasteMode = !usePasteMode;
+        const altInput = document.getElementById('alternativeInput');
+        altInput.classList.toggle('show');
+        
+        if (usePasteMode) {
+            document.getElementById('codePaste').focus();
+        } else {
+            document.getElementById('code1').focus();
+        }
+    });
+    
+    // Handle paste input mode
+    document.getElementById('codePaste').addEventListener('input', function(e) {
+        const value = this.value.replace(/\D/g, '').slice(0, 6);
+        this.value = value;
+        
+        if (value.length === 6) {
+            updateStepIndicator(2);
+        }
+    });
+    
+    // ============ Form Submission ============
+    document.getElementById('verificationForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const code = usePasteMode 
+            ? document.getElementById('codePaste').value 
+            : getCode();
+        
+        if (!code || code.length !== 6) {
+            showAlert('error', 'Please enter a 6-digit verification code');
+            markCodeError();
+            return;
+        }
+        
+        const verifyBtn = document.getElementById('verifyBtn');
+        const verifyBtnText = document.getElementById('verifyBtnText');
+        const originalText = verifyBtnText.textContent;
+        
+        verifyBtn.disabled = true;
+        verifyBtnText.innerHTML = '<span class="loading"></span>';
+        
+        try {
+            const response = await fetch(VERIFY_API, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': CSRF_TOKEN
+                },
+                credentials: 'same-origin',
+                body: JSON.stringify({
+                    email: USER_EMAIL,
+                    code: code
+                })
+            });
+            
+            const data = await response.json();
+            
+            if (response.ok) {
+                showAlert('success', 'Email verified successfully! Redirecting...');
+                updateStepIndicator(3);
+                
+                // Redirect after success
+                setTimeout(() => {
+                    window.location.href = data.redirect_url || '{% url 'accounts:voting-home' %}';
+                }, 1500);
+            } else {
+                const errorMsg = data.detail || data.error || 'Verification failed. Please try again.';
+                showAlert('error', errorMsg);
+                markCodeError();
+            }
+        } catch (error) {
+            console.error('Verification error:', error);
+            showAlert('error', 'Network error. Please check your connection and try again.');
+            markCodeError();
+        } finally {
+            verifyBtn.disabled = false;
+            verifyBtnText.textContent = originalText;
+        }
+    });
+    
+    // ============ Resend Code ============
+    function startResendCountdown() {
+        resendCountdown = 60;
+        const resendLink = document.getElementById('resendLink');
+        const countdownText = document.getElementById('countdownText');
+        const countdown = document.getElementById('countdown');
+        
+        resendLink.style.display = 'none';
+        countdownText.style.display = 'inline';
+        resendLink.classList.add('disabled');
+        
+        countdownInterval = setInterval(() => {
+            resendCountdown--;
+            countdown.textContent = resendCountdown;
+            
+            if (resendCountdown <= 0) {
+                clearInterval(countdownInterval);
+                countdownText.style.display = 'none';
+                resendLink.style.display = 'inline';
+                resendLink.classList.remove('disabled');
+            }
+        }, 1000);
+    }
+    
+    document.getElementById('resendLink').addEventListener('click', async function(e) {
+        e.preventDefault();
+        
+        if (resendCountdown > 0) return;
+        
+        this.textContent = 'Sending...';
+        this.style.pointerEvents = 'none';
+        
+        try {
+            const response = await fetch(RESEND_API, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': CSRF_TOKEN
+                },
+                credentials: 'same-origin',
+                body: JSON.stringify({ email: USER_EMAIL })
+            });
+            
+            const data = await response.json();
+            
+            if (response.ok) {
+                showAlert('success', 'Verification code resent! Check your email.');
+                clearCode();
+                startResendCountdown();
+            } else {
+                showAlert('error', data.detail || 'Failed to resend code. Please try again.');
+                this.textContent = 'Resend Code';
+                this.style.pointerEvents = 'auto';
+            }
+        } catch (error) {
+            console.error('Resend error:', error);
+            showAlert('error', 'Network error. Please try again.');
+            this.textContent = 'Resend Code';
+            this.style.pointerEvents = 'auto';
+        }
+    });
+    
+    // ============ Change Email ============
+    document.getElementById('changeEmailBtn').addEventListener('click', function(e) {
+        e.preventDefault();
+        window.location.href = '{% url "login" %}';
+    });
+    
+    // ============ Step Indicator ============
+    function updateStepIndicator(step) {
+        const steps = document.querySelectorAll('.step');
+        steps.forEach((el, index) => {
+            el.classList.toggle('active', index + 1 <= step);
+        });
+    }
+    
+    // ============ Navigation Links ============
+    document.addEventListener('DOMContentLoaded', () => {
+        // Support links tracking
+        const supportLinks = document.querySelectorAll('a[data-support-link]');
+        supportLinks.forEach(link => {
+            link.addEventListener('click', function() {
+                const target = this.getAttribute('data-support-link');
+                console.log('Support link clicked:', target);
+            });
+        });
+    });
+    
+    // ============ Initialization ============
+    window.addEventListener('DOMContentLoaded', () => {
+        setupCodeInputs();
+        startResendCountdown();
+        
+        // Focus first input
+        document.getElementById('code1').focus();
+        
+        // Show info message
+        showAlert('info', `Verification code sent to ${USER_EMAIL}`);
+    });
+    
+    // ============ Keyboard Shortcuts ============
+    document.addEventListener('keydown', function(e) {
+        // Enter to submit
+        if (e.key === 'Enter' && e.ctrlKey) {
+            document.getElementById('verificationForm').dispatchEvent(new Event('submit'));
+        }
+        
+        // ESC to go back
+        if (e.key === 'Escape') {
+            window.history.back();
+        }
+    });
+</script>
+
+{% endblock %}

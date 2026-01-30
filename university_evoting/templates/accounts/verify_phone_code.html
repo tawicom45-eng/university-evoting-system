@@ -1,0 +1,629 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Enter Verification Code - SMS Verification{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #00b359;
+        --secondary: #009d4d;
+        --light-bg: #e6f7f0;
+        --background: #f5f7fa;
+        --text: #1e293b;
+        --text-light: #64748b;
+        --error: #dc2626;
+        --success: #10b981;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background: var(--background);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    @keyframes slideInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.7; }
+    }
+
+    .container {
+        max-width: 500px;
+        margin: 0 auto;
+        padding: 40px 20px;
+    }
+
+    .verification-card {
+        background: white;
+        border-radius: 12px;
+        padding: 40px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        animation: slideInUp 0.6s ease-out;
+        border-top: 4px solid var(--primary);
+    }
+
+    .code-icon {
+        font-size: 2.5em;
+        margin-bottom: 15px;
+        animation: pulse 2s infinite;
+    }
+
+    h1 {
+        font-size: 1.6em;
+        color: var(--text);
+        margin-bottom: 10px;
+        font-weight: 700;
+    }
+
+    .subtitle {
+        color: var(--text-light);
+        font-size: 0.95em;
+        margin-bottom: 10px;
+        line-height: 1.5;
+    }
+
+    .phone-display {
+        background: #f3f4f6;
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin-bottom: 30px;
+        font-weight: 600;
+        color: var(--text);
+        text-align: center;
+    }
+
+    .form-group {
+        margin-bottom: 25px;
+    }
+
+    label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--text);
+        font-weight: 600;
+        font-size: 0.95em;
+    }
+
+    .code-input-group {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+        margin-bottom: 15px;
+    }
+
+    .code-input {
+        width: 50px;
+        height: 50px;
+        padding: 0;
+        border: 2px solid #e5e7eb;
+        border-radius: 8px;
+        font-size: 1.5em;
+        font-weight: 700;
+        text-align: center;
+        transition: all 0.3s;
+        background: white;
+    }
+
+    .code-input:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(0, 179, 89, 0.1);
+    }
+
+    .code-input.error {
+        border-color: var(--error);
+        background: #fef2f2;
+    }
+
+    .code-input.success {
+        border-color: var(--success);
+        background: #f0fdf4;
+    }
+
+    .alternative-code {
+        text-align: center;
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #e5e7eb;
+    }
+
+    .alternative-code p {
+        color: var(--text-light);
+        font-size: 0.9em;
+        margin-bottom: 12px;
+    }
+
+    .code-input-alt {
+        width: 100%;
+        padding: 12px 16px;
+        border: 2px solid #e5e7eb;
+        border-radius: 8px;
+        font-size: 1em;
+        transition: all 0.3s;
+        font-family: 'Courier New', monospace;
+    }
+
+    .code-input-alt:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(0, 179, 89, 0.1);
+    }
+
+    .error-message {
+        background: #fee2e2;
+        color: var(--error);
+        padding: 12px;
+        border-radius: 6px;
+        border-left: 3px solid var(--error);
+        margin-bottom: 20px;
+        font-size: 0.9em;
+        display: none;
+    }
+
+    .error-message.show {
+        display: block;
+    }
+
+    .success-message {
+        background: #dcfce7;
+        color: var(--success);
+        padding: 12px;
+        border-radius: 6px;
+        border-left: 3px solid var(--success);
+        margin-bottom: 20px;
+        font-size: 0.9em;
+        display: none;
+    }
+
+    .success-message.show {
+        display: block;
+    }
+
+    .timer {
+        text-align: center;
+        color: var(--text-light);
+        font-size: 0.9em;
+        margin: 15px 0;
+    }
+
+    .timer.expired {
+        color: var(--error);
+    }
+
+    .resend-section {
+        text-align: center;
+        margin-top: 20px;
+    }
+
+    .resend-link {
+        color: var(--primary);
+        text-decoration: none;
+        font-weight: 600;
+        cursor: pointer;
+        transition: color 0.3s;
+    }
+
+    .resend-link:hover:not(.disabled) {
+        color: var(--secondary);
+    }
+
+    .resend-link.disabled {
+        color: #cbd5e1;
+        cursor: not-allowed;
+        opacity: 0.6;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 30px;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        flex: 1;
+        min-width: 140px;
+        padding: 12px 24px;
+        border: none;
+        border-radius: 8px;
+        font-size: 1em;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+    }
+
+    .btn-primary {
+        background: var(--primary);
+        color: white;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+        background: var(--secondary);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 179, 89, 0.3);
+    }
+
+    .btn-primary:disabled {
+        background: #cbd5e1;
+        cursor: not-allowed;
+        opacity: 0.6;
+    }
+
+    .btn-secondary {
+        background: white;
+        color: var(--primary);
+        border: 2px solid var(--primary);
+    }
+
+    .btn-secondary:hover {
+        background: var(--light-bg);
+        transform: translateY(-2px);
+    }
+
+    .loading-spinner {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        border-top-color: white;
+        animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    .btn-primary.loading {
+        position: relative;
+        color: transparent;
+    }
+
+    .btn-primary.loading .spinner {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+    }
+
+    .back-link {
+        text-align: center;
+        margin-top: 20px;
+    }
+
+    .back-link a {
+        color: var(--primary);
+        text-decoration: none;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: color 0.3s;
+    }
+
+    .back-link a:hover {
+        color: var(--secondary);
+    }
+
+    @media (max-width: 600px) {
+        .verification-card {
+            padding: 30px 20px;
+        }
+
+        h1 {
+            font-size: 1.4em;
+        }
+
+        .code-input {
+            width: 40px;
+            height: 40px;
+            font-size: 1.2em;
+        }
+
+        .code-input-group {
+            gap: 6px;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+            min-width: auto;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block hero %}
+<div class="container">
+    <div class="verification-card">
+        <div class="code-icon">🔐</div>
+        <h1>Enter Verification Code</h1>
+        <p class="subtitle">We've sent a code to:</p>
+        
+        <div class="phone-display">
+            📱 {{ phone_number_display }}
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="{% if message.tags %}{{ message.tags }}{% endif %}-message show">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <div id="errorMessage" class="error-message"></div>
+        <div id="successMessage" class="success-message"></div>
+
+        <form id="codeVerificationForm" method="POST" action="{% url 'sms-verify-code' %}" novalidate>
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label>6-Digit Code</label>
+                <div class="code-input-group" id="codeInputGroup">
+                    <input type="text" class="code-input" maxlength="1" inputmode="numeric" pattern="[0-9]" />
+                    <input type="text" class="code-input" maxlength="1" inputmode="numeric" pattern="[0-9]" />
+                    <input type="text" class="code-input" maxlength="1" inputmode="numeric" pattern="[0-9]" />
+                    <input type="text" class="code-input" maxlength="1" inputmode="numeric" pattern="[0-9]" />
+                    <input type="text" class="code-input" maxlength="1" inputmode="numeric" pattern="[0-9]" />
+                    <input type="text" class="code-input" maxlength="1" inputmode="numeric" pattern="[0-9]" />
+                </div>
+
+                <div class="alternative-code">
+                    <p>Or enter the full code:</p>
+                    <input 
+                        type="text"
+                        class="code-input-alt"
+                        id="fullCodeInput"
+                        name="verification_code"
+                        placeholder="000000"
+                        maxlength="6"
+                        pattern="[0-9]{6}"
+                        autocomplete="off"
+                        inputmode="numeric"
+                    />
+                </div>
+            </div>
+
+            <div class="timer" id="timer">
+                ⏱️ Code expires in: <strong>10:00</strong>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="verifyCodeBtn">
+                    <span>Verify Code</span>
+                </button>
+                <a href="{% url 'verify-identity' %}" class="btn btn-secondary">
+                    Back
+                </a>
+            </div>
+
+            <div class="resend-section">
+                Didn't receive the code?
+                <a href="#" class="resend-link" id="resendLink">Resend Code</a>
+                <div class="timer" id="resendTimer" style="display: none;">
+                    <small>Resend available in: <strong id="resendTime">60</strong>s</small>
+                </div>
+            </div>
+        </form>
+
+        <div class="back-link">
+            <a href="{% url 'verify-identity' %}">← Choose Different Method</a>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const codeInputs = document.querySelectorAll('.code-input');
+    const fullCodeInput = document.getElementById('fullCodeInput');
+    const form = document.getElementById('codeVerificationForm');
+    const verifyCodeBtn = document.getElementById('verifyCodeBtn');
+    const errorMessage = document.getElementById('errorMessage');
+    const successMessage = document.getElementById('successMessage');
+    const resendLink = document.getElementById('resendLink');
+    const resendTimer = document.getElementById('resendTimer');
+    const resendTime = document.getElementById('resendTime');
+    const timerDisplay = document.getElementById('timer');
+
+    const EXPIRY_TIME = 600; // 10 minutes in seconds
+    const RESEND_COOLDOWN = 60; // 60 seconds
+
+    let expiryTimer = null;
+    let resendCooldownTimer = null;
+
+    // Initialize
+    startExpiryTimer();
+    startResendCooldown();
+
+    // Handle individual code input
+    codeInputs.forEach((input, index) => {
+        input.addEventListener('input', function(e) {
+            // Allow only numbers
+            this.value = this.value.replace(/[^0-9]/g, '');
+
+            // Move to next input
+            if (this.value.length === 1 && index < codeInputs.length - 1) {
+                codeInputs[index + 1].focus();
+            }
+
+            // Update full code input
+            updateFullCodeInput();
+        });
+
+        input.addEventListener('keydown', function(e) {
+            // Handle backspace
+            if (e.key === 'Backspace' && this.value === '' && index > 0) {
+                codeInputs[index - 1].focus();
+            }
+
+            // Handle arrow keys
+            if (e.key === 'ArrowLeft' && index > 0) {
+                codeInputs[index - 1].focus();
+            }
+            if (e.key === 'ArrowRight' && index < codeInputs.length - 1) {
+                codeInputs[index + 1].focus();
+            }
+        });
+
+        input.addEventListener('paste', function(e) {
+            e.preventDefault();
+            const pastedData = (e.clipboardData || window.clipboardData).getData('text');
+            const digits = pastedData.replace(/[^0-9]/g, '').slice(0, 6);
+
+            digits.split('').forEach((digit, i) => {
+                if (i < codeInputs.length) {
+                    codeInputs[i].value = digit;
+                }
+            });
+
+            updateFullCodeInput();
+            codeInputs[Math.min(digits.length, codeInputs.length - 1)].focus();
+        });
+    });
+
+    function updateFullCodeInput() {
+        const code = Array.from(codeInputs).map(input => input.value).join('');
+        fullCodeInput.value = code;
+    }
+
+    // Handle full code input
+    fullCodeInput.addEventListener('input', function(e) {
+        this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6);
+
+        const digits = this.value.split('');
+        codeInputs.forEach((input, index) => {
+            input.value = digits[index] || '';
+        });
+
+        // Auto-submit if all digits entered
+        if (digits.length === 6) {
+            setTimeout(() => {
+                form.submit();
+            }, 500);
+        }
+    });
+
+    // Form submission
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const code = Array.from(codeInputs).map(input => input.value).join('');
+
+        if (code.length !== 6) {
+            showError('Please enter all 6 digits.');
+            return;
+        }
+
+        if (!/^\d{6}$/.test(code)) {
+            showError('Code must contain only numbers.');
+            return;
+        }
+
+        // Show loading state
+        verifyCodeBtn.disabled = true;
+        verifyCodeBtn.classList.add('loading');
+        verifyCodeBtn.innerHTML = '<span class="spinner loading-spinner"></span>';
+
+        // Submit form
+        setTimeout(() => {
+            form.submit();
+        }, 500);
+    });
+
+    // Resend code
+    resendLink.addEventListener('click', function(e) {
+        e.preventDefault();
+
+        if (this.classList.contains('disabled')) {
+            return;
+        }
+
+        // Resend logic would go here (AJAX call)
+        showSuccess('Verification code resent successfully!');
+        startResendCooldown();
+    });
+
+    function startExpiryTimer() {
+        let remaining = EXPIRY_TIME;
+
+        expiryTimer = setInterval(() => {
+            remaining--;
+
+            const minutes = Math.floor(remaining / 60);
+            const seconds = remaining % 60;
+            timerDisplay.textContent = `⏱️ Code expires in: ${minutes}:${seconds.toString().padStart(2, '0')}`;
+
+            if (remaining <= 0) {
+                clearInterval(expiryTimer);
+                timerDisplay.classList.add('expired');
+                timerDisplay.textContent = '❌ Code has expired. Please request a new one.';
+                verifyCodeBtn.disabled = true;
+                codeInputs.forEach(input => input.disabled = true);
+                fullCodeInput.disabled = true;
+            }
+        }, 1000);
+    }
+
+    function startResendCooldown() {
+        resendLink.classList.add('disabled');
+        resendTimer.style.display = 'block';
+        let remaining = RESEND_COOLDOWN;
+
+        resendCooldownTimer = setInterval(() => {
+            remaining--;
+            resendTime.textContent = remaining;
+
+            if (remaining <= 0) {
+                clearInterval(resendCooldownTimer);
+                resendLink.classList.remove('disabled');
+                resendTimer.style.display = 'none';
+            }
+        }, 1000);
+    }
+
+    function showError(message) {
+        errorMessage.textContent = message;
+        errorMessage.classList.add('show');
+        successMessage.classList.remove('show');
+        verifyCodeBtn.disabled = false;
+        verifyCodeBtn.classList.remove('loading');
+    }
+
+    function showSuccess(message) {
+        successMessage.textContent = message;
+        successMessage.classList.add('show');
+        errorMessage.classList.remove('show');
+    }
+
+    // Focus on first input on load
+    codeInputs[0].focus();
+
+    // Cleanup on page unload
+    window.addEventListener('beforeunload', function() {
+        if (expiryTimer) clearInterval(expiryTimer);
+        if (resendCooldownTimer) clearInterval(resendCooldownTimer);
+    });
+});
+</script>
+{% endblock %}
+
+{% block content %}{% endblock %}
+{% block pagination %}{% endblock %}

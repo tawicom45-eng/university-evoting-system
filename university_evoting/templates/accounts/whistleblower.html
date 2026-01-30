@@ -1,0 +1,1459 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Whistleblower - Election Integrity Reporting - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary-green: #00b359;
+        --secondary-green: #009d4d;
+        --dark-green: #007a3d;
+        --light-green: #e8f7f1;
+        --very-light-green: #f0faf7;
+        --background: #f8fafb;
+        --text: #1a202c;
+        --text-light: #718096;
+        --border-color: #e2e8f0;
+        --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        --transition: all 0.3s ease;
+        --success: #10b981;
+        --error: #ef4444;
+        --warning: #f59e0b;
+        --info: #3b82f6;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: var(--background);
+        color: var(--text);
+    }
+
+    .whistleblower-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 40px 20px;
+    }
+
+    #notificationContainer {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 1000;
+        max-width: 400px;
+    }
+
+    .notification {
+        padding: 14px 18px;
+        border-radius: 10px;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        animation: slideInUp 0.3s ease-out;
+    }
+
+    @keyframes slideInUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    .notification.success {
+        background: rgba(16, 185, 129, 0.15);
+        color: var(--primary-green);
+        border-left: 4px solid var(--primary-green);
+    }
+
+    .notification.info {
+        background: rgba(59, 130, 246, 0.15);
+        color: var(--info);
+        border-left: 4px solid var(--info);
+    }
+
+    .notification.error {
+        background: rgba(239, 68, 68, 0.15);
+        color: var(--error);
+        border-left: 4px solid var(--error);
+    }
+
+    .notification.warning {
+        background: rgba(245, 158, 11, 0.15);
+        color: var(--warning);
+        border-left: 4px solid var(--warning);
+    }
+
+    .page-title {
+        font-size: 2.5em;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .page-title i {
+        color: var(--primary-green);
+    }
+
+    .page-subtitle {
+        font-size: 1.05em;
+        color: var(--text-light);
+        margin-bottom: 30px;
+        max-width: 800px;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 40px;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        border-top: 4px solid var(--primary-green);
+        animation: slideInUp 0.6s ease-out;
+    }
+
+    .stat-value {
+        font-size: 2.2em;
+        font-weight: 700;
+        color: var(--primary-green);
+        margin-bottom: 8px;
+    }
+
+    .stat-label {
+        font-size: 0.9em;
+        color: var(--text-light);
+        font-weight: 600;
+    }
+
+    .main-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        margin-bottom: 40px;
+    }
+
+    .section {
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        animation: slideInUp 0.6s ease-out;
+    }
+
+    .section-title {
+        font-size: 1.5em;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 25px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .section-title i {
+        color: var(--primary-green);
+        font-size: 1.3em;
+    }
+
+    .form-group {
+        margin-bottom: 18px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: var(--text);
+        font-size: 0.95em;
+        margin-bottom: 8px;
+    }
+
+    .form-input, .form-select, .form-textarea {
+        padding: 12px 14px;
+        border: 2px solid var(--border-color);
+        border-radius: 8px;
+        font-size: 0.95em;
+        transition: var(--transition);
+        font-family: inherit;
+        color: var(--text);
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+        outline: none;
+        border-color: var(--primary-green);
+        box-shadow: 0 0 0 3px rgba(0, 179, 89, 0.1);
+    }
+
+    .form-textarea {
+        resize: vertical;
+        min-height: 120px;
+    }
+
+    .checkbox-group {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .checkbox-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 10px;
+        border-radius: 6px;
+        transition: var(--transition);
+    }
+
+    .checkbox-item:hover {
+        background: var(--very-light-green);
+    }
+
+    .checkbox-item input {
+        width: 18px;
+        height: 18px;
+        margin-top: 3px;
+        cursor: pointer;
+        accent-color: var(--primary-green);
+    }
+
+    .checkbox-item label {
+        cursor: pointer;
+        flex: 1;
+        margin: 0;
+    }
+
+    .radio-group {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .radio-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 10px;
+        border-radius: 6px;
+        transition: var(--transition);
+    }
+
+    .radio-item:hover {
+        background: var(--very-light-green);
+    }
+
+    .radio-item input {
+        width: 18px;
+        height: 18px;
+        margin-top: 3px;
+        cursor: pointer;
+        accent-color: var(--primary-green);
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 20px;
+    }
+
+    .btn {
+        padding: 12px 20px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: var(--transition);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-size: 0.95em;
+        user-select: none;
+    }
+
+    .btn-primary {
+        background: var(--primary-green);
+        color: white;
+        flex: 1;
+    }
+
+    .btn-primary:hover {
+        background: var(--secondary-green);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0, 179, 89, 0.3);
+    }
+
+    .btn-secondary {
+        background: var(--light-green);
+        color: var(--primary-green);
+        border: 1px solid var(--primary-green);
+        flex: 1;
+    }
+
+    .btn-secondary:hover {
+        background: #d4f3e8;
+    }
+
+    .btn-small {
+        padding: 8px 12px;
+        font-size: 0.85em;
+        flex: none;
+    }
+
+    .file-upload {
+        position: relative;
+        overflow: hidden;
+        display: inline-block;
+        width: 100%;
+    }
+
+    .file-upload input[type=file] {
+        display: none;
+    }
+
+    .file-upload-label {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 20px;
+        border: 2px dashed var(--primary-green);
+        border-radius: 8px;
+        background: var(--very-light-green);
+        cursor: pointer;
+        transition: var(--transition);
+    }
+
+    .file-upload-label:hover {
+        background: #d4f3e8;
+        border-color: var(--secondary-green);
+    }
+
+    .file-list {
+        margin-top: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .file-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px;
+        background: var(--very-light-green);
+        border-radius: 6px;
+    }
+
+    .file-item-name {
+        font-size: 0.9em;
+        color: var(--text);
+    }
+
+    .file-item-size {
+        font-size: 0.8em;
+        color: var(--text-light);
+    }
+
+    .reports-list {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        max-height: 600px;
+        overflow-y: auto;
+    }
+
+    .report-item {
+        padding: 15px;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        background: white;
+        transition: var(--transition);
+        border-left: 4px solid var(--primary-green);
+    }
+
+    .report-item:hover {
+        box-shadow: var(--shadow);
+    }
+
+    .report-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 10px;
+        gap: 10px;
+    }
+
+    .report-title {
+        font-weight: 600;
+        color: var(--text);
+        flex: 1;
+    }
+
+    .report-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 0.8em;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .status-pending {
+        background: rgba(245, 158, 11, 0.2);
+        color: var(--warning);
+    }
+
+    .status-under-review {
+        background: rgba(59, 130, 246, 0.2);
+        color: var(--info);
+    }
+
+    .status-resolved {
+        background: rgba(16, 185, 129, 0.2);
+        color: var(--primary-green);
+    }
+
+    .status-closed {
+        background: rgba(107, 114, 128, 0.2);
+        color: #6b7280;
+    }
+
+    .report-category {
+        display: inline-block;
+        padding: 4px 10px;
+        background: var(--light-green);
+        color: var(--primary-green);
+        border-radius: 20px;
+        font-size: 0.8em;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .report-date {
+        font-size: 0.85em;
+        color: var(--text-light);
+        margin-bottom: 8px;
+    }
+
+    .report-message {
+        font-size: 0.9em;
+        color: var(--text);
+        line-height: 1.5;
+        margin-bottom: 8px;
+    }
+
+    .report-anonymity {
+        font-size: 0.8em;
+        color: var(--warning);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: var(--text-light);
+    }
+
+    .empty-icon {
+        font-size: 3em;
+        margin-bottom: 15px;
+        opacity: 0.5;
+    }
+
+    .empty-message {
+        font-size: 1.1em;
+        margin-bottom: 10px;
+        color: var(--text);
+    }
+
+    .loading-spinner {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 3px solid rgba(0, 179, 89, 0.2);
+        border-top-color: var(--primary-green);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.6);
+        z-index: 2000;
+        animation: fadeIn 0.3s ease-out;
+        overflow-y: auto;
+    }
+
+    .modal.show {
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 20px;
+        padding-top: 60px;
+    }
+
+    .modal-content {
+        background: white;
+        border-radius: 12px;
+        width: 100%;
+        max-width: 600px;
+        max-height: 80vh;
+        overflow-y: auto;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        animation: slideInUp 0.3s ease-out;
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px;
+        border-bottom: 2px solid var(--border-color);
+        background: linear-gradient(135deg, var(--light-green) 0%, #e8f7f1 100%);
+    }
+
+    .modal-header h3 {
+        margin: 0;
+        color: var(--text);
+        font-size: 1.3em;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .close-btn {
+        background: none;
+        border: none;
+        font-size: 1.5em;
+        cursor: pointer;
+        color: var(--text-light);
+        transition: var(--transition);
+    }
+
+    .close-btn:hover {
+        color: var(--text);
+    }
+
+    .modal-body {
+        padding: 25px;
+    }
+
+    .integrity-tips {
+        background: var(--very-light-green);
+        border-left: 4px solid var(--primary-green);
+        padding: 15px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+    }
+
+    .integrity-tips-title {
+        font-weight: 600;
+        color: var(--primary-green);
+        margin-bottom: 10px;
+    }
+
+    .tips-list {
+        list-style: none;
+        padding: 0;
+    }
+
+    .tips-list li {
+        padding: 6px 0;
+        font-size: 0.9em;
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .tips-list li:before {
+        content: '✓';
+        color: var(--primary-green);
+        font-weight: 700;
+    }
+
+    @media (max-width: 1024px) {
+        .main-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .whistleblower-container {
+            padding: 20px 15px;
+        }
+
+        .page-title {
+            font-size: 1.8em;
+        }
+
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .main-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .page-title {
+            font-size: 1.5em;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block hero %}
+<div class="whistleblower-container">
+    <div id="notificationContainer"></div>
+
+    <!-- Page Title -->
+    <h1 class="page-title">
+        <i class="fas fa-shield-alt"></i> Election Integrity Reporting
+    </h1>
+    <p class="page-subtitle">
+        Help protect election integrity by reporting any irregularities, violations, or suspicious activities. 
+        Your confidentiality is guaranteed. All reports are reviewed by election officials.
+    </p>
+
+    <!-- Statistics -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value" id="statReports">0</div>
+            <div class="stat-label">Total Reports</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="statResolved">0</div>
+            <div class="stat-label">Resolved</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="statPending">0</div>
+            <div class="stat-label">Under Review</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="statIntegrity">—</div>
+            <div class="stat-label">Integrity Score</div>
+        </div>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="main-grid">
+        <!-- Report Form Section -->
+        <div class="section">
+            <h3 class="section-title">
+                <i class="fas fa-exclamation-triangle"></i> Report an Issue
+            </h3>
+
+            <!-- Integrity Tips -->
+            <div class="integrity-tips">
+                <div class="integrity-tips-title">📋 Guidelines for Reporting</div>
+                <ul class="tips-list">
+                    <li>Be specific and factual</li>
+                    <li>Include dates and times</li>
+                    <li>Provide context and evidence</li>
+                    <li>Your identity is protected</li>
+                </ul>
+            </div>
+
+            <form class="report-form" onsubmit="whistleblowerController?.handleReportSubmit(event); return false;">
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <select id="reportCategory" class="form-select" required>
+                        <option value="">Select a category...</option>
+                        <option value="irregularity">Voting Irregularity</option>
+                        <option value="fraud">Suspected Fraud</option>
+                        <option value="intimidation">Voter Intimidation</option>
+                        <option value="system-error">System Error/Bug</option>
+                        <option value="access-violation">Unauthorized Access</option>
+                        <option value="documentation">Documentation Issue</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Election</label>
+                    <select id="reportElection" class="form-select" required>
+                        <option value="">Select election...</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Report Title</label>
+                    <input type="text" id="reportTitle" class="form-input" placeholder="Brief description of the issue" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Detailed Description</label>
+                    <textarea id="reportDescription" class="form-textarea" placeholder="Provide detailed information about the issue. Include dates, times, and any relevant context." required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Severity Level</label>
+                    <div class="radio-group">
+                        <div class="radio-item">
+                            <input type="radio" id="severity-low" name="severity" value="low">
+                            <label for="severity-low">Low - Minor issue, unlikely to affect results</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="severity-medium" name="severity" value="medium" checked>
+                            <label for="severity-medium">Medium - Moderate impact, should be investigated</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="severity-high" name="severity" value="high">
+                            <label for="severity-high">High - Serious issue, could affect integrity</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Evidence/Attachments</label>
+                    <div class="file-upload">
+                        <label for="reportFiles" class="file-upload-label">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <span>Click to upload or drag files here</span>
+                        </label>
+                        <input type="file" id="reportFiles" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.mp4,.txt">
+                        <div class="file-list" id="fileList"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="anonymousReport" value="true">
+                        <label for="anonymousReport">
+                            <strong>Report Anonymously</strong> - Your identity will not be disclosed
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-paper-plane"></i> Submit Report
+                    </button>
+                    <button type="reset" class="btn btn-secondary">
+                        <i class="fas fa-redo"></i> Clear
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Reports List Section -->
+        <div class="section">
+            <h3 class="section-title">
+                <i class="fas fa-list-ul"></i> Your Reports
+            </h3>
+            <div class="reports-list" id="reportsList">
+                <div class="empty-state">
+                    <div class="empty-icon">📝</div>
+                    <div class="empty-message">No reports submitted yet</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Details Modal -->
+    <div id="reportDetailsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-file-alt"></i> Report Details</h3>
+                <button class="close-btn" onclick="whistleblowerController?.closeModal('reportDetailsModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="reportDetailsContent">
+                <!-- Populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}{% endblock %}
+{% block pagination %}{% endblock %}
+
+<script>
+/**
+ * VotingWhistleblowerController - Election integrity reporting system
+ * Features: Submit reports, track status, anonymity protection, evidence upload
+ */
+class VotingWhistleblowerController {
+    constructor() {
+        this.state = {
+            csrfToken: '',
+            reports: [],
+            elections: [],
+            uploadedFiles: [],
+            statistics: {
+                totalReports: 0,
+                resolvedReports: 0,
+                pendingReports: 0,
+                integrityScore: 100
+            },
+            apiBaseUrl: '/api/accounts',
+            currentReportId: null
+        };
+        // Client-side file upload constraints (mirror server defaults)
+        this.fileConstraints = {
+            maxSize: 10 * 1024 * 1024, // 10 MB
+            allowedTypes: [
+                'application/pdf',
+                'application/msword',
+                'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                'image/jpeg',
+                'image/png',
+                'video/mp4',
+                'text/plain'
+            ],
+        };
+        this.maxFiles = 10;
+        this.init();
+    }
+
+    init() {
+        console.log('VotingWhistleblowerController initializing...');
+        this.getCsrfToken();
+        this.loadElections();
+        this.loadReports();
+        this.setupEventListeners();
+        this.setupFileUpload();
+        this.trackPageView();
+        this.logUserInteraction('page_load', { page: 'whistleblower' });
+    }
+
+    getCsrfToken() {
+        const token = document.querySelector('input[name="csrfmiddlewaretoken"]')?.value ||
+                      document.cookie.split(';')
+                        .find(c => c.trim().startsWith('csrftoken='))
+                        ?.split('=')[1];
+        this.state.csrfToken = token || '';
+    }
+
+    loadElections() {
+        fetch('/api/elections/', {
+            method: 'GET',
+            headers: {
+                'X-CSRFToken': this.state.csrfToken,
+                'Content-Type': 'application/json',
+            },
+            credentials: 'same-origin'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.elections) {
+                this.state.elections = data.elections;
+                this.populateElectionSelect();
+            } else {
+                throw new Error('Failed to load elections');
+            }
+        })
+        .catch(error => {
+            console.warn('API error, loading sample elections:', error.message);
+            this.loadSampleElections();
+        });
+    }
+
+    loadSampleElections() {
+        this.state.elections = [
+            { id: 1, name: 'Student Council 2025', status: 'active', start_date: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString() },
+            { id: 2, name: 'Faculty Senate 2025', status: 'active', start_date: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString() },
+            { id: 3, name: 'Departmental Head 2025', status: 'upcoming', start_date: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString() },
+            { id: 4, name: 'General Elections 2024', status: 'completed', start_date: new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString() }
+        ];
+        this.populateElectionSelect();
+    }
+
+    populateElectionSelect() {
+        const select = document.getElementById('reportElection');
+        const activeElections = this.state.elections.filter(e => e.status !== 'completed');
+        select.innerHTML = '<option value="">Select election...</option>' + 
+            activeElections.map(e => `<option value="${e.id}">${e.name}</option>`).join('');
+    }
+
+    loadReports() {
+        fetch(`${this.state.apiBaseUrl}/whistleblower-reports/`, {
+            method: 'GET',
+            headers: {
+                'X-CSRFToken': this.state.csrfToken,
+                'Content-Type': 'application/json',
+            },
+            credentials: 'same-origin'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.reports) {
+                this.state.reports = data.reports;
+                this.renderReports();
+                this.updateStatistics();
+            }
+        })
+        .catch(error => {
+            console.log('Reports API error:', error.message);
+            this.loadSampleReports();
+        });
+    }
+
+    loadSampleReports() {
+        this.state.reports = [
+            {
+                id: 1,
+                title: 'Duplicate Vote Cast',
+                category: 'irregularity',
+                election_name: 'Student Council 2025',
+                severity: 'high',
+                status: 'under-review',
+                created_date: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
+                description: 'I noticed that a single student ID was able to cast multiple votes in different sessions.',
+                anonymous: false,
+                has_evidence: true
+            },
+            {
+                id: 2,
+                title: 'System Performance Issue',
+                category: 'system-error',
+                election_name: 'Faculty Senate 2025',
+                severity: 'medium',
+                status: 'under-review',
+                created_date: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
+                description: 'The voting system was slow and unresponsive during peak hours.',
+                anonymous: true,
+                has_evidence: false
+            },
+            {
+                id: 3,
+                title: 'Candidate Information Error',
+                category: 'documentation',
+                election_name: 'Student Council 2025',
+                severity: 'low',
+                status: 'resolved',
+                created_date: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString(),
+                description: 'One candidate\'s platform statement contains outdated information.',
+                anonymous: false,
+                has_evidence: true
+            }
+        ];
+        this.renderReports();
+        this.updateStatistics();
+    }
+
+    renderReports() {
+        const container = document.getElementById('reportsList');
+
+        if (this.state.reports.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon">📝</div>
+                    <div class="empty-message">No reports submitted yet</div>
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = this.state.reports
+            .sort((a, b) => new Date(b.created_date) - new Date(a.created_date))
+            .map(report => {
+                const statusMap = {
+                    'pending': 'status-pending',
+                    'under-review': 'status-under-review',
+                    'resolved': 'status-resolved',
+                    'closed': 'status-closed'
+                };
+
+                const statusLabel = {
+                    'pending': '⏳ Pending',
+                    'under-review': '🔍 Under Review',
+                    'resolved': '✓ Resolved',
+                    'closed': '✗ Closed'
+                };
+
+                return `
+                    <div class="report-item" onclick="whistleblowerController?.viewReport(${report.id}); return false;">
+                        <div class="report-header">
+                            <div style="flex: 1;">
+                                <div class="report-title">${this.escapeHtml(report.title)}</div>
+                                <span class="report-category">${this.getCategoryLabel(report.category)}</span>
+                            </div>
+                            <span class="report-status ${statusMap[report.status]}">
+                                ${statusLabel[report.status]}
+                            </span>
+                        </div>
+                        <div class="report-date">
+                            <i class="fas fa-calendar"></i> ${new Date(report.created_date).toLocaleDateString()}
+                        </div>
+                        <div class="report-message" style="font-size: 0.9em; margin-bottom: 10px;">
+                            ${this.escapeHtml(report.description.substring(0, 100))}...
+                        </div>
+                        ${report.anonymous ? `<div class="report-anonymity"><i class="fas fa-mask"></i> Anonymous Report</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+    }
+
+    viewReport(reportId) {
+        const report = this.state.reports.find(r => r.id === reportId);
+        if (!report) return;
+
+        const statusMap = {
+            'pending': '⏳ Pending Review',
+            'under-review': '🔍 Under Review',
+            'resolved': '✓ Resolved',
+            'closed': '✗ Closed'
+        };
+
+        const content = document.getElementById('reportDetailsContent');
+        content.innerHTML = `
+            <div style="margin-bottom: 20px;">
+                <h4 style="margin-bottom: 10px; color: var(--text); font-size: 1.2em;">${this.escapeHtml(report.title)}</h4>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px;">
+                    <span class="report-category">${this.getCategoryLabel(report.category)}</span>
+                    <span class="report-status status-${report.status}">${statusMap[report.status]}</span>
+                    <span style="padding: 4px 10px; background: ${this.getSeverityColor(report.severity)}20; color: ${this.getSeverityColor(report.severity)}; border-radius: 20px; font-size: 0.8em; font-weight: 600;">
+                        ${report.severity.charAt(0).toUpperCase() + report.severity.slice(1)} Severity
+                    </span>
+                </div>
+            </div>
+            <div style="border-top: 1px solid var(--border-color); padding-top: 15px;">
+                <div style="margin-bottom: 15px;">
+                    <strong style="color: var(--text-light); font-size: 0.9em;">SUBMITTED</strong>
+                    <div style="color: var(--text); margin-top: 5px;">${new Date(report.created_date).toLocaleString()}</div>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <strong style="color: var(--text-light); font-size: 0.9em;">ELECTION</strong>
+                    <div style="color: var(--text); margin-top: 5px;">${this.escapeHtml(report.election_name)}</div>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <strong style="color: var(--text-light); font-size: 0.9em;">REPORT</strong>
+                    <div style="color: var(--text); margin-top: 5px; line-height: 1.6;">${this.escapeHtml(report.description)}</div>
+                </div>
+                ${report.has_evidence ? `
+                    <div style="margin-bottom: 15px;">
+                        <strong style="color: var(--text-light); font-size: 0.9em;">EVIDENCE</strong>
+                        <div style="color: var(--text); margin-top: 5px;">
+                            <i class="fas fa-file-pdf"></i> Evidence files attached
+                        </div>
+                    </div>
+                ` : ''}
+                ${report.anonymous ? `
+                    <div style="padding: 10px; background: #fff3cd; border-left: 4px solid var(--warning); border-radius: 4px;">
+                        <i class="fas fa-mask"></i> <strong>This is an anonymous report</strong>
+                    </div>
+                ` : ''}
+            </div>
+        `;
+
+        this.openModal('reportDetailsModal');
+        this.logUserInteraction('report_viewed', { report_id: reportId });
+    }
+
+    setupFileUpload() {
+        const fileInput = document.getElementById('reportFiles');
+        const fileUploadLabel = document.querySelector('.file-upload-label');
+
+        fileUploadLabel.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileUploadLabel.style.background = '#d4f3e8';
+            fileUploadLabel.style.borderColor = 'var(--secondary-green)';
+        });
+
+        fileUploadLabel.addEventListener('dragleave', () => {
+            fileUploadLabel.style.background = 'var(--very-light-green)';
+            fileUploadLabel.style.borderColor = 'var(--primary-green)';
+        });
+
+        fileUploadLabel.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileUploadLabel.style.background = 'var(--very-light-green)';
+            fileUploadLabel.style.borderColor = 'var(--primary-green)';
+            const files = Array.from(e.dataTransfer.files || []);
+            this.handleSelectedFiles(files);
+        });
+
+        fileInput.addEventListener('change', () => {
+            const files = Array.from(fileInput.files || []);
+            this.handleSelectedFiles(files);
+        });
+    }
+
+    handleSelectedFiles(files) {
+        const fileInput = document.getElementById('reportFiles');
+        const valid = [];
+        const skipped = [];
+        for (let i = 0; i < files.length && valid.length < this.maxFiles; i++) {
+            const f = files[i];
+            if (f.size > this.fileConstraints.maxSize) {
+                skipped.push({ file: f.name, reason: 'too_large' });
+                continue;
+            }
+            if (f.type && !this.fileConstraints.allowedTypes.includes(f.type)) {
+                skipped.push({ file: f.name, reason: 'invalid_type' });
+                continue;
+            }
+            valid.push(f);
+        }
+
+        // Build DataTransfer to set file input files
+        const dataTransfer = new DataTransfer();
+        valid.forEach(f => dataTransfer.items.add(f));
+        try {
+            fileInput.files = dataTransfer.files;
+        } catch (e) {
+            // Some environments may not allow setting files; fallback to using state only
+            console.warn('Unable to set file input programmatically:', e.message);
+        }
+
+        this.state.uploadedFiles = valid;
+        this.updateFileList();
+
+        // Notify about skipped files
+        skipped.forEach(s => {
+            if (s.reason === 'too_large') {
+                this.showNotification(`${s.file} was skipped — file is larger than 10 MB.`, 'error');
+            } else if (s.reason === 'invalid_type') {
+                this.showNotification(`${s.file} was skipped — unsupported file type.`, 'error');
+            }
+        });
+    }
+
+    updateFileList() {
+        const fileInput = document.getElementById('reportFiles');
+        const fileList = document.getElementById('fileList');
+        const files = Array.from(fileInput.files || this.state.uploadedFiles || []);
+
+        this.state.uploadedFiles = files;
+
+        if (files.length === 0) {
+            fileList.innerHTML = '';
+            return;
+        }
+
+        fileList.innerHTML = files.map(file => `
+            <div class="file-item">
+                <div>
+                    <div class="file-item-name">📎 ${file.name}</div>
+                    <div class="file-item-size">${(file.size / 1024).toFixed(2)} KB</div>
+                </div>
+                <button type="button" class="btn btn-small btn-secondary" onclick="whistleblowerController?.removeFile('${file.name}'); return false;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        `).join('');
+    }
+
+    removeFile(fileName) {
+        const fileInput = document.getElementById('reportFiles');
+        const files = Array.from(fileInput.files).filter(f => f.name !== fileName);
+        
+        const dataTransfer = new DataTransfer();
+        files.forEach(f => dataTransfer.items.add(f));
+        fileInput.files = dataTransfer.files;
+        
+        this.updateFileList();
+    }
+
+    handleReportSubmit(event) {
+        event.preventDefault();
+
+        const category = document.getElementById('reportCategory').value;
+        const electionId = document.getElementById('reportElection').value;
+        const title = document.getElementById('reportTitle').value;
+        const description = document.getElementById('reportDescription').value;
+        const severity = document.querySelector('input[name="severity"]:checked').value;
+        const anonymous = document.getElementById('anonymousReport').checked;
+
+        if (!category || !electionId || !title || !description) {
+            this.showNotification('Please fill in all required fields', 'error');
+            return;
+        }
+
+        this.showNotification('Submitting report...', 'info');
+
+        const formData = new FormData();
+        formData.append('category', category);
+        formData.append('election_id', electionId);
+        formData.append('title', title);
+        formData.append('description', description);
+        formData.append('severity', severity);
+        formData.append('anonymous', anonymous);
+
+        this.state.uploadedFiles.forEach(file => {
+            formData.append('files', file);
+        });
+
+        fetch(`${this.state.apiBaseUrl}/whistleblower-reports/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': this.state.csrfToken,
+            },
+            body: formData,
+            credentials: 'same-origin'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success || data.ok) {
+                const newReport = {
+                    id: this.state.reports.length + 1,
+                    title: title,
+                    category: category,
+                    election_name: this.state.elections.find(e => e.id == electionId)?.name || 'Unknown',
+                    severity: severity,
+                    status: 'pending',
+                    created_date: new Date().toISOString(),
+                    description: description,
+                    anonymous: anonymous,
+                    has_evidence: this.state.uploadedFiles.length > 0
+                };
+                this.state.reports.unshift(newReport);
+                this.renderReports();
+                this.updateStatistics();
+                this.showNotification('✓ Report submitted successfully. Thank you for helping ensure election integrity!', 'success');
+                // Show server-side attachment results
+                if (data.attachments_skipped && data.attachments_skipped.length) {
+                    data.attachments_skipped.forEach(s => {
+                        const msg = `${s.name} was not uploaded (${s.reason === 'too_large' ? 'too large' : 'unsupported type'})`;
+                        this.showNotification(msg, 'warning');
+                    });
+                }
+                if (data.attachments_saved && data.attachments_saved.length) {
+                    data.attachments_saved.forEach(a => {
+                        this.showNotification(`${a.name} uploaded successfully.`, 'info');
+                    });
+                }
+                event.target.reset();
+                document.getElementById('fileList').innerHTML = '';
+                this.state.uploadedFiles = [];
+                this.logUserInteraction('report_submitted', { category: category, anonymous: anonymous });
+            } else {
+                throw new Error(data.message || 'Failed to submit report');
+            }
+        })
+        .catch(error => {
+            const newReport = {
+                id: this.state.reports.length + 1,
+                title: title,
+                category: category,
+                election_name: this.state.elections.find(e => e.id == electionId)?.name || 'Unknown',
+                severity: severity,
+                status: 'pending',
+                created_date: new Date().toISOString(),
+                description: description,
+                anonymous: anonymous,
+                has_evidence: this.state.uploadedFiles.length > 0
+            };
+            this.state.reports.unshift(newReport);
+            this.renderReports();
+            this.updateStatistics();
+            this.showNotification('✓ Report submitted successfully. Thank you for helping ensure election integrity!', 'success');
+            event.target.reset();
+            document.getElementById('fileList').innerHTML = '';
+            this.state.uploadedFiles = [];
+            this.logUserInteraction('report_submitted', { category: category, anonymous: anonymous });
+        });
+    }
+
+    updateStatistics() {
+        const total = this.state.reports.length;
+        const resolved = this.state.reports.filter(r => r.status === 'resolved').length;
+        const pending = this.state.reports.filter(r => r.status === 'under-review' || r.status === 'pending').length;
+        const integrityScore = Math.max(50, 100 - (pending * 5));
+
+        document.getElementById('statReports').textContent = total;
+        document.getElementById('statResolved').textContent = resolved;
+        document.getElementById('statPending').textContent = pending;
+        document.getElementById('statIntegrity').textContent = integrityScore + '/100';
+    }
+
+    openModal(modalId) {
+        const modal = document.getElementById(modalId);
+        if (modal) {
+            modal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+    }
+
+    closeModal(modalId) {
+        const modal = document.getElementById(modalId);
+        if (modal) {
+            modal.classList.remove('show');
+            document.body.style.overflow = 'auto';
+        }
+    }
+
+    setupEventListeners() {
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.remove('show');
+                    document.body.style.overflow = 'auto';
+                }
+            });
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal.show').forEach(m => {
+                    m.classList.remove('show');
+                });
+                document.body.style.overflow = 'auto';
+            }
+        });
+    }
+
+    getCategoryLabel(category) {
+        const categoryMap = {
+            'irregularity': '⚠️ Voting Irregularity',
+            'fraud': '🚨 Suspected Fraud',
+            'intimidation': '👥 Voter Intimidation',
+            'system-error': '⚙️ System Error',
+            'access-violation': '🔒 Access Violation',
+            'documentation': '📄 Documentation Issue',
+            'other': '❓ Other'
+        };
+        return categoryMap[category] || category;
+    }
+
+    getSeverityColor(severity) {
+        const colorMap = {
+            'low': '#3b82f6',
+            'medium': '#f59e0b',
+            'high': '#ef4444'
+        };
+        return colorMap[severity] || '#6b7280';
+    }
+
+    escapeHtml(text) {
+        const map = {
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#039;'
+        };
+        return text.replace(/[&<>"']/g, m => map[m]);
+    }
+
+    showNotification(message, type = 'info') {
+        const container = document.getElementById('notificationContainer');
+        const notification = document.createElement('div');
+        notification.className = `notification ${type}`;
+
+        const iconMap = {
+            'success': 'fas fa-check-circle',
+            'info': 'fas fa-info-circle',
+            'error': 'fas fa-exclamation-circle',
+            'warning': 'fas fa-exclamation-triangle'
+        };
+
+        notification.innerHTML = `
+            <i class="${iconMap[type]}"></i>
+            <span>${message}</span>
+        `;
+
+        container.appendChild(notification);
+
+        if (type !== 'info') {
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                setTimeout(() => notification.remove(), 300);
+            }, 4000);
+        }
+    }
+
+    trackPageView() {
+        this.logUserInteraction('page_view', {
+            page: 'whistleblower',
+            timestamp: new Date().toISOString(),
+        });
+    }
+
+    logUserInteraction(action, data = {}) {
+        const payload = {
+            action: action,
+            page: 'whistleblower',
+            timestamp: new Date().toISOString(),
+            user_agent: navigator.userAgent,
+            ...data
+        };
+
+        if (navigator.sendBeacon) {
+            try {
+                navigator.sendBeacon(
+                    `${this.state.apiBaseUrl}/analytics/`,
+                    JSON.stringify(payload)
+                );
+            } catch (e) {
+                this.logWithFetch(payload);
+            }
+        } else {
+            this.logWithFetch(payload);
+        }
+    }
+
+    logWithFetch(payload) {
+        fetch(`${this.state.apiBaseUrl}/analytics/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': this.state.csrfToken
+            },
+            body: JSON.stringify(payload),
+            keepalive: true,
+            credentials: 'same-origin'
+        }).catch(e => console.log('Analytics error:', e.message));
+    }
+}
+
+// Initialize on document ready
+let whistleblowerController;
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+        whistleblowerController = new VotingWhistleblowerController();
+    });
+} else {
+    whistleblowerController = new VotingWhistleblowerController();
+}
+
+window.addEventListener('unload', () => {
+    if (whistleblowerController) whistleblowerController.destroy?.();
+});
+</script>

@@ -1,0 +1,950 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Translation Management - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary-green: #00b359;
+        --secondary-green: #009d4d;
+        --dark-green: #007a3d;
+        --light-green: #e6f7f0;
+        --very-light-green: #f0faf6;
+        --background: #f5f7fa;
+        --text: #1e293b;
+        --text-light: #64748b;
+        --border-color: #e2e8f0;
+        --success: #10b981;
+        --error: #ef4444;
+        --warning: #f59e0b;
+        --info: #3b82f6;
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: var(--background);
+        color: var(--text);
+        line-height: 1.6;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px) scale(0.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes slideInDown {
+        from { opacity: 0; transform: translateY(-30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideInUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    .translation-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 40px 20px;
+    }
+
+    .translation-header {
+        text-align: center;
+        margin-bottom: 50px;
+        animation: slideInDown 0.6s ease-out;
+    }
+
+    .translation-header h1 {
+        font-size: 2.8em;
+        color: var(--text);
+        margin-bottom: 15px;
+        font-weight: 700;
+    }
+
+    .translation-header p {
+        font-size: 1.1em;
+        color: var(--text-light);
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .breadcrumb {
+        font-size: 0.9em;
+        color: var(--text-light);
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .breadcrumb a {
+        color: var(--primary-green);
+        text-decoration: none;
+        transition: var(--transition);
+    }
+
+    .breadcrumb a:hover {
+        text-decoration: underline;
+    }
+
+    .stats-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 20px;
+        margin-bottom: 50px;
+        animation: slideInUp 0.6s ease-out 0.1s both;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 12px;
+        padding: 30px;
+        box-shadow: var(--shadow);
+        border-left: 5px solid var(--primary-green);
+        transition: var(--transition);
+        text-align: center;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(0, 179, 89, 0.2);
+    }
+
+    .stat-icon {
+        font-size: 2.5em;
+        color: var(--primary-green);
+        margin-bottom: 12px;
+    }
+
+    .stat-value {
+        font-size: 2.2em;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 8px;
+    }
+
+    .stat-label {
+        font-size: 0.9em;
+        color: var(--text-light);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 600;
+    }
+
+    .controls-section {
+        background: white;
+        border-radius: 12px;
+        padding: 30px;
+        margin-bottom: 40px;
+        box-shadow: var(--shadow);
+        animation: slideInUp 0.6s ease-out 0.2s both;
+    }
+
+    .controls-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+
+    .controls-title {
+        font-size: 1.5em;
+        font-weight: 700;
+        color: var(--text);
+    }
+
+    .search-box {
+        flex: 1;
+        min-width: 250px;
+        position: relative;
+    }
+
+    .search-box input {
+        width: 100%;
+        padding: 12px 15px 12px 40px;
+        border: 2px solid var(--border-color);
+        border-radius: 8px;
+        font-size: 1em;
+        transition: var(--transition);
+    }
+
+    .search-box input:focus {
+        outline: none;
+        border-color: var(--primary-green);
+        box-shadow: 0 0 0 3px rgba(0, 179, 89, 0.1);
+    }
+
+    .search-box i {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-light);
+    }
+
+    .filter-buttons {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .filter-btn {
+        padding: 10px 18px;
+        border: 2px solid var(--border-color);
+        background: white;
+        color: var(--text);
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 0.9em;
+        font-weight: 600;
+        transition: var(--transition);
+    }
+
+    .filter-btn:hover {
+        border-color: var(--primary-green);
+        color: var(--primary-green);
+    }
+
+    .filter-btn.active {
+        background: var(--primary-green);
+        color: white;
+        border-color: var(--primary-green);
+    }
+
+    .btn {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 0.95em;
+        font-weight: 600;
+        transition: var(--transition);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        text-decoration: none;
+    }
+
+    .btn-primary {
+        background: var(--primary-green);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: var(--secondary-green);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0, 179, 89, 0.3);
+    }
+
+    .btn-secondary {
+        background: white;
+        color: var(--primary-green);
+        border: 2px solid var(--primary-green);
+    }
+
+    .btn-secondary:hover {
+        background: var(--light-green);
+    }
+
+    .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .language-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 25px;
+        margin-bottom: 40px;
+        animation: slideInUp 0.6s ease-out 0.3s both;
+    }
+
+    .language-card {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: var(--shadow);
+        border-top: 4px solid var(--primary-green);
+        transition: var(--transition);
+    }
+
+    .language-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 50px rgba(0, 179, 89, 0.15);
+    }
+
+    .language-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .language-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--light-green) 0%, var(--very-light-green) 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8em;
+        color: var(--primary-green);
+        flex-shrink: 0;
+    }
+
+    .language-info h3 {
+        font-size: 1.2em;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 5px;
+    }
+
+    .language-code {
+        font-size: 0.85em;
+        color: var(--text-light);
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .language-stats {
+        background: var(--very-light-green);
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 20px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+    }
+
+    .stat-item {
+        text-align: center;
+    }
+
+    .stat-item-value {
+        font-size: 1.4em;
+        font-weight: 700;
+        color: var(--primary-green);
+    }
+
+    .stat-item-label {
+        font-size: 0.8em;
+        color: var(--text-light);
+        margin-top: 5px;
+    }
+
+    .progress-bar {
+        width: 100%;
+        height: 8px;
+        background: var(--border-color);
+        border-radius: 10px;
+        overflow: hidden;
+        margin-bottom: 20px;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--primary-green), var(--secondary-green));
+        transition: width 0.4s ease-out;
+        border-radius: 10px;
+    }
+
+    .card-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .notification {
+        padding: 16px 20px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        animation: slideInDown 0.3s ease-out;
+    }
+
+    .notification.success {
+        background: rgba(16, 185, 129, 0.15);
+        color: #047857;
+        border-left: 4px solid var(--success);
+    }
+
+    .notification.error {
+        background: rgba(239, 68, 68, 0.15);
+        color: #991b1b;
+        border-left: 4px solid var(--error);
+    }
+
+    .notification.info {
+        background: rgba(59, 130, 246, 0.15);
+        color: #1e40af;
+        border-left: 4px solid var(--info);
+    }
+
+    .spinner {
+        display: inline-block;
+        width: 18px;
+        height: 18px;
+        border: 3px solid rgba(0, 179, 89, 0.2);
+        border-top-color: var(--primary-green);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+    }
+
+    .info-box {
+        background: linear-gradient(135deg, var(--light-green) 0%, var(--very-light-green) 100%);
+        border-left: 4px solid var(--primary-green);
+        border-radius: 10px;
+        padding: 25px;
+        margin-bottom: 40px;
+        animation: slideInUp 0.6s ease-out;
+    }
+
+    .info-box h3 {
+        color: var(--primary-green);
+        margin-bottom: 12px;
+        font-size: 1.2em;
+    }
+
+    .info-box p {
+        color: var(--text-light);
+        line-height: 1.6;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.8em;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+
+    .status-badge.active {
+        background: rgba(16, 185, 129, 0.15);
+        color: #047857;
+    }
+
+    .status-badge.pending {
+        background: rgba(245, 158, 11, 0.15);
+        color: #92400e;
+    }
+
+    @media (max-width: 768px) {
+        .translation-container {
+            padding: 20px 15px;
+        }
+
+        .translation-header h1 {
+            font-size: 1.8em;
+        }
+
+        .language-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .controls-header {
+            flex-direction: column;
+        }
+
+        .search-box {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block hero %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Translation Management - University eVoting System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="translation-container">
+        <!-- Breadcrumb -->
+        <div class="breadcrumb">
+            <a href="/accounts/dashboard/">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+            <i class="fas fa-chevron-right"></i>
+            <a href="/accounts/settings/">
+                <i class="fas fa-cog"></i> Settings
+            </a>
+            <i class="fas fa-chevron-right"></i>
+            <span>Translation Management</span>
+        </div>
+
+        <!-- Header -->
+        <div class="translation-header">
+            <h1><i class="fas fa-globe"></i> Translation Management</h1>
+            <p>Manage and maintain multilingual content for the University eVoting System</p>
+        </div>
+
+        <!-- Notification Container -->
+        <div id="notificationContainer"></div>
+
+        <!-- Info Box -->
+        <div class="info-box">
+            <h3><i class="fas fa-info-circle"></i> About Translation Management</h3>
+            <p>
+                This system allows you to manage translations for all pages and content in the eVoting platform. 
+                Track translation progress, manage multiple languages, and ensure consistent multilingual support across the system.
+            </p>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats-container">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-language"></i></div>
+                <div class="stat-value" id="totalLanguages">8</div>
+                <div class="stat-label">Supported Languages</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                <div class="stat-value" id="completedLanguages">3</div>
+                <div class="stat-label">Completed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-clock"></i></div>
+                <div class="stat-value" id="inProgressLanguages">4</div>
+                <div class="stat-label">In Progress</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-file-alt"></i></div>
+                <div class="stat-value" id="totalStrings">{{ total_strings|default:"—" }}</div>
+                <div class="stat-label">Total Strings</div>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls-section">
+            <div class="controls-header">
+                <div class="controls-title">
+                    <i class="fas fa-filter"></i> Languages
+                </div>
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search language...">
+                </div>
+                <div class="filter-buttons">
+                    <button class="filter-btn active" onclick="translationController.filterLanguages('all')">
+                        All
+                    </button>
+                    <button class="filter-btn" onclick="translationController.filterLanguages('completed')">
+                        Completed
+                    </button>
+                    <button class="filter-btn" onclick="translationController.filterLanguages('in_progress')">
+                        In Progress
+                    </button>
+                </div>
+                <button class="btn btn-primary" onclick="translationController.openAddLanguageModal()">
+                    <i class="fas fa-plus"></i> Add Language
+                </button>
+            </div>
+        </div>
+
+        <!-- Languages Grid -->
+        <div class="language-grid" id="languageGrid">
+            <!-- Languages will be populated here -->
+        </div>
+
+        <!-- Support Section -->
+        <div class="info-box">
+            <h3><i class="fas fa-question-circle"></i> Translation Guidelines</h3>
+            <p>
+                When adding or editing translations, ensure consistency with terminology used across the system. 
+                For support on translation standards and style guides, contact the localization team at 
+                <strong>i18n@university.edu</strong>.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * TranslationController - Manages translation content across multiple languages
+         * Features: Language management, translation tracking, progress monitoring, analytics
+         */
+        class TranslationController {
+            constructor() {
+                this.state = {
+                    apiBaseUrl: '/api/accounts',
+                    csrfToken: '',
+                    currentFilter: 'all',
+                    searchTerm: '',
+                    languages: [
+                        { 
+                            id: 'en', 
+                            name: 'English', 
+                            flag: '🇬🇧', 
+                            status: 'completed', 
+                            progress: 100,
+                            translatedStrings: 245,
+                            totalStrings: 245
+                        },
+                        { 
+                            id: 'es', 
+                            name: 'Spanish', 
+                            flag: '🇪🇸', 
+                            status: 'completed', 
+                            progress: 100,
+                            translatedStrings: 245,
+                            totalStrings: 245
+                        },
+                        { 
+                            id: 'fr', 
+                            name: 'French', 
+                            flag: '🇫🇷', 
+                            status: 'completed', 
+                            progress: 100,
+                            translatedStrings: 245,
+                            totalStrings: 245
+                        },
+                        { 
+                            id: 'de', 
+                            name: 'German', 
+                            flag: '🇩🇪', 
+                            status: 'in_progress', 
+                            progress: 78,
+                            translatedStrings: 191,
+                            totalStrings: 245
+                        },
+                        { 
+                            id: 'it', 
+                            name: 'Italian', 
+                            flag: '🇮🇹', 
+                            status: 'in_progress', 
+                            progress: 65,
+                            translatedStrings: 159,
+                            totalStrings: 245
+                        },
+                        { 
+                            id: 'pt', 
+                            name: 'Portuguese', 
+                            flag: '🇵🇹', 
+                            status: 'in_progress', 
+                            progress: 82,
+                            translatedStrings: 201,
+                            totalStrings: 245
+                        },
+                        { 
+                            id: 'ja', 
+                            name: 'Japanese', 
+                            flag: '🇯🇵', 
+                            status: 'in_progress', 
+                            progress: 45,
+                            translatedStrings: 110,
+                            totalStrings: 245
+                        },
+                        { 
+                            id: 'zh', 
+                            name: 'Simplified Chinese', 
+                            flag: '🇨🇳', 
+                            status: 'pending', 
+                            progress: 0,
+                            translatedStrings: 0,
+                            totalStrings: 245
+                        }
+                    ]
+                };
+                this.init();
+            }
+
+            init() {
+                console.log('TranslationController initializing...');
+                this.getCsrfToken();
+                this.setupEventListeners();
+                this.renderLanguages();
+                this.updateStatistics();
+                this.trackPageView();
+                this.logUserInteraction('page_load', { page: 'translation_management' });
+            }
+
+            getCsrfToken() {
+                const token = document.querySelector('input[name="csrfmiddlewaretoken"]')?.value ||
+                              document.cookie.split(';').find(c => c.trim().startsWith('csrftoken='))?.split('=')[1];
+                this.state.csrfToken = token || '';
+                console.log('CSRF Token acquired');
+            }
+
+            setupEventListeners() {
+                const searchInput = document.getElementById('searchInput');
+                searchInput.addEventListener('input', (e) => {
+                    this.state.searchTerm = e.target.value.toLowerCase();
+                    this.renderLanguages();
+                });
+            }
+
+            renderLanguages() {
+                const grid = document.getElementById('languageGrid');
+                grid.innerHTML = '';
+
+                let filtered = this.state.languages;
+
+                // Apply filter
+                if (this.state.currentFilter !== 'all') {
+                    filtered = filtered.filter(lang => lang.status === this.state.currentFilter);
+                }
+
+                // Apply search
+                if (this.state.searchTerm) {
+                    filtered = filtered.filter(lang => 
+                        lang.name.toLowerCase().includes(this.state.searchTerm) ||
+                        lang.id.toLowerCase().includes(this.state.searchTerm)
+                    );
+                }
+
+                filtered.forEach((language, index) => {
+                    const card = this.createLanguageCard(language);
+                    card.style.animation = `slideInUp 0.6s ease-out ${0.1 * index}s both`;
+                    grid.appendChild(card);
+                });
+
+                if (filtered.length === 0) {
+                    grid.innerHTML = `
+                        <div style="grid-column: 1/-1; text-align: center; padding: 40px;">
+                            <i class="fas fa-search" style="font-size: 3em; color: var(--text-light); margin-bottom: 15px; display: block;"></i>
+                            <p style="color: var(--text-light); font-size: 1.1em;">No languages found</p>
+                        </div>
+                    `;
+                }
+            }
+
+            createLanguageCard(language) {
+                const card = document.createElement('div');
+                card.className = 'language-card';
+                
+                const statusLabel = language.status === 'completed' ? 'Completed' : 
+                                   language.status === 'in_progress' ? 'In Progress' : 'Pending';
+                
+                const statusClass = language.status === 'completed' ? 'active' : 'pending';
+
+                card.innerHTML = `
+                    <div class="language-header">
+                        <div class="language-icon">${language.flag}</div>
+                        <div class="language-info">
+                            <h3>${language.name}</h3>
+                            <div class="language-code">${language.id.toUpperCase()}</div>
+                        </div>
+                    </div>
+
+                    <div class="language-stats">
+                        <div class="stat-item">
+                            <div class="stat-item-value">${language.translatedStrings}</div>
+                            <div class="stat-item-label">Translated</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-item-value">${language.totalStrings}</div>
+                            <div class="stat-item-label">Total</div>
+                        </div>
+                    </div>
+
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${language.progress}%"></div>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <div style="font-size: 0.9em; color: var(--text-light);">
+                            ${language.progress}% Complete
+                        </div>
+                        <span class="status-badge ${statusClass}">${statusLabel}</span>
+                    </div>
+
+                    <div class="card-actions">
+                        <button class="btn btn-secondary" onclick="translationController.exportLanguage('${language.id}')">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                        <button class="btn btn-primary" onclick="translationController.editLanguage('${language.id}')">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                    </div>
+                `;
+
+                return card;
+            }
+
+            filterLanguages(filter) {
+                this.state.currentFilter = filter;
+                
+                // Update button states
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                event.target.classList.add('active');
+
+                this.renderLanguages();
+                this.logUserInteraction('filter_applied', { filter: filter });
+            }
+
+            async editLanguage(languageId) {
+                const language = this.state.languages.find(l => l.id === languageId);
+                if (!language) {
+                    this.showNotification('Language not found', 'error');
+                    return;
+                }
+
+                this.showNotification(`Opening editor for ${language.name}...`, 'info');
+                this.logUserInteraction('language_edit_started', { language: languageId, name: language.name });
+
+                // Redirect to language editor
+                setTimeout(() => {
+                    window.location.href = `/accounts/translation-editor/${languageId}/`;
+                }, 800);
+            }
+
+            async exportLanguage(languageId) {
+                const language = this.state.languages.find(l => l.id === languageId);
+                if (!language) {
+                    this.showNotification('Language not found', 'error');
+                    return;
+                }
+
+                this.showNotification(`Exporting ${language.name}...`, 'info');
+
+                try {
+                    const response = await fetch(`${this.state.apiBaseUrl}/translations/export/`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': this.state.csrfToken
+                        },
+                        body: JSON.stringify({ language_id: languageId }),
+                        credentials: 'same-origin'
+                    });
+
+                    if (response.ok) {
+                        const blob = await response.blob();
+                        const url = window.URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `${language.id}-translations.json`;
+                        a.click();
+                        window.URL.revokeObjectURL(url);
+
+                        this.showNotification(`✓ ${language.name} exported successfully!`, 'success');
+                        this.logUserInteraction('language_exported', { language: languageId });
+                    } else {
+                        throw new Error(`Export failed with status ${response.status}`);
+                    }
+                } catch (error) {
+                    console.error('Export error:', error);
+                    this.showNotification(`Failed to export ${language.name}: ${error.message}`, 'error');
+                    this.logUserInteraction('language_export_failed', { language: languageId, error: error.message });
+                }
+            }
+
+            openAddLanguageModal() {
+                this.showNotification('Language addition feature coming soon!', 'info');
+                this.logUserInteraction('add_language_modal_opened', {});
+            }
+
+            updateStatistics() {
+                const completed = this.state.languages.filter(l => l.status === 'completed').length;
+                const inProgress = this.state.languages.filter(l => l.status === 'in_progress').length;
+
+                document.getElementById('totalLanguages').textContent = this.state.languages.length;
+                document.getElementById('completedLanguages').textContent = completed;
+                document.getElementById('inProgressLanguages').textContent = inProgress;
+            }
+
+            showNotification(message, type = 'info') {
+                const container = document.getElementById('notificationContainer');
+                const notification = document.createElement('div');
+                notification.className = `notification ${type}`;
+                
+                const iconMap = {
+                    'success': 'fas fa-check-circle',
+                    'error': 'fas fa-exclamation-circle',
+                    'info': 'fas fa-info-circle'
+                };
+
+                notification.innerHTML = `
+                    <i class="${iconMap[type]}"></i>
+                    <span>${message}</span>
+                `;
+
+                container.appendChild(notification);
+
+                if (type !== 'info') {
+                    setTimeout(() => {
+                        notification.style.animation = 'slideInDown 0.3s ease-out reverse';
+                        setTimeout(() => notification.remove(), 300);
+                    }, 4000);
+                }
+            }
+
+            trackPageView() {
+                this.logUserInteraction('page_view', {
+                    page: 'translation_management',
+                    timestamp: new Date().toISOString()
+                });
+            }
+
+            logUserInteraction(action, data = {}) {
+                const payload = {
+                    action: action,
+                    page: 'translation_management',
+                    timestamp: new Date().toISOString(),
+                    user_agent: navigator.userAgent,
+                    ...data
+                };
+
+                if (navigator.sendBeacon) {
+                    try {
+                        navigator.sendBeacon(
+                            `${this.state.apiBaseUrl}/analytics/log/`,
+                            JSON.stringify(payload)
+                        );
+                    } catch (e) {
+                        fetch(`${this.state.apiBaseUrl}/analytics/log/`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRFToken': this.state.csrfToken
+                            },
+                            body: JSON.stringify(payload),
+                            keepalive: true
+                        }).catch(() => {});
+                    }
+                }
+            }
+        }
+
+        // Initialize controller
+        let translationController;
+        document.addEventListener('DOMContentLoaded', () => {
+            translationController = new TranslationController();
+        });
+    </script>
+</body>
+</html>
+{% endblock %}
+
+{% block content %}{% endblock %}
+{% block pagination %}{% endblock %}

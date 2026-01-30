@@ -1,0 +1,30 @@
+{% load static %}
+<div id="ai-help-widget" class="ai-help-widget shadow-lg">
+  <button id="ai-help-toggle" class="ai-fab btn btn-success shadow">
+    <span class="me-2">Help</span><i class="fas fa-comments"></i>
+  </button>
+  <div id="ai-help-panel" class="ai-panel hidden card border-0 shadow-lg">
+    <div class="ai-header card-header d-flex align-items-center justify-content-between bg-success text-white">
+      <div class="fw-semibold">Need help?</div>
+      <button id="ai-help-close" class="btn btn-sm btn-light text-success fw-bold">&times;</button>
+    </div>
+    <div id="ai-help-messages" class="ai-messages card-body bg-light"></div>
+    <div class="ai-actions card-footer">
+      <textarea id="ai-help-input" class="form-control mb-2" rows="2" placeholder="Ask about login, OTP, eligibility..."></textarea>
+      <div class="d-flex gap-2">
+        <button id="ai-help-send" class="btn btn-success flex-fill">Send</button>
+        <button id="ai-help-ticket" class="btn btn-outline-success flex-fill">Create Ticket</button>
+      </div>
+    </div>
+  </div>
+</div>
+<link rel="stylesheet" href="{% static 'ai_ops/css/chat_widget.css' %}">
+<script defer>
+  window.AI_HELP_CONFIG = {
+    startUrl: "{% url 'ai-chat-start' %}",
+    messageUrl: "{% url 'ai-chat-thread' '00000000-0000-0000-0000-000000000000' %}".replace("00000000-0000-0000-0000-000000000000", "__CID__"),
+    ticketUrl: "{% url 'support-ticket-create' %}",
+    csrftoken: "{{ csrf_token }}",
+  };
+</script>
+<script src="{% static 'ai_ops/js/chat_widget.js' %}" defer></script>

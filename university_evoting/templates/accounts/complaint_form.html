@@ -1,0 +1,1049 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}File a Complaint - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+
+    .content-wrapper {
+        animation: fadeIn 0.6s ease-out;
+    }
+
+    .breadcrumb-nav {
+        margin-bottom: 20px;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .breadcrumb-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #ef4444;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        padding: 8px 16px;
+        background: rgba(239, 68, 68, 0.1);
+        border-radius: 6px;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(239, 68, 68, 0.2);
+    }
+
+    .breadcrumb-link:hover {
+        background: rgba(239, 68, 68, 0.15);
+        border-color: #ef4444;
+        transform: translateX(-2px);
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 40px;
+        background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(249, 115, 22, 0.1) 100%);
+        padding: 40px 30px;
+        border-radius: 16px;
+        border: 1px solid rgba(239, 68, 68, 0.2);
+    }
+
+    .page-title {
+        font-size: 40px;
+        font-weight: 800;
+        background: linear-gradient(135deg, #ef4444 0%, #f97316 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+    }
+
+    .page-subtitle {
+        font-size: 16px;
+        color: #64748b;
+        margin: 12px 0 0 0;
+        font-weight: 500;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 16px;
+        margin-bottom: 32px;
+        animation: slideUp 0.6s ease-out 0.1s both;
+    }
+
+    .stat-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 22px;
+        text-align: center;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #ef4444 0%, #f97316 100%);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 12px 24px rgba(239, 68, 68, 0.15);
+        border-color: #ef4444;
+    }
+
+    .stat-value {
+        font-size: 32px;
+        font-weight: 700;
+        color: #ef4444;
+        margin-bottom: 6px;
+    }
+
+    .stat-label {
+        font-size: 12px;
+        color: #64748b;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+    }
+
+    .main-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        margin-bottom: 32px;
+    }
+
+    .form-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 32px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .form-card h2 {
+        font-size: 20px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0 0 24px 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .form-card h2 i {
+        color: #ef4444;
+        font-size: 22px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #0f172a;
+        margin-bottom: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .form-required {
+        color: #ef4444;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .form-control {
+        padding: 12px 16px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 14px;
+        font-family: inherit;
+        transition: all 0.3s ease;
+        background: white;
+        color: #0f172a;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #ef4444;
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+    }
+
+    textarea.form-control {
+        min-height: 120px;
+        resize: vertical;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    select.form-control {
+        cursor: pointer;
+        appearance: none;
+        background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ef4444' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 8px center;
+        background-size: 20px;
+        padding-right: 36px;
+    }
+
+    .form-helper {
+        font-size: 12px;
+        color: #64748b;
+        margin-top: 6px;
+    }
+
+    .form-error {
+        border-color: #ef4444 !important;
+        background-color: rgba(239, 68, 68, 0.05) !important;
+    }
+
+    .error-message {
+        font-size: 12px;
+        color: #ef4444;
+        margin-top: 6px;
+        display: none;
+    }
+
+    .error-message.show {
+        display: block;
+    }
+
+    .priority-selector {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+    }
+
+    .priority-btn {
+        padding: 12px 16px;
+        border: 2px solid #e2e8f0;
+        background: white;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 13px;
+        transition: all 0.3s ease;
+        text-align: center;
+    }
+
+    .priority-btn.low {
+        color: #0c4a6e;
+    }
+
+    .priority-btn.medium {
+        color: #92400e;
+    }
+
+    .priority-btn.high {
+        color: #991b1b;
+    }
+
+    .priority-btn.selected {
+        border-color: currentColor;
+        background: rgba(239, 68, 68, 0.1);
+    }
+
+    .priority-btn.selected.low {
+        background: #dbeafe;
+        border-color: #0c4a6e;
+    }
+
+    .priority-btn.selected.medium {
+        background: #fef3c7;
+        border-color: #92400e;
+    }
+
+    .priority-btn.selected.high {
+        background: #fee2e2;
+        border-color: #991b1b;
+    }
+
+    .form-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 28px;
+    }
+
+    .btn {
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border: none;
+        font-family: inherit;
+    }
+
+    .btn i {
+        font-size: 15px;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #ef4444 0%, #f97316 100%);
+        color: white;
+        border: 1px solid #ef4444;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-secondary {
+        background: white;
+        color: #ef4444;
+        border: 1px solid #ef4444;
+    }
+
+    .btn-secondary:hover {
+        background: rgba(239, 68, 68, 0.05);
+    }
+
+    .complaints-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 32px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .complaints-card h2 {
+        font-size: 20px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0 0 24px 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .complaints-card h2 i {
+        color: #ef4444;
+        font-size: 22px;
+    }
+
+    .tabs-container {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 24px;
+        border-bottom: 2px solid #e2e8f0;
+        overflow-x: auto;
+    }
+
+    .tab-button {
+        padding: 12px 20px;
+        background: transparent;
+        border: none;
+        font-weight: 600;
+        font-size: 14px;
+        color: #64748b;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border-bottom: 3px solid transparent;
+        margin-bottom: -2px;
+        white-space: nowrap;
+    }
+
+    .tab-button.active {
+        color: #ef4444;
+        border-bottom-color: #ef4444;
+    }
+
+    .tab-button:hover {
+        color: #0f172a;
+    }
+
+    .complaint-item {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 16px;
+        margin-bottom: 12px;
+        transition: all 0.3s ease;
+    }
+
+    .complaint-item:hover {
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.1);
+        border-color: #ef4444;
+    }
+
+    .complaint-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+    }
+
+    .complaint-id {
+        font-size: 12px;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        white-space: nowrap;
+    }
+
+    .status-open {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .status-in-review {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .status-resolved {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .complaint-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0;
+    }
+
+    .complaint-meta {
+        font-size: 12px;
+        color: #64748b;
+        margin-top: 4px;
+    }
+
+    .complaint-category {
+        display: inline-block;
+        padding: 4px 12px;
+        background: rgba(239, 68, 68, 0.1);
+        color: #991b1b;
+        border-radius: 4px;
+        font-size: 11px;
+        font-weight: 600;
+        margin-right: 8px;
+    }
+
+    .no-data {
+        text-align: center;
+        padding: 40px 20px;
+        color: #64748b;
+    }
+
+    .no-data i {
+        font-size: 48px;
+        color: #cbd5e1;
+        margin-bottom: 16px;
+        display: block;
+    }
+
+    .notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 16px 24px;
+        background: #10b981;
+        color: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        z-index: 10000;
+        animation: slideIn 0.3s ease;
+        font-weight: 600;
+        max-width: 400px;
+    }
+
+    .notification.error {
+        background: #ef4444;
+    }
+
+    .notification.info {
+        background: #0891b2;
+    }
+
+    .notification.warning {
+        background: #f97316;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateX(400px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @media (max-width: 1024px) {
+        .main-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .page-title {
+            font-size: 28px;
+        }
+
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .form-card,
+        .complaints-card {
+            padding: 20px;
+        }
+
+        .form-actions {
+            grid-template-columns: 1fr;
+        }
+
+        .priority-selector {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .page-title {
+            font-size: 24px;
+            gap: 8px;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .page-header {
+            padding: 24px 16px;
+        }
+
+        .form-card,
+        .complaints-card {
+            padding: 16px;
+        }
+
+        .tabs-container {
+            gap: 8px;
+        }
+
+        .tab-button {
+            padding: 10px 14px;
+            font-size: 12px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block hero %}
+<div class="page-container" data-page="complaint_form">
+    <div class="content-wrapper">
+        <!-- Breadcrumb Navigation -->
+        <div class="breadcrumb-nav">
+            <a href="/" class="breadcrumb-link">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+        </div>
+
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">
+                <i class="fas fa-exclamation-circle"></i> File a Complaint
+            </h1>
+            <p class="page-subtitle">Report issues or concerns about the election process</p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="totalComplaints">0</div>
+                <div class="stat-label">Total Complaints</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="openComplaints">0</div>
+                <div class="stat-label">Open</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="inReviewComplaints">0</div>
+                <div class="stat-label">In Review</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="resolvedComplaints">0</div>
+                <div class="stat-label">Resolved</div>
+            </div>
+        </div>
+
+        <!-- Main Content Grid -->
+        <div class="main-grid">
+            <!-- Complaint Form -->
+            <div class="form-card">
+                <h2>
+                    <i class="fas fa-pen-fancy"></i> New Complaint
+                </h2>
+
+                <form id="complaintForm">
+                    <div class="form-group">
+                        <label class="form-label">
+                            Category
+                            <span class="form-required">*</span>
+                        </label>
+                        <select id="category" class="form-control" required onchange="validateForm()">
+                            <option value="">Select a category...</option>
+                            <option value="voting_issue">Voting System Issue</option>
+                            <option value="candidate_concern">Candidate Concern</option>
+                            <option value="fairness">Election Fairness</option>
+                            <option value="technical">Technical Problem</option>
+                            <option value="harassment">Harassment or Violation</option>
+                            <option value="other">Other</option>
+                        </select>
+                        <div class="error-message" id="categoryError">Please select a category</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            Priority Level
+                            <span class="form-required">*</span>
+                        </label>
+                        <div class="priority-selector">
+                            <button type="button" class="priority-btn low" data-priority="low" onclick="selectPriority('low')">
+                                <i class="fas fa-arrow-down"></i> Low
+                            </button>
+                            <button type="button" class="priority-btn medium selected" data-priority="medium" onclick="selectPriority('medium')">
+                                <i class="fas fa-arrow-right"></i> Medium
+                            </button>
+                            <button type="button" class="priority-btn high" data-priority="high" onclick="selectPriority('high')">
+                                <i class="fas fa-arrow-up"></i> High
+                            </button>
+                        </div>
+                        <input type="hidden" id="priority" value="medium">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            Title
+                            <span class="form-required">*</span>
+                        </label>
+                        <input type="text" id="title" class="form-control" placeholder="Brief title of your complaint..." required onkeyup="validateForm()">
+                        <div class="form-helper">Maximum 100 characters</div>
+                        <div class="error-message" id="titleError">Title is required</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            Description
+                            <span class="form-required">*</span>
+                        </label>
+                        <textarea id="description" class="form-control" placeholder="Provide detailed information about your complaint..." required onkeyup="validateForm()"></textarea>
+                        <div class="form-helper">Minimum 20 characters required</div>
+                        <div class="error-message" id="descriptionError">Description must be at least 20 characters</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            Email Address
+                            <span class="form-required">*</span>
+                        </label>
+                        <input type="email" id="email" class="form-control" placeholder="your.email@university.edu" required onkeyup="validateForm()">
+                        <div class="error-message" id="emailError">Valid email is required</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            Attachments
+                            <span style="color: #64748b; font-weight: 400;">(Optional)</span>
+                        </label>
+                        <input type="file" id="attachment" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" multiple>
+                        <div class="form-helper">Supported: PDF, DOC, DOCX, JPG, PNG (Max 5MB each)</div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="reset" class="btn btn-secondary" onclick="resetForm()">
+                            <i class="fas fa-redo"></i> Clear
+                        </button>
+                        <button type="button" class="btn btn-primary" onclick="submitComplaint()">
+                            <i class="fas fa-paper-plane"></i> Submit Complaint
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Recent Complaints -->
+            <div class="complaints-card">
+                <h2>
+                    <i class="fas fa-list"></i> My Complaints
+                </h2>
+
+                <!-- Tabs -->
+                <div class="tabs-container">
+                    <button class="tab-button active" data-tab="all" onclick="switchTab('all')">
+                        <i class="fas fa-list"></i> All
+                    </button>
+                    <button class="tab-button" data-tab="open" onclick="switchTab('open')">
+                        <i class="fas fa-clock"></i> Open
+                    </button>
+                    <button class="tab-button" data-tab="in-review" onclick="switchTab('in-review')">
+                        <i class="fas fa-hourglass-half"></i> In Review
+                    </button>
+                    <button class="tab-button" data-tab="resolved" onclick="switchTab('resolved')">
+                        <i class="fas fa-check-circle"></i> Resolved
+                    </button>
+                </div>
+
+                <!-- Tab Contents -->
+                <div id="allTab" class="tab-content" style="display: block;">
+                    <div id="allComplaints"></div>
+                </div>
+                <div id="openTab" class="tab-content" style="display: none;">
+                    <div id="openComplaints"></div>
+                </div>
+                <div id="in-reviewTab" class="tab-content" style="display: none;">
+                    <div id="in-reviewComplaints"></div>
+                </div>
+                <div id="resolvedTab" class="tab-content" style="display: none;">
+                    <div id="resolvedComplaints"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}{% endblock %}
+
+{% block pagination %}{% endblock %}
+
+<script>
+    // ===== CONFIGURATION =====
+    const API_BASE_URL = '/api/complaints';
+    const CATEGORIES = {
+        'voting_issue': 'Voting System Issue',
+        'candidate_concern': 'Candidate Concern',
+        'fairness': 'Election Fairness',
+        'technical': 'Technical Problem',
+        'harassment': 'Harassment or Violation',
+        'other': 'Other'
+    };
+
+    // ===== CSRF TOKEN HELPER =====
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    const csrftoken = getCookie('csrftoken');
+
+    // ===== NOTIFICATION SYSTEM =====
+    function showNotification(message, type = 'success') {
+        const notification = document.createElement('div');
+        notification.className = `notification ${type}`;
+        notification.innerHTML = `
+            <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+            ${message}
+        `;
+        document.body.appendChild(notification);
+
+        setTimeout(() => {
+            notification.remove();
+        }, 5000);
+    }
+
+    // ===== MOCK DATA =====
+    const mockComplaints = [
+        {
+            id: 'CMP-001',
+            category: 'voting_issue',
+            title: 'Unable to cast vote due to system timeout',
+            description: 'The voting page kept timing out while I was attempting to submit my vote. This happened multiple times over 30 minutes.',
+            email: 'john.doe@university.edu',
+            priority: 'high',
+            status: 'in-review',
+            date: '2026-01-24',
+            response: 'We are investigating the timeout issue on our servers.'
+        },
+        {
+            id: 'CMP-002',
+            category: 'candidate_concern',
+            title: 'Incorrect candidate information listed',
+            description: 'One candidate\'s biography contains outdated information and does not match their official profile.',
+            email: 'jane.smith@university.edu',
+            priority: 'medium',
+            status: 'open',
+            date: '2026-01-25'
+        },
+        {
+            id: 'CMP-003',
+            category: 'technical',
+            title: 'Browser compatibility issues',
+            description: 'The voting interface does not display correctly on Firefox. Buttons are misaligned.',
+            email: 'mike.jones@university.edu',
+            priority: 'low',
+            status: 'resolved',
+            date: '2026-01-20',
+            response: 'Fixed in latest update. Please clear cache and try again.'
+        }
+    ];
+
+    // ===== FORM VALIDATION =====
+    function validateForm() {
+        const category = document.getElementById('category').value;
+        const title = document.getElementById('title').value;
+        const description = document.getElementById('description').value;
+        const email = document.getElementById('email').value;
+
+        let isValid = true;
+
+        if (!category) {
+            document.getElementById('categoryError').classList.add('show');
+            isValid = false;
+        } else {
+            document.getElementById('categoryError').classList.remove('show');
+        }
+
+        if (!title || title.length === 0) {
+            document.getElementById('titleError').classList.add('show');
+            isValid = false;
+        } else {
+            document.getElementById('titleError').classList.remove('show');
+        }
+
+        if (!description || description.length < 20) {
+            document.getElementById('descriptionError').classList.add('show');
+            isValid = false;
+        } else {
+            document.getElementById('descriptionError').classList.remove('show');
+        }
+
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!email || !emailRegex.test(email)) {
+            document.getElementById('emailError').classList.add('show');
+            isValid = false;
+        } else {
+            document.getElementById('emailError').classList.remove('show');
+        }
+
+        return isValid;
+    }
+
+    // ===== PRIORITY SELECTION =====
+    function selectPriority(priority) {
+        document.querySelectorAll('.priority-btn').forEach(btn => {
+            btn.classList.remove('selected');
+        });
+        document.querySelector(`[data-priority="${priority}"]`).classList.add('selected');
+        document.getElementById('priority').value = priority;
+    }
+
+    // ===== COMPLAINT SUBMISSION =====
+    async function submitComplaint() {
+        if (!validateForm()) {
+            showNotification('Please fill in all required fields', 'error');
+            return;
+        }
+
+        const formData = {
+            category: document.getElementById('category').value,
+            title: document.getElementById('title').value,
+            description: document.getElementById('description').value,
+            email: document.getElementById('email').value,
+            priority: document.getElementById('priority').value,
+            date: new Date().toISOString().split('T')[0],
+            status: 'open'
+        };
+
+        try {
+            const response = await fetch(API_BASE_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken
+                },
+                body: JSON.stringify(formData)
+            });
+
+            if (!response.ok) throw new Error('Network response was not ok');
+
+            const result = await response.json();
+            if (result.success) {
+                showNotification('Complaint submitted successfully!', 'success');
+                mockComplaints.unshift({
+                    ...formData,
+                    id: `CMP-${String(mockComplaints.length + 1).padStart(3, '0')}`
+                });
+                resetForm();
+                updateStats();
+                loadComplaints('all');
+            } else {
+                showNotification('Error submitting complaint', 'error');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            showNotification('Error submitting complaint', 'error');
+        }
+    }
+
+    // ===== FORM RESET =====
+    function resetForm() {
+        document.getElementById('complaintForm').reset();
+        document.getElementById('priority').value = 'medium';
+        selectPriority('medium');
+        document.querySelectorAll('.error-message').forEach(el => {
+            el.classList.remove('show');
+        });
+    }
+
+    // ===== STATS UPDATE =====
+    function updateStats() {
+        const total = mockComplaints.length;
+        const open = mockComplaints.filter(c => c.status === 'open').length;
+        const inReview = mockComplaints.filter(c => c.status === 'in-review').length;
+        const resolved = mockComplaints.filter(c => c.status === 'resolved').length;
+
+        document.getElementById('totalComplaints').textContent = total;
+        document.getElementById('openComplaints').textContent = open;
+        document.getElementById('inReviewComplaints').textContent = inReview;
+        document.getElementById('resolvedComplaints').textContent = resolved;
+    }
+
+    // ===== RENDER COMPLAINTS =====
+    function renderComplaints(complaints, containerId) {
+        const container = document.getElementById(containerId);
+        
+        if (complaints.length === 0) {
+            container.innerHTML = `
+                <div class="no-data">
+                    <i class="fas fa-inbox"></i>
+                    <p>No complaints to display</p>
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = complaints.map(complaint => `
+            <div class="complaint-item">
+                <div class="complaint-header">
+                    <div>
+                        <div class="complaint-id">${complaint.id}</div>
+                        <h3 class="complaint-title">${complaint.title}</h3>
+                        <p class="complaint-meta">
+                            <span class="complaint-category">${CATEGORIES[complaint.category] || complaint.category}</span>
+                            <span style="color: #94a3b8; font-size: 12px;">${complaint.date}</span>
+                        </p>
+                    </div>
+                    <span class="status-badge status-${complaint.status.replace(' ', '-')}">${complaint.status.replace('-', ' ')}</span>
+                </div>
+                <p style="color: #64748b; font-size: 13px; margin: 8px 0 0 0;">${complaint.description.substring(0, 100)}...</p>
+                ${complaint.response ? `<p style="color: #10b981; font-size: 12px; margin-top: 8px; padding-top: 8px; border-top: 1px solid #e2e8f0;"><strong>Response:</strong> ${complaint.response}</p>` : ''}
+            </div>
+        `).join('');
+    }
+
+    // ===== LOAD COMPLAINTS =====
+    function loadComplaints(type) {
+        let filtered = mockComplaints;
+
+        if (type === 'open') {
+            filtered = mockComplaints.filter(c => c.status === 'open');
+        } else if (type === 'in-review') {
+            filtered = mockComplaints.filter(c => c.status === 'in-review');
+        } else if (type === 'resolved') {
+            filtered = mockComplaints.filter(c => c.status === 'resolved');
+        }
+
+        renderComplaints(filtered, `${type}Complaints`);
+    }
+
+    // ===== TAB SWITCHING =====
+    function switchTab(tabName) {
+        document.querySelectorAll('.tab-content').forEach(tab => {
+            tab.style.display = 'none';
+        });
+        document.querySelectorAll('.tab-button').forEach(btn => {
+            btn.classList.remove('active');
+        });
+
+        document.getElementById(`${tabName}Tab`).style.display = 'block';
+        document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+        loadComplaints(tabName);
+    }
+
+    // ===== INITIALIZATION =====
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Complaint Form Page Initialized');
+        
+        updateStats();
+        loadComplaints('all');
+        selectPriority('medium');
+
+        window.complaintAPI = {
+            submitComplaint: submitComplaint,
+            resetForm: resetForm,
+            switchTab: switchTab,
+            selectPriority: selectPriority,
+            updateStats: updateStats
+        };
+    });
+</script>

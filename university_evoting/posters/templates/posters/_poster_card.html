@@ -1,0 +1,26 @@
+{% load static %}
+<article class="poster-card" data-poster-id="{{ poster.id|default:'' }}">
+  <div class="poster-media" style="background-image: url('{{ poster.image_url|default:'/static/images/poster-placeholder.png' }}')"></div>
+  <div class="poster-body">
+    <h3 class="poster-title">{{ poster.title|default:'Untitled Poster' }}</h3>
+    <p class="poster-candidate">By <strong>{{ poster.candidate_name|default:'Candidate' }}</strong></p>
+    <p class="poster-desc">{{ poster.description|default:'' }}</p>
+    <div class="poster-actions">
+      <a href="/posters/{{ poster.id }}/view/" class="btn btn-outline">View</a>
+      <a href="/posters/{{ poster.id }}/download/" class="btn btn-primary">Download</a>
+    </div>
+  </div>
+</article>
+
+<style>
+.poster-card{display:flex;gap:1rem;background:white;border-radius:12px;overflow:hidden;box-shadow:0 6px 18px rgba(2,6,23,.08);border:1px solid rgba(16,185,129,.08);}
+.poster-media{width:240px;height:160px;background-size:cover;background-position:center}
+.poster-body{padding:16px;flex:1;display:flex;flex-direction:column;justify-content:space-between}
+.poster-title{margin:0 0 6px;color:#064e3b}
+.poster-candidate{margin:0 0 12px;color:#065f46;font-weight:600}
+.poster-desc{color:#374151;font-size:14px;margin:0 0 12px}
+.poster-actions{display:flex;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;text-decoration:none;font-weight:600}
+.btn-primary{background:linear-gradient(90deg,#10b981,#059669);color:white}
+.btn-outline{background:transparent;border:1px solid rgba(16,185,129,.12);color:#065f46}
+</style>

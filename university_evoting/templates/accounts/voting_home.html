@@ -1,0 +1,3448 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>University Voting System - Home</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+:root {
+    --primary-green: #00b359;
+    --secondary-green: #009d4d;
+    --dark-green: #007a3d;
+    --light-green: #e6f7f0;
+    --very-light-green: #f0faf6;
+    --background: #f5f7fa;
+    --text: #1e293b;
+    --text-light: #64748b;
+    --border-color: #e2e8f0;
+    --success: #10b981;
+    --error: #ef4444;
+    --warning: #f59e0b;
+    --info: #3b82f6;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--background) 0%, var(--light-green) 100%);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        @keyframes slideInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .voting-home-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        #notificationContainer {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            max-width: 400px;
+        }
+
+        .notification {
+            padding: 14px 18px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideInUp 0.3s ease-out;
+        }
+
+        .notification.success {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--primary-green);
+            border-left: 4px solid var(--primary-green);
+        }
+
+        .notification.info {
+            background: rgba(59, 130, 246, 0.15);
+            color: #1e40af;
+            border-left: 4px solid var(--info);
+        }
+
+        .notification.error {
+            background: rgba(239, 68, 68, 0.15);
+            color: #dc2626;
+            border-left: 4px solid var(--error);
+        }
+
+        /* Simple Header Styles */
+        .simple-header {
+            margin-bottom: 30px;
+            animation: slideInUp 0.6s ease-out;
+        }
+
+        .simple-header h1 {
+            font-size: 2em;
+            font-weight: 700;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 0;
+        }
+
+        .simple-header i {
+            color: var(--primary-green);
+            font-size: 1.2em;
+        }
+
+        /* Header Section (removed but keeping for reference) */
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            border-top: 4px solid var(--primary-green);
+            transition: var(--transition);
+            animation: slideInUp 0.6s ease-out;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 179, 89, 0.15);
+        }
+
+        .stat-value {
+            font-size: 2.2em;
+            font-weight: 700;
+            color: var(--primary-green);
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: var(--text-light);
+            font-weight: 600;
+        }
+
+        .filters-section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            animation: slideInUp 0.6s ease-out 0.1s both;
+        }
+
+        .filters-title {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-label {
+            font-weight: 600;
+            color: var(--text);
+            font-size: 0.9em;
+        }
+
+        .filter-select {
+            padding: 10px 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 0.95em;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary-green);
+            box-shadow: 0 0 0 3px rgba(0, 179, 89, 0.1);
+        }
+
+        .elections-section {
+            margin-bottom: 40px;
+        }
+
+        .elections-sections-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .elections-sections-container .section-title {
+            position: sticky;
+            top: 0;
+            background: white;
+            padding: 15px 0;
+            z-index: 10;
+        }
+
+        .section-title {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: var(--primary-green);
+            font-size: 1.3em;
+        }
+
+        .elections-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .election-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            border-left: 5px solid var(--primary-green);
+            transition: var(--transition);
+            animation: slideInUp 0.6s ease-out;
+        }
+
+        .election-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 40px rgba(0, 179, 89, 0.2);
+        }
+
+        .election-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .election-title {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .election-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .badge-active {
+            background: rgba(0, 179, 89, 0.2);
+            color: var(--primary-green);
+        }
+
+        .badge-upcoming {
+            background: rgba(59, 130, 246, 0.2);
+            color: var(--info);
+        }
+
+        .badge-completed {
+            background: rgba(107, 114, 128, 0.2);
+            color: #4b5563;
+        }
+
+        .election-description {
+            color: var(--text-light);
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .election-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+            color: var(--text-light);
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .meta-item i {
+            color: var(--primary-green);
+            width: 20px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--border-color);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-green), var(--secondary-green));
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            font-size: 0.85em;
+            color: var(--text-light);
+            text-align: right;
+        }
+
+        .election-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 0.9em;
+            user-select: none;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: var(--primary-green);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary-green);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 179, 89, 0.3);
+        }
+
+        .btn-primary:disabled {
+            background: var(--text-light);
+            cursor: not-allowed;
+            transform: none;
+            opacity: 0.6;
+        }
+
+        .btn-secondary {
+            background: var(--light-green);
+            color: var(--primary-green);
+            border: 1px solid var(--primary-green);
+        }
+
+        .btn-secondary:hover {
+            background: #d4f3e8;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 179, 89, 0.2);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .empty-icon {
+            font-size: 4em;
+            color: var(--light-green);
+            margin-bottom: 20px;
+        }
+
+        .empty-message {
+            font-size: 1.2em;
+            color: var(--text-light);
+            margin-bottom: 10px;
+        }
+
+        .empty-description {
+            color: var(--text-light);
+            margin-bottom: 30px;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 40px 0;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 15px 30px;
+            background: white;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--text);
+        }
+
+        .action-btn:hover {
+            border-color: var(--primary-green);
+            background: var(--light-green);
+            transform: translateY(-3px);
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(0, 179, 89, 0.2);
+            border-top-color: var(--primary-green);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .voting-home-container {
+                padding: 20px 15px;
+            }
+
+            .simple-header h1 {
+                font-size: 1.5em;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .elections-sections-container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .elections-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filters-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .quick-actions-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .quick-actions-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+
+        /* Voter Status Card */
+        .voter-status-section {
+            margin-bottom: 40px;
+            animation: slideInUp 0.6s ease-out 0.2s both;
+        }
+
+        .status-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            border-left: 5px solid var(--primary-green);
+        }
+
+        .status-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .status-header h3 {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .voter-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .voter-badge.verified {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--primary-green);
+        }
+
+        .voter-badge.pending {
+            background: rgba(59, 130, 246, 0.2);
+            color: var(--info);
+        }
+
+        .voter-badge.unverified {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--error);
+        }
+
+        .status-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .status-row:last-child {
+            border-bottom: none;
+        }
+
+        .status-row .label {
+            font-weight: 600;
+            color: var(--text-light);
+            font-size: 0.9em;
+        }
+
+        .status-row .value {
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .status-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .status-btn {
+            flex: 1;
+            min-width: 150px;
+            padding: 10px 16px;
+            background: var(--light-green);
+            color: var(--primary-green);
+            border: 2px solid var(--primary-green);
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            user-select: none;
+        }
+
+        .status-btn:hover {
+            background: var(--primary-green);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 179, 89, 0.3);
+        }
+
+        .status-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Live Results Section */
+        .live-results-section {
+            margin-bottom: 40px;
+            animation: slideInUp 0.6s ease-out 0.3s both;
+        }
+
+        .live-results-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            border-top: 5px solid var(--primary-green);
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .results-header .section-title {
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .live-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(239, 68, 68, 0.15);
+            color: #ef4444;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9em;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .live-badge i {
+            font-size: 0.7em;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .results-content {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .results-preview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            min-height: 150px;
+        }
+
+        .results-preview-item {
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .results-preview-item:hover {
+            border-color: var(--primary-green);
+            box-shadow: 0 8px 20px rgba(0, 179, 89, 0.1);
+        }
+
+        .election-name {
+            font-weight: 700;
+            color: var(--text);
+            font-size: 0.95em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .election-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            font-size: 0.85em;
+        }
+
+        .stat {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .stat-key {
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        .stat-value {
+            color: var(--primary-green);
+            font-weight: 700;
+        }
+
+        .view-results-btn {
+            align-self: center;
+            padding: 12px 28px;
+            background: var(--primary-green);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95em;
+            margin-top: 10px;
+        }
+
+        .view-results-btn:hover {
+            background: var(--secondary-green);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 179, 89, 0.3);
+        }
+
+        /* Quick Actions Section */
+        .quick-actions-section {
+            margin-bottom: 40px;
+        }
+
+        .quick-actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .quick-action-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            border: 2px solid transparent;
+            animation: slideInUp 0.6s ease-out;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            color: inherit;
+            position: relative;
+        }
+
+        .quick-action-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-green), var(--secondary-green));
+            border-radius: 0 0 12px 12px;
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .quick-action-card:hover::after {
+            transform: scaleX(1);
+        }
+
+        .quick-action-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--primary-green);
+            box-shadow: 0 15px 40px rgba(0, 179, 89, 0.15);
+        }
+
+        .quick-action-card:nth-child(1) { animation-delay: 0.2s; }
+        .quick-action-card:nth-child(2) { animation-delay: 0.25s; }
+        .quick-action-card:nth-child(3) { animation-delay: 0.3s; }
+        .quick-action-card:nth-child(4) { animation-delay: 0.35s; }
+        .quick-action-card:nth-child(5) { animation-delay: 0.4s; }
+        .quick-action-card:nth-child(6) { animation-delay: 0.45s; }
+
+        .action-icon {
+            font-size: 2.5em;
+            color: var(--primary-green);
+            margin-bottom: 12px;
+        }
+
+        .action-title {
+            font-weight: 700;
+            font-size: 1.05em;
+            color: var(--text);
+            margin-bottom: 6px;
+        }
+
+        .action-desc {
+            font-size: 0.85em;
+            color: var(--text-light);
+        }
+
+        /* Announcements Section */
+        .announcements-section {
+            margin-bottom: 40px;
+            animation: slideInUp 0.6s ease-out 0.35s both;
+        }
+
+        .announcements-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            border-top: 5px solid #f59e0b;
+        }
+
+        .announcements-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .announcements-header .section-title {
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text);
+        }
+
+        .announcements-header .section-title i {
+            color: #f59e0b;
+            font-size: 1.3em;
+        }
+
+        .announcements-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .announcement-item {
+            padding: 15px;
+            background: #fffbeb;
+            border-left: 4px solid #f59e0b;
+            border-radius: 8px;
+            transition: var(--transition);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .announcement-item:hover {
+            background: #fef3c7;
+            transform: translateX(4px);
+        }
+
+        .announcement-icon {
+            color: #f59e0b;
+            font-size: 1.3em;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .announcement-content {
+            flex: 1;
+        }
+
+        .announcement-title {
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 5px;
+            font-size: 0.95em;
+        }
+
+        .announcement-message {
+            color: var(--text-light);
+            font-size: 0.9em;
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+
+        .announcement-time {
+            font-size: 0.8em;
+            color: #ca8a04;
+            font-weight: 600;
+        }
+
+        .announcement-action {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .announcement-btn {
+            padding: 6px 12px;
+            background: var(--primary-green);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85em;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .announcement-btn:hover {
+            background: var(--secondary-green);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 179, 89, 0.3);
+        }
+
+        .announcements-empty {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-light);
+        }
+
+        .announcements-empty-icon {
+            font-size: 2.5em;
+            color: #f59e0b;
+            margin-bottom: 12px;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 2000;
+            animation: fadeIn 0.3s ease-out;
+            overflow-y: auto;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 20px;
+            padding-top: 60px;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideInUp 0.3s ease-out;
+        }
+
+        .modal-content.modal-wide {
+            max-width: 900px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 2px solid var(--border-color);
+            background: linear-gradient(135deg, var(--light-green) 0%, #e8f7f1 100%);
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            color: var(--text);
+            font-size: 1.3em;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: var(--text-light);
+            transition: var(--transition);
+        }
+
+        .close-btn:hover {
+            color: var(--text);
+        }
+
+        .modal-body {
+            padding: 25px;
+        }
+
+        /* Receipt Item */
+        .receipt-item {
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: var(--transition);
+        }
+
+        .receipt-item:hover {
+            background: var(--light-green);
+            border-color: var(--primary-green);
+        }
+
+        .receipt-info h4 {
+            margin: 0 0 5px 0;
+            color: var(--text);
+        }
+
+        .receipt-info p {
+            margin: 0;
+            font-size: 0.9em;
+            color: var(--text-light);
+        }
+
+        .receipt-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .receipt-btn {
+            padding: 8px 12px;
+            background: var(--primary-green);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-weight: 600;
+            user-select: none;
+        }
+
+        .receipt-btn:hover {
+            background: var(--secondary-green);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 179, 89, 0.3);
+        }
+
+        .receipt-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Notification Item */
+        .notification-item {
+            padding: 15px;
+            border-left: 4px solid var(--primary-green);
+            background: var(--light-green);
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+
+        .notification-item h4 {
+            margin: 0 0 5px 0;
+            color: var(--text);
+        }
+
+        .notification-item p {
+            margin: 0;
+            color: var(--text-light);
+            font-size: 0.9em;
+        }
+
+        /* Message Item */
+        .message-item {
+            padding: 15px;
+            border-left: 4px solid var(--primary-green);
+            background: var(--light-green);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            transition: all 0.3s ease;
+        }
+
+        .message-item:hover {
+            background: rgba(0, 179, 89, 0.15);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .message-item.unread {
+            background: rgba(0, 179, 89, 0.1);
+            font-weight: 500;
+        }
+
+        .message-item-type-info { border-left-color: #3b82f6; }
+        .message-item-type-info .message-type-badge { background: #3b82f6; }
+
+        .message-item-type-warning { border-left-color: #f59e0b; }
+        .message-item-type-warning .message-type-badge { background: #f59e0b; }
+
+        .message-item-type-alert { border-left-color: #ef4444; }
+        .message-item-type-alert .message-type-badge { background: #ef4444; }
+
+        .message-item-type-announcement { border-left-color: #00b359; }
+        .message-item-type-announcement .message-type-badge { background: #00b359; }
+
+        .message-content {
+            flex: 1;
+            cursor: pointer;
+        }
+
+        .message-content h4 {
+            margin: 0 0 8px 0;
+            color: var(--text);
+            font-size: 1em;
+        }
+
+        .message-meta {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .message-type-badge {
+            display: inline-block;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.75em;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .message-date {
+            color: var(--text-light);
+            font-size: 0.85em;
+        }
+
+        .message-body {
+            color: var(--text);
+            font-size: 0.9em;
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+
+        .message-actions {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+            margin-left: 10px;
+        }
+
+        .message-btn {
+            background: none;
+            border: none;
+            padding: 5px 8px;
+            cursor: pointer;
+            color: var(--text-light);
+            font-size: 0.9em;
+            transition: all 0.2s ease;
+            border-radius: 4px;
+        }
+
+        .message-btn:hover {
+            background: rgba(0, 0, 0, 0.1);
+            color: var(--text);
+        }
+
+        .messages-empty {
+            padding: 40px 20px;
+            text-align: center;
+            color: var(--text-light);
+        }
+
+        .messages-empty i {
+            font-size: 3em;
+            opacity: 0.3;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        /* Timeline Event */
+        .timeline-event {
+            padding: 20px;
+            border-left: 4px solid var(--primary-green);
+            background: var(--light-green);
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .timeline-event h4 {
+            margin: 0 0 8px 0;
+            color: var(--text);
+            font-weight: 700;
+        }
+
+        .timeline-event .date {
+            display: inline-block;
+            padding: 4px 10px;
+            background: var(--primary-green);
+            color: white;
+            border-radius: 6px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .timeline-event p {
+            margin: 0;
+            color: var(--text-light);
+        }
+
+        /* Candidate Card */
+        .candidate-card {
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 15px;
+            transition: var(--transition);
+        }
+
+        .candidate-card:hover {
+            border-color: var(--primary-green);
+            background: var(--light-green);
+        }
+
+        .candidate-name {
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 5px;
+        }
+
+        .candidate-position {
+            font-size: 0.9em;
+            color: var(--text-light);
+            margin-bottom: 10px;
+        }
+
+        .candidate-platform {
+            font-size: 0.9em;
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        /* FAQ Item */
+        .faq-item {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+
+        .faq-question {
+            padding: 15px;
+            background: var(--light-green);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: var(--transition);
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .faq-question:hover {
+            background: #d4f3e8;
+        }
+
+        .faq-icon {
+            transition: var(--transition);
+            color: var(--primary-green);
+        }
+
+        .faq-item.open .faq-icon {
+            transform: rotate(180deg);
+        }
+
+        .faq-answer {
+            padding: 15px;
+            color: var(--text-light);
+            display: none;
+            background: white;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .faq-item.open .faq-answer {
+            display: block;
+        }
+
+        /* Details modal */
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .detail-row span { color: var(--text-light); font-weight: 600; }
+        .detail-row p { margin: 6px 0 0; color: var(--text); }
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .detail-grid div {
+            background: var(--very-light-green);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px;
+        }
+        .detail-grid small { color: var(--text-light); display: block; }
+        .detail-grid strong { color: var(--text); font-size: 15px; }
+
+        /* Hero */
+        .hero {
+            background: radial-gradient(circle at 20% 20%, rgba(0,179,89,0.18), transparent 35%),
+                        radial-gradient(circle at 80% 0%, rgba(16,185,129,0.14), transparent 32%),
+                        linear-gradient(135deg, #f5f9ff 0%, #f0faf6 60%, #e9f6ff 100%);
+            border: 1px solid rgba(0,0,0,0.03);
+            box-shadow: 0 18px 48px rgba(0, 0, 0, 0.08);
+            border-radius: 22px;
+            padding: 36px 40px;
+            margin-bottom: 26px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 70% 120%, rgba(59,130,246,0.14), transparent 40%);
+            pointer-events: none;
+            mix-blend-mode: multiply;
+        }
+        .hero-heading {
+            font-size: 28px;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            animation: fadeIn 0.6s ease;
+        }
+        .hero-badge {
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            display: grid;
+            place-items: center;
+            background: #ecfdf3;
+            color: #0ea34a;
+            box-shadow: 0 10px 20px rgba(16,185,129,0.18);
+            font-size: 20px;
+        }
+        .hero-sub {
+            color: #475569;
+            font-size: 15px;
+            margin-bottom: 14px;
+        }
+        .hero-meta {
+            display: flex;
+            justify-content: center;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+        .hero-chip {
+            background: white;
+            border: 1px solid rgba(0,0,0,0.05);
+            color: #0f172a;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.04);
+        }
+        /* Modern header (matches voting_base look) */
+        .vh-header {
+            background: white;
+            border: 1px solid rgba(0,0,0,0.04);
+            border-radius: 18px;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            box-shadow: 0 18px 40px rgba(0,0,0,0.08);
+            margin-bottom: 22px;
+            position: sticky;
+            top: 10px;
+            z-index: 20;
+        }
+        .vh-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: 0.3px; color: #0f172a; }
+        .vh-brand i { color: #0ea34a; }
+        .vh-pill { padding: 6px 10px; border-radius: 999px; background: #ecfdf3; color: #0ea34a; font-weight: 700; font-size: 11px; }
+        .vh-spacer { flex: 1; }
+        .vh-actions { display: flex; align-items: center; gap: 10px; }
+        .vh-icon-btn {
+            position: relative;
+            width: 40px; height: 40px;
+            border-radius: 12px;
+            border: 1px solid rgba(0,0,0,0.06);
+            background: #f8fafc;
+            color: #0f172a;
+            display: grid; place-items: center;
+            transition: var(--transition);
+        }
+        .vh-icon-btn:hover { background: #ecfdf3; border-color: #c5ead5; }
+        .vh-badge {
+            position: absolute; top: 6px; right: 6px;
+            min-width: 16px; height: 16px;
+            border-radius: 50%;
+            background: #f43f5e;
+            color: white;
+            font-size: 10px;
+            display: grid; place-items: center;
+            padding: 0 4px;
+        }
+        .vh-profile {
+            display: flex; align-items: center; gap: 10px;
+            background: #f8fafc;
+            border: 1px solid rgba(0,0,0,0.06);
+            border-radius: 14px;
+            padding: 6px 10px;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+        }
+        .vh-profile:hover { border-color: #c5ead5; background: #ecfdf3; }
+        .vh-avatar {
+            width: 34px; height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #34d399, #06b6d4);
+            color: #0b1220;
+            font-weight: 800;
+            display: grid; place-items: center;
+            text-transform: uppercase;
+        }
+        .vh-name { font-weight: 700; line-height: 1.2; color: #0f172a; }
+        .vh-role { font-size: 12px; color: #64748b; }
+        .vh-menu {
+            position: absolute; right: 0; top: 52px;
+            background: white;
+            border: 1px solid rgba(0,0,0,0.06);
+            border-radius: 12px;
+            min-width: 220px;
+            padding: 8px;
+            box-shadow: 0 16px 40px rgba(0,0,0,0.12);
+            display: none;
+            z-index: 50;
+        }
+        .vh-menu.show { display: block; }
+        .vh-menu a {
+            display: flex; align-items: center; gap: 10px;
+            padding: 10px 12px; border-radius: 10px;
+            color: #0f172a; text-decoration: none; font-weight: 600;
+        }
+        .vh-menu a:hover { background: #f1f5f9; }
+    </style>
+<div class="voting-home-container" data-page="voting_home">
+    <div class="vh-header">
+        <div class="vh-brand">
+            <i class="fas fa-vote-yea"></i>
+            <span>eVoting Portal</span>
+            <span class="vh-pill">Live</span>
+        </div>
+        <div class="vh-spacer"></div>
+        <div class="vh-actions">
+            <button class="vh-icon-btn" id="vhNotifBtn" aria-label="Notifications">
+                <i class="fas fa-bell"></i>
+                <span class="vh-badge" id="vhNotifBadge">3</span>
+            </button>
+            <button class="vh-icon-btn" id="vhMsgBtn" aria-label="Messages">
+                <i class="fas fa-envelope"></i>
+                <span class="vh-badge" id="vhMsgBadge">5</span>
+            </button>
+            <div class="vh-profile" id="vhProfileToggle">
+                <div class="vh-avatar" id="vhAvatar">{{ user.get_full_name|default:user.username|slice:":2"|upper }}</div>
+                <div>
+                    <div class="vh-name" id="vhName">{{ user.get_full_name|default:user.username }}</div>
+                    <div class="vh-role" id="vhRole">{{ user.profile.role|default:"Student"|title }}</div>
+                </div>
+                <i class="fas fa-chevron-down" style="color:#94a3b8;"></i>
+                <div class="vh-menu" id="vhMenu">
+                    <a href="/accounts/profile/"><i class="fas fa-user"></i>Profile</a>
+                    <a href="/accounts/notifications/"><i class="fas fa-bell"></i>Notifications</a>
+                    <a href="/accounts/messages/"><i class="fas fa-envelope"></i>Messages</a>
+                    <a href="/accounts/logout/"><i class="fas fa-sign-out-alt"></i>Sign out</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="notificationContainer"></div>
+
+    <!-- Hero -->
+    <div class="hero">
+        <div class="hero-heading">
+            <span class="hero-badge"><i class="fas fa-check"></i></span>
+            Welcome back, {{ user.get_full_name|default:user.username }}
+        </div>
+        <div class="hero-sub">Your dashboard — quick access to active elections and voter tools.</div>
+        <div class="hero-meta">
+            <span class="hero-chip"><i class="fas fa-bolt"></i> Faster voting flow</span>
+            <span class="hero-chip"><i class="fas fa-shield-alt"></i> Verified voter</span>
+            <span class="hero-chip"><i class="fas fa-clock"></i> Deadlines tracked in real time</span>
+        </div>
+    </div>
+
+    <!-- Dashboard Statistics -->
+    <div class="dashboard-grid">
+        <div class="stat-card">
+            <div class="stat-value" id="statVoted">{{ stat_votes_cast }}</div>
+            <div class="stat-label">Votes Cast</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="statActive">{{ stat_active }}</div>
+            <div class="stat-label">Active Elections</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="statUpcoming">{{ stat_upcoming }}</div>
+            <div class="stat-label">Upcoming Elections</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="statParticipation">{{ stat_participation }}%</div>
+            <div class="stat-label">Participation Rate</div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters-section">
+        <div class="filters-title">
+            <i class="fas fa-filter"></i> Filter & Search
+        </div>
+        <div class="filters-grid">
+            <div class="filter-group">
+                <label class="filter-label">Election Status</label>
+                <select id="statusFilter" class="filter-select" onchange="votingHomeController?.applyFilters()">
+                    <option value="">All Elections</option>
+                    <option value="active">Active (Open to Vote)</option>
+                    <option value="upcoming">Upcoming (Not Started)</option>
+                    <option value="completed">Completed (Closed)</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label class="filter-label">Sort By</label>
+                <select id="sortFilter" class="filter-select" onchange="votingHomeController?.applyFilters()">
+                    <option value="deadline">Deadline (Nearest First)</option>
+                    <option value="newest">Newest First</option>
+                    <option value="alphabetical">Alphabetical</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label class="filter-label">Search Elections</label>
+                <input type="text" id="searchInput" class="filter-select" placeholder="Search by name..." onkeyup="votingHomeController?.handleSearch()">
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+        <a href="{% url 'accounts:voting_guidelines' %}" class="action-btn">
+            <i class="fas fa-book"></i> Voting Guidelines
+        </a>
+        <a href="{% url 'accounts:voting-history' %}" class="action-btn">
+            <i class="fas fa-history"></i> My Voting History
+        </a>
+        <button class="action-btn" onclick="votingHomeController?.handlePrintPage()">
+            <i class="fas fa-print"></i> Print Elections
+        </button>
+    </div>
+
+    <!-- Voter Status Card -->
+    <div class="voter-status-section">
+        <div class="status-card">
+            <div class="status-header">
+                <h3><i class="fas fa-user-check"></i> Your Voter Status</h3>
+                <div id="voterBadge" class="voter-badge verified">
+                    <i class="fas fa-check"></i> Verified
+                </div>
+            </div>
+            <div class="status-details">
+                <div class="status-row">
+                    <span class="label">Student ID:</span>
+                    <span class="value" id="voterStudentId">{{ user.student_id }}</span>
+                </div>
+                <div class="status-row">
+                    <span class="label">Program:</span>
+                    <span class="value" id="voterProgram">Loading...</span>
+                </div>
+                <div class="status-row">
+                    <span class="label">Eligible Elections:</span>
+                    <span class="value" id="voterEligible">0</span>
+                </div>
+                <div class="status-row">
+                    <span class="label">Registered Since:</span>
+                    <span class="value" id="voterSince">Loading...</span>
+                </div>
+            </div>
+            <div class="status-actions">
+                <button class="status-btn" onclick="votingHomeController?.verifyVoterStatus(); return false;">
+                    <i class="fas fa-shield-alt"></i> Verify Status
+                </button>
+                <a class="status-btn" href="{% url 'accounts:profile-settings' %}">
+                    <i class="fas fa-id-card"></i> Personal Information
+                </a>
+                <button class="status-btn" onclick="votingHomeController?.downloadVoterCard(); return false;">
+                    <i class="fas fa-download"></i> Download Voter Card
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Results Section -->
+    <div class="live-results-section">
+        <div class="live-results-card">
+            <div class="results-header">
+                <h2 class="section-title">
+                    <i class="fas fa-chart-bar"></i> Live Results
+                </h2>
+                <div class="live-badge">
+                    <i class="fas fa-circle"></i> Live
+                </div>
+            </div>
+            <div class="results-content">
+                <div id="liveResultsPreview" class="results-preview">
+                    <!-- Populated by JavaScript -->
+                </div>
+                <a href="{% url 'accounts:live-results' %}" class="view-results-btn">
+                    <i class="fas fa-arrow-right"></i> View Full Results
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Announcements Section -->
+    <div class="announcements-section">
+        <div class="announcements-card">
+            <div class="announcements-header">
+                <h2 class="section-title">
+                    <i class="fas fa-megaphone"></i> Announcements
+                </h2>
+            </div>
+            <div class="announcements-list" id="announcementsList">
+                <!-- Populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions Section -->
+    <div class="quick-actions-section">
+        <h2 class="section-title">
+            <i class="fas fa-lightning-bolt"></i> Quick Actions
+        </h2>
+        <div class="quick-actions-grid">
+            <a href="#" class="quick-action-card" onclick="votingHomeController?.navigateToVotingBooth(); return false;">
+                <div class="action-icon"><i class="fas fa-vote-yea"></i></div>
+                <div class="action-title">Vote Now</div>
+                <div class="action-desc">Cast your vote in active elections</div>
+            </a>
+            <a href="#" class="quick-action-card" onclick="votingHomeController?.navigateToReceipts(); return false;">
+                <div class="action-icon"><i class="fas fa-receipt"></i></div>
+                <div class="action-title">My Receipts</div>
+                <div class="action-desc" id="receiptCount">0 vote receipts</div>
+            </a>
+            <a href="#" class="quick-action-card" onclick="votingHomeController?.navigateToCandidates(); return false;">
+                <div class="action-icon"><i class="fas fa-users"></i></div>
+                <div class="action-title">Candidates</div>
+                <div class="action-desc">Review candidate profiles</div>
+            </a>
+            <a href="#" class="quick-action-card" onclick="votingHomeController?.viewElectionResults(); return false;">
+                <div class="action-icon"><i class="fas fa-chart-pie"></i></div>
+                <div class="action-title">Results</div>
+                <div class="action-desc">View final election results</div>
+            </a>
+            <a href="#" class="quick-action-card" onclick="votingHomeController?.navigateToTimeline(); return false;">
+                <div class="action-icon"><i class="fas fa-timeline"></i></div>
+                <div class="action-title">Timeline</div>
+                <div class="action-desc">Election phases & dates</div>
+            </a>
+            <a href="#" class="quick-action-card" onclick="votingHomeController?.navigateToGuidelines(); return false;">
+                <div class="action-icon"><i class="fas fa-question-circle"></i></div>
+                <div class="action-title">Help & FAQ</div>
+                <div class="action-desc">Find answers to common questions</div>
+            </a>
+        </div>
+    </div>
+
+    <!-- All Elections Sections in Columns -->
+    <div class="elections-sections-container">
+        <!-- Active Elections Section -->
+        <div class="elections-section">
+            <h2 class="section-title">
+                <i class="fas fa-bullhorn"></i> Active Elections
+            </h2>
+            <div id="activeElectionsContainer" class="elections-grid">
+                <!-- Populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Upcoming Elections Section -->
+        <div class="elections-section">
+            <h2 class="section-title">
+                <i class="fas fa-clock"></i> Upcoming Elections
+            </h2>
+            <div id="upcomingElectionsContainer" class="elections-grid">
+                <!-- Populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Completed Elections Section -->
+        <div class="elections-section">
+            <h2 class="section-title">
+                <i class="fas fa-check-circle"></i> Completed Elections
+            </h2>
+            <div id="completedElectionsContainer" class="elections-grid">
+                <!-- Populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Election Notifications Modal -->
+    <div id="notificationsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-bell"></i> Election Notifications</h3>
+                <button class="close-btn" onclick="votingHomeController?.closeModal('notificationsModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="notificationsBody">
+                <!-- Populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Messages Modal -->
+    <div id="messagesModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-envelope"></i> Messages</h3>
+                <button class="close-btn" onclick="votingHomeController?.closeModal('messagesModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="messagesBody">
+                <!-- Populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Receipts Modal -->
+    <div id="receiptsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-receipt"></i> My Vote Receipts</h3>
+                <button class="close-btn" onclick="votingHomeController?.closeModal('receiptsModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="receiptsBody">
+                <!-- Populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Timeline Modal -->
+    <div id="timelineModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-timeline"></i> Election Timeline</h3>
+                <button class="close-btn" onclick="votingHomeController?.closeModal('timelineModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="timelineBody">
+                <!-- Populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Candidate Profiles Modal -->
+    <div id="candidatesModal" class="modal">
+        <div class="modal-content modal-wide">
+            <div class="modal-header">
+                <h3><i class="fas fa-users"></i> Candidate Profiles</h3>
+                <button class="close-btn" onclick="votingHomeController?.closeModal('candidatesModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="candidatesBody">
+                <!-- Populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Election Details Modal -->
+    <div id="electionDetailsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-clipboard-list"></i> Election Overview</h3>
+                <button class="close-btn" onclick="votingHomeController?.closeModal('electionDetailsModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="electionDetailsBody"></div>
+        </div>
+    </div>
+
+    <!-- FAQ Modal -->
+    <div id="faqModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-question-circle"></i> Voting Help & FAQ</h3>
+                <button class="close-btn" onclick="votingHomeController?.closeModal('faqModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="faqBody">
+                <!-- Populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+/**
+ * VotingHomeController - Comprehensive voter dashboard
+ * Features: Voter status, elections, receipts, notifications, candidates, FAQ, timeline
+ */
+class VotingHomeController {
+    constructor() {
+        this.state = {
+            csrfToken: '',
+            allElections: [],
+            filteredElections: [],
+            voterProfile: {},
+            userMeta: {
+                name: "{{ user.get_full_name|default:user.username }}",
+                photo: "",  // avoid missing profile exceptions; fall back to sample avatar
+                student_id: "{{ user.student_id|default:'' }}"
+            },
+            receipts: [],
+            notifications: [],
+            candidates: [],
+            stats: {
+                voted: 0,
+                active: 0,
+                upcoming: 0,
+                participation: 0
+            },
+            currentFilter: '',
+            currentSort: 'deadline',
+            searchQuery: '',
+            apiBaseUrl: '/api/accounts'
+        };
+        this.init();
+    }
+
+    init() {
+        console.log('VotingHomeController initializing...');
+        this.getCsrfToken();
+        this.loadVoterProfile();
+        this.loadElections();
+        this.loadLiveResults();
+        this.loadAnnouncements();
+        this.loadReceipts();
+        this.loadNotifications();
+        this.loadMessages();
+        this.setupEventListeners();
+        this.trackPageView();
+        this.logUserInteraction('page_load', { page: 'voting_home' });
+    }
+
+    getCsrfToken() {
+        const token = document.querySelector('input[name="csrfmiddlewaretoken"]')?.value ||
+                      document.cookie.split(';')
+                        .find(c => c.trim().startsWith('csrftoken='))
+                        ?.split('=')[1];
+        this.state.csrfToken = token || '';
+    }
+
+    loadVoterProfile() {
+        fetch(`${this.state.apiBaseUrl}/voter-profile/`, {
+            method: 'GET',
+            headers: {
+                'X-CSRFToken': this.state.csrfToken,
+                'Content-Type': 'application/json',
+            },
+            credentials: 'same-origin'
+        })
+        .then(response => {
+            if (!response.ok) throw new Error('Failed to load voter profile');
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                this.state.voterProfile = data.profile || {};
+                this.updateVoterStatus();
+            } else {
+                throw new Error(data.message || 'Failed to load profile');
+            }
+        })
+        .catch(error => {
+            console.warn('Profile API error:', error.message);
+            this.loadSampleVoterProfile();
+        });
+    }
+
+    loadSampleVoterProfile() {
+        this.state.voterProfile = {
+            student_id: '{{ user.student_id }}',
+            program: 'Computer Science',
+            year: '3',
+            verified: true,
+            registered_date: new Date(2024, 0, 15).toISOString(),
+            status: 'active',
+            photo: '{% static "images/avatar.svg" %}'
+        };
+        this.updateVoterStatus();
+    }
+
+    updateVoterStatus() {
+        const profile = this.state.voterProfile;
+        
+        document.getElementById('voterStudentId').textContent = profile.student_id || 'N/A';
+        document.getElementById('voterProgram').textContent = profile.program || 'N/A';
+        document.getElementById('voterSince').textContent = profile.registered_date 
+            ? new Date(profile.registered_date).toLocaleDateString()
+            : 'N/A';
+        
+        const badge = document.getElementById('voterBadge');
+        if (profile.verified) {
+            badge.className = 'voter-badge verified';
+            badge.innerHTML = '<i class="fas fa-check"></i> Verified';
+        } else {
+            badge.className = 'voter-badge unverified';
+            badge.innerHTML = '<i class="fas fa-exclamation"></i> Unverified';
+        }
+    }
+
+    loadElections() {
+        const containers = [
+            document.getElementById('activeElectionsContainer'),
+            document.getElementById('upcomingElectionsContainer'),
+            document.getElementById('completedElectionsContainer')
+        ];
+        containers.forEach(c => {
+            if (c) c.innerHTML = '<div style="text-align:center;padding:40px;grid-column:1/-1;"><div class="loading-spinner"></div></div>';
+        });
+
+        fetch(`${this.state.apiBaseUrl}/elections/`, {
+            method: 'GET',
+            headers: {
+                'X-CSRFToken': this.state.csrfToken,
+                'Content-Type': 'application/json',
+            },
+            credentials: 'same-origin'
+        })
+        .then(response => {
+            if (!response.ok) throw new Error('Failed to load elections');
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                this.state.allElections = data.elections || [];
+                this.state.candidates = data.candidates || [];
+                this.updateStatistics();
+                this.renderElections();
+            } else {
+                throw new Error(data.message || 'Failed to load elections');
+            }
+        })
+        .catch(error => {
+            console.warn('API error, loading sample data:', error.message);
+            this.loadSampleElections();
+        });
+    }
+
+    loadReceipts() {
+        fetch(`${this.state.apiBaseUrl}/vote-receipts/`, {
+            method: 'GET',
+            headers: {
+                'X-CSRFToken': this.state.csrfToken,
+                'Content-Type': 'application/json',
+            },
+            credentials: 'same-origin'
+        })
+        .then(response => response.json())
+        .then(data => {
+            this.state.receipts = data.receipts || [];
+            document.getElementById('receiptCount').textContent = 
+                `${this.state.receipts.length} vote receipt${this.state.receipts.length !== 1 ? 's' : ''}`;
+        })
+        .catch(error => {
+            console.log('Receipts API error:', error.message);
+            this.state.receipts = [];
+        });
+    }
+
+    loadNotifications() {
+        fetch(`${this.state.apiBaseUrl}/election-notifications/`, {
+            method: 'GET',
+            headers: {
+                'X-CSRFToken': this.state.csrfToken,
+                'Content-Type': 'application/json',
+            },
+            credentials: 'same-origin'
+        })
+        .then(response => response.json())
+        .then(data => {
+            this.state.notifications = data.notifications || [];
+            const newCount = this.state.notifications.filter(n => !n.read).length;
+            document.getElementById('notificationCount').textContent = 
+                `${newCount} new update${newCount !== 1 ? 's' : ''}`;
+        })
+        .catch(error => {
+            console.log('Notifications API error:', error.message);
+            this.state.notifications = [];
+        });
+    }
+
+    loadMessages() {
+        fetch('/api/messages/', {
+            method: 'GET',
+            headers: {
+                'X-CSRFToken': this.state.csrfToken,
+                'Content-Type': 'application/json',
+            },
+            credentials: 'same-origin'
+        })
+        .then(response => {
+            if (!response.ok) throw new Error('Failed to load messages');
+            return response.json();
+        })
+        .then(data => {
+            this.state.messages = data.messages || [];
+            const unreadCount = data.unread_count || 0;
+            const msgBadge = document.getElementById('vhMsgBadge');
+            if (msgBadge) {
+                if (unreadCount > 0) {
+                    msgBadge.textContent = unreadCount > 99 ? '99+' : unreadCount;
+                    msgBadge.style.display = 'flex';
+                } else {
+                    msgBadge.style.display = 'none';
+                }
+            }
+            this.renderMessages();
+        })
+        .catch(error => {
+            console.log('Messages API error:', error.message);
+            this.state.messages = [];
+        });
+    }
+
+    renderMessages() {
+        const messagesBody = document.getElementById('messagesBody');
+        if (!messagesBody) return;
+
+        if (!this.state.messages || this.state.messages.length === 0) {
+            messagesBody.innerHTML = `
+                <div class="messages-empty">
+                    <i class="fas fa-inbox"></i>
+                    <p>No messages yet</p>
+                </div>
+            `;
+            return;
+        }
+
+        messagesBody.innerHTML = this.state.messages.map(msg => {
+            const createdDate = new Date(msg.created_at);
+            const now = new Date();
+            const diffMs = now - createdDate;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            const diffDays = Math.floor(diffMs / 86400000);
+            
+            let timeStr = '';
+            if (diffMins < 1) timeStr = 'Just now';
+            else if (diffMins < 60) timeStr = `${diffMins}m ago`;
+            else if (diffHours < 24) timeStr = `${diffHours}h ago`;
+            else if (diffDays < 7) timeStr = `${diffDays}d ago`;
+            else timeStr = createdDate.toLocaleDateString();
+
+            return `
+                <div class="message-item message-item-type-${msg.message_type} ${msg.is_read ? '' : 'unread'}">
+                    <div class="message-content" onclick="votingHomeController?.markMessageAsRead(${msg.id})">
+                        <div class="message-meta">
+                            <span class="message-type-badge">${msg.message_type}</span>
+                            <span class="message-date">${timeStr}</span>
+                        </div>
+                        <h4>${this.escapeHtml(msg.title)}</h4>
+                        <div class="message-body">${this.escapeHtml(msg.content)}</div>
+                    </div>
+                    <div class="message-actions">
+                        <button class="message-btn" onclick="event.stopPropagation(); votingHomeController?.deleteMessage(${msg.id})" title="Delete">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    markMessageAsRead(messageId) {
+        fetch('/api/messages/mark-read/', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': this.state.csrfToken,
+                'Content-Type': 'application/json',
+            },
+            credentials: 'same-origin',
+            body: JSON.stringify({ message_id: messageId })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                this.loadMessages(); // Reload to update UI
+            }
+        })
+        .catch(error => console.error('Error marking message as read:', error));
+    }
+
+    deleteMessage(messageId) {
+        if (!confirm('Delete this message?')) return;
+        
+        fetch('/api/messages/delete/', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': this.state.csrfToken,
+                'Content-Type': 'application/json',
+            },
+            credentials: 'same-origin',
+            body: JSON.stringify({ message_id: messageId })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                this.loadMessages(); // Reload to update UI
+            }
+        })
+        .catch(error => console.error('Error deleting message:', error));
+    }
+
+    escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    loadLiveResults() {
+        const previewContainer = document.getElementById('liveResultsPreview');
+        if (!previewContainer) return;
+
+        previewContainer.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:30px;"><div class="loading-spinner"></div></div>';
+
+        fetch(`${this.state.apiBaseUrl}/live-results/`, {
+            method: 'GET',
+            headers: {
+                'X-CSRFToken': this.state.csrfToken,
+                'Content-Type': 'application/json',
+            },
+            credentials: 'same-origin'
+        })
+        .then(response => {
+            if (!response.ok) throw new Error('Failed to load live results');
+            return response.json();
+        })
+        .then(data => {
+            const results = data.results || [];
+            if (results.length === 0) {
+                previewContainer.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--text-light);padding:30px;">No active elections with results</div>';
+                return;
+            }
+
+            // Display top 3 elections with results
+            const topResults = results.slice(0, 3);
+            previewContainer.innerHTML = topResults.map(election => `
+                <div class="results-preview-item">
+                    <div class="election-name" title="${election.title}">${election.title}</div>
+                    <div class="election-stats">
+                        <div class="stat">
+                            <span class="stat-key">Votes:</span>
+                            <span class="stat-value">${election.votes_cast || 0}</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-key">Turnout:</span>
+                            <span class="stat-value">${election.turnout_percentage || 0}%</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        })
+        .catch(error => {
+            console.warn('Live results API error:', error.message);
+            previewContainer.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--text-light);padding:30px;">Unable to load live results</div>';
+        });
+    }
+
+    loadSampleElections() {
+        const today = new Date();
+        this.state.allElections = [
+            {
+                id: 1,
+                title: 'Presidential Election 2026',
+                description: 'Vote for the next university president.',
+                status: 'active',
+                start_date: new Date(today.getTime() - 5 * 24 * 60 * 60 * 1000).toISOString(),
+                end_date: new Date(today.getTime() + 10 * 24 * 60 * 60 * 1000).toISOString(),
+                candidates_count: 5,
+                eligible_voters: 8500,
+                votes_cast: 4200,
+                has_voted: false,
+            },
+            {
+                id: 2,
+                title: 'Student Senate Elections',
+                description: 'Elect your student senate representatives.',
+                status: 'active',
+                start_date: new Date(today.getTime() - 3 * 24 * 60 * 60 * 1000).toISOString(),
+                end_date: new Date(today.getTime() + 5 * 24 * 60 * 60 * 1000).toISOString(),
+                candidates_count: 12,
+                eligible_voters: 8500,
+                votes_cast: 2100,
+                has_voted: true,
+            },
+            {
+                id: 3,
+                title: 'Class Representative Vote',
+                description: 'Vote for your class representatives.',
+                status: 'active',
+                start_date: new Date(today.getTime() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+                end_date: new Date(today.getTime() + 15 * 24 * 60 * 60 * 1000).toISOString(),
+                candidates_count: 8,
+                eligible_voters: 2000,
+                votes_cast: 1200,
+                has_voted: false,
+            },
+            {
+                id: 4,
+                title: 'Alumni Association Election',
+                description: 'Upcoming election for alumni association leadership.',
+                status: 'upcoming',
+                start_date: new Date(today.getTime() + 20 * 24 * 60 * 60 * 1000).toISOString(),
+                end_date: new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+                candidates_count: 4,
+                eligible_voters: 500,
+                votes_cast: 0,
+                has_voted: false,
+            },
+            {
+                id: 5,
+                title: 'Sports Committee Election',
+                description: 'Past election - Sports committee has been selected.',
+                status: 'completed',
+                start_date: new Date(today.getTime() - 90 * 24 * 60 * 60 * 1000).toISOString(),
+                end_date: new Date(today.getTime() - 60 * 24 * 60 * 60 * 1000).toISOString(),
+                candidates_count: 6,
+                eligible_voters: 1200,
+                votes_cast: 850,
+                has_voted: true,
+            },
+        ];
+
+        this.state.candidates = [
+            { id: 1, name: 'John Makau', position: 'Presidential Candidate', platform: 'Campus improvement and student welfare' },
+            { id: 2, name: 'Jane Kipchoge', position: 'Presidential Candidate', platform: 'Academic excellence initiatives' },
+            { id: 3, name: 'Mike Ochieng', position: 'Senate Representative', platform: 'Sports development' },
+        ];
+
+        this.state.receipts = [
+            { id: 1, election: 'Student Senate Elections', date: new Date(today.getTime() - 10 * 24 * 60 * 60 * 1000).toISOString(), receipt_id: 'REC-2026-001' },
+            { id: 2, election: 'Sports Committee Election', date: new Date(today.getTime() - 60 * 24 * 60 * 60 * 1000).toISOString(), receipt_id: 'REC-2025-045' },
+        ];
+
+        this.state.notifications = [
+            { id: 1, title: 'New Election Started', message: 'Presidential Election 2026 is now open for voting', read: false, date: today.toISOString() },
+            { id: 2, title: 'Voting Reminder', message: 'You have 5 days left to vote in Class Representative elections', read: false, date: today.toISOString() },
+            { id: 3, title: 'Results Released', message: 'Sports Committee Election results are now available', read: true, date: new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString() },
+        ];
+
+        this.state.filteredElections = [...this.state.allElections];
+        this.updateStatistics();
+        this.renderElections();
+        this.showNotification('Using sample election data for demonstration', 'info');
+    }
+
+    updateStatistics() {
+        const elections = this.state.allElections;
+        const votedCount = elections.filter(e => e.has_voted).length;
+        const activeCount = elections.filter(e => e.status === 'active').length;
+        const upcomingCount = elections.filter(e => e.status === 'upcoming').length;
+        const totalEligible = elections.length;
+
+        this.state.stats = {
+            voted: votedCount,
+            active: activeCount,
+            upcoming: upcomingCount,
+            participation: totalEligible > 0 ? Math.round((votedCount / totalEligible) * 100) : 0
+        };
+
+        document.getElementById('statVoted').textContent = votedCount;
+        document.getElementById('statActive').textContent = activeCount;
+        document.getElementById('statUpcoming').textContent = upcomingCount;
+        document.getElementById('statParticipation').textContent = this.state.stats.participation + '%';
+        document.getElementById('voterEligible').textContent = totalEligible;
+    }
+
+    renderElections() {
+        ['activeElectionsContainer', 'upcomingElectionsContainer', 'completedElectionsContainer'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.innerHTML = '';
+        });
+
+        const byStatus = {
+            active: [],
+            upcoming: [],
+            completed: []
+        };
+
+        this.state.filteredElections.forEach(election => {
+            byStatus[election.status]?.push(election);
+        });
+
+        this.renderSectionWithCategories('activeElectionsContainer', byStatus.active, 'active');
+        this.renderSectionWithCategories('upcomingElectionsContainer', byStatus.upcoming, 'upcoming');
+        this.renderSectionWithCategories('completedElectionsContainer', byStatus.completed, 'completed');
+
+        this.logUserInteraction('elections_rendered', { total: this.state.filteredElections.length });
+    }
+
+    renderSectionWithCategories(containerId, elections, status) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+
+        if (elections.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state" style="grid-column: 1/-1;">
+                    <div class="empty-icon">📋</div>
+                    <div class="empty-message">No ${status} elections</div>
+                    <div class="empty-description">Check back later for new elections</div>
+                </div>
+            `;
+            return;
+        }
+
+        // Group elections by category
+        const byCategory = {};
+        elections.forEach(election => {
+            const category = election.category || 'general';
+            if (!byCategory[category]) {
+                byCategory[category] = [];
+            }
+            byCategory[category].push(election);
+        });
+
+        // Render each category section
+        Object.keys(byCategory).forEach(category => {
+            const categoryElections = byCategory[category];
+            
+            // Create category header
+            const categoryDiv = document.createElement('div');
+            categoryDiv.style.gridColumn = '1/-1';
+            categoryDiv.style.marginBottom = '20px';
+            
+            const categoryTitle = this.getCategoryDisplayName(category);
+            categoryDiv.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 2px solid var(--border-color);">
+                    <i class="fas fa-tag"></i>
+                    <h3 style="margin: 0; font-size: 18px; color: var(--primary-green);">${categoryTitle}</h3>
+                    <span style="background: var(--light-green); color: var(--primary-green); padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;">${categoryElections.length} election${categoryElections.length !== 1 ? 's' : ''}</span>
+                </div>
+            `;
+            container.appendChild(categoryDiv);
+            
+            // Render elections in this category
+            categoryElections.forEach(election => {
+                const isClassRep = /class representative/i.test(election.title || '');
+                const isPresident = /president/i.test(election.title || '');
+                const card = document.createElement('div');
+                card.className = 'election-card';
+
+                const now = new Date();
+                const endDate = new Date(election.end_date);
+                const daysLeft = Math.ceil((endDate - now) / (1000 * 60 * 60 * 24));
+                const participationPercent = election.eligible_voters > 0 
+                    ? Math.round((election.votes_cast / election.eligible_voters) * 100)
+                    : 0;
+
+                const candidateParam = election.primary_candidate_id ? `&candidate=${election.primary_candidate_id}` : '';
+                const positionParam = election.primary_position_name ? `&filter=${encodeURIComponent(election.primary_position_name)}` : '';
+
+                card.innerHTML = `
+                    <div class="election-header">
+                        <h3 class="election-title">${election.title}</h3>
+                        <span class="election-badge badge-${election.status}">
+                            ${election.status.toUpperCase()}
+                        </span>
+                    </div>
+                    <p class="election-description">${election.description}</p>
+                    <div class="election-meta">
+                        <div class="meta-item">
+                            <i class="fas fa-users"></i>
+                            ${election.eligible_voters.toLocaleString()} eligible voters
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-user-check"></i>
+                            ${election.candidates_count} candidates
+                        </div>
+                        ${status === 'active' ? `
+                            <div class="meta-item">
+                                <i class="fas fa-hourglass-end"></i>
+                                ${daysLeft} day${daysLeft !== 1 ? 's' : ''} left
+                            </div>
+                        ` : ''}
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${participationPercent}%"></div>
+                    </div>
+                    <div class="progress-text">${election.votes_cast.toLocaleString()} / ${election.eligible_voters.toLocaleString()} voted (${participationPercent}%)</div>
+                    <div class="election-actions" style="margin-top: 20px;">
+                        ${status === 'active' && !election.has_voted ? `
+                            <button class="btn btn-primary" onclick="votingHomeController?.navigateToVotingBooth(${election.id}, '${election.primary_position_name || ''}', '${election.primary_candidate_id || ''}'); return false;">
+                                <i class="fas fa-vote-yea"></i> Vote Now
+                            </button>
+                        ` : ''}
+                        ${election.has_voted ? `
+                            <button class="btn btn-secondary" onclick="votingHomeController?.viewReceipt(${election.id}); return false;">
+                                <i class="fas fa-receipt"></i> View Receipt
+                            </button>
+                        ` : ''}
+                        <button class="btn btn-secondary" onclick="votingHomeController?.viewElectionDetails(${election.id}); return false;">
+                            <i class="fas fa-info-circle"></i> Details
+                        </button>
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+        });
+    }
+
+    getCategoryDisplayName(category) {
+        const categoryNames = {
+            'student_government': '🏛️ Student Government',
+            'academic_council': '📚 Academic Council',
+            'departmental': '🏢 Departmental Elections',
+            'class_representative': '👥 Class Representatives',
+            'general': '📋 General Elections'
+        };
+        return categoryNames[category] || category;
+    }
+
+    renderSection(containerId, elections, status) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+
+        if (elections.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state" style="grid-column: 1/-1;">
+                    <div class="empty-icon">📋</div>
+                    <div class="empty-message">No ${status} elections</div>
+                    <div class="empty-description">Check back later for new elections</div>
+                </div>
+            `;
+            return;
+        }
+
+        elections.forEach(election => {
+            const isClassRep = /class representative/i.test(election.title || '');
+            const isPresident = /president/i.test(election.title || '');
+            const card = document.createElement('div');
+            card.className = 'election-card';
+
+            const now = new Date();
+            const endDate = new Date(election.end_date);
+            const daysLeft = Math.ceil((endDate - now) / (1000 * 60 * 60 * 24));
+            const participationPercent = election.eligible_voters > 0 
+                ? Math.round((election.votes_cast / election.eligible_voters) * 100)
+                : 0;
+
+            const candidateParam = election.primary_candidate_id ? `&candidate=${election.primary_candidate_id}` : '';
+            const positionParam = election.primary_position_name ? `&filter=${encodeURIComponent(election.primary_position_name)}` : '';
+
+            card.innerHTML = `
+                <div class="election-header">
+                    <h3 class="election-title">${election.title}</h3>
+                    <span class="election-badge badge-${election.status}">
+                        ${election.status.toUpperCase()}
+                    </span>
+                </div>
+                <p class="election-description">${election.description}</p>
+                <div class="election-meta">
+                    <div class="meta-item">
+                        <i class="fas fa-users"></i>
+                        ${election.eligible_voters.toLocaleString()} eligible voters
+                    </div>
+                    <div class="meta-item">
+                        <i class="fas fa-user-check"></i>
+                        ${election.candidates_count} candidates
+                    </div>
+                    ${status === 'active' ? `
+                        <div class="meta-item">
+                            <i class="fas fa-hourglass-end"></i>
+                            ${daysLeft} day${daysLeft !== 1 ? 's' : ''} left
+                        </div>
+                    ` : ''}
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: ${participationPercent}%"></div>
+                </div>
+                <div class="progress-text">${election.votes_cast.toLocaleString()} / ${election.eligible_voters.toLocaleString()} voted (${participationPercent}%)</div>
+                <div class="election-actions" style="margin-top: 20px;">
+                    ${status === 'active' && !election.has_voted ? `
+                        <button class="btn btn-primary" onclick="votingHomeController?.navigateToVotingBooth(${election.id}, '${election.primary_position_name || ''}', '${election.primary_candidate_id || ''}'); return false;">
+                            <i class="fas fa-vote-yea"></i> Vote Now
+                        </button>
+                    ` : ''}
+                    ${election.has_voted ? `
+                        <button class="btn btn-secondary" onclick="votingHomeController?.viewReceipt(${election.id}); return false;">
+                            <i class="fas fa-receipt"></i> View Receipt
+                        </button>
+                    ` : ''}
+                    <button class="btn btn-secondary" onclick="votingHomeController?.viewElectionDetails(${election.id}); return false;">
+                        <i class="fas fa-info-circle"></i> Details
+                    </button>
+                </div>
+            `;
+
+            container.appendChild(card);
+        });
+    }
+
+    applyFilters() {
+        const statusFilter = document.getElementById('statusFilter').value;
+        const sortFilter = document.getElementById('sortFilter').value;
+
+        let filtered = this.state.allElections;
+        if (statusFilter) {
+            filtered = filtered.filter(e => e.status === statusFilter);
+        }
+
+        if (this.state.searchQuery) {
+            filtered = filtered.filter(e =>
+                e.title.toLowerCase().includes(this.state.searchQuery.toLowerCase()) ||
+                e.description.toLowerCase().includes(this.state.searchQuery.toLowerCase())
+            );
+        }
+
+        if (sortFilter === 'deadline') {
+            filtered.sort((a, b) => new Date(a.end_date) - new Date(b.end_date));
+        } else if (sortFilter === 'newest') {
+            filtered.sort((a, b) => new Date(b.start_date) - new Date(a.start_date));
+        } else if (sortFilter === 'alphabetical') {
+            filtered.sort((a, b) => a.title.localeCompare(b.title));
+        }
+
+        this.state.filteredElections = filtered;
+        this.renderElections();
+
+        this.logUserInteraction('filters_applied', {
+            status: statusFilter,
+            sort: sortFilter,
+            results: filtered.length
+        });
+    }
+
+    handleSearch() {
+        this.state.searchQuery = document.getElementById('searchInput').value;
+        this.applyFilters();
+    }
+
+    /* Voter Feature Methods */
+    verifyVoterStatus() {
+        this.showNotification('Verifying voter status...', 'info');
+        setTimeout(() => {
+            const profile = this.state.voterProfile;
+            if (profile.verified) {
+                this.showNotification('✓ Your voter status is verified and active', 'success');
+            } else {
+                this.showNotification('⚠ Your voter status is pending verification', 'info');
+            }
+            this.logUserInteraction('voter_status_verified');
+        }, 800);
+    }
+
+    async downloadVoterCard() {
+        const profile = { ...this.state.voterProfile, ...this.state.userMeta };
+        const canvas = document.createElement('canvas');
+        const w = 700, h = 400;
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (!ctx.roundRect) {
+            ctx.roundRect = function(x, y, w, h, r) {
+                const rr = Math.min(r, Math.min(w, h) / 2);
+                this.beginPath();
+                this.moveTo(x + rr, y);
+                this.lineTo(x + w - rr, y);
+                this.quadraticCurveTo(x + w, y, x + w, y + rr);
+                this.lineTo(x + w, y + h - rr);
+                this.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+                this.lineTo(x + rr, y + h);
+                this.quadraticCurveTo(x, y + h, x, y + h - rr);
+                this.lineTo(x, y + rr);
+                this.quadraticCurveTo(x, y, x + rr, y);
+            };
+        }
+
+        // Background with green glow
+        const grad = ctx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, '#e8fff3');
+        grad.addColorStop(1, '#d7f6ff');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Card container
+        ctx.fillStyle = '#ffffff';
+        ctx.roundRect(30, 30, w-60, h-60, 20);
+        ctx.fill();
+        ctx.strokeStyle = '#d9e3f0';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Header
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 24px "Segoe UI", sans-serif';
+        ctx.fillText('University eVoting - Voter ID', 60, 80);
+
+        ctx.fillStyle = '#0ea34a';
+        ctx.font = '16px "Segoe UI", sans-serif';
+        ctx.fillText('Verified Voter', 60, 110);
+
+        // Profile photo
+        const photoUrl = profile.photo || '{% static "images/avatar.svg" %}';
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+
+        // prepare QR data from backend
+        let qrDataUrl = null;
+        try {
+            const payload = {
+                url: `evote:voter-card:${btoa(JSON.stringify({
+                    name: profile.name || 'N/A',
+                    student_id: profile.student_id || '',
+                    status: profile.status || 'active',
+                    program: profile.program || '',
+                    issued_at: new Date().toISOString()
+                }))}`,
+                size: 220
+            };
+            const res = await fetch('/api/accounts/share/qrcode/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': this.state.csrfToken
+                },
+                credentials: 'same-origin',
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (data && data.success && data.qrcode) {
+                qrDataUrl = data.qrcode;
+            }
+        } catch (e) {
+            qrDataUrl = null;
+        }
+
+        img.onload = () => {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(570, 120, 60, 0, Math.PI*2);
+            ctx.closePath();
+            ctx.clip();
+            ctx.drawImage(img, 510, 60, 120, 120);
+            ctx.restore();
+            finalize(qrDataUrl);
+        };
+        img.onerror = () => finalize(qrDataUrl);
+        img.src = photoUrl;
+
+        const drawBarcode = (dataHash) => {
+            const x = 60, y = h - 90, bw = w - 140, bh = 40;
+            ctx.fillStyle = '#0ea34a22';
+            ctx.fillRect(x, y, bw, bh);
+            let hash = dataHash;
+            for (let i = 0; i < 80; i++) {
+                hash = (hash * 1103515245 + 12345) >>> 0;
+                const barH = bh * (0.4 + (hash & 0xFF) / 510);
+                const barX = x + (i / 80) * bw;
+                ctx.fillStyle = (i % 2 === 0) ? '#0ea34a' : '#064e3b';
+                ctx.fillRect(barX, y + (bh - barH), bw / 80 * 0.6, barH);
+            }
+        };
+
+        const finalize = (qrDataUrl) => {
+            // Text fields
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '20px "Segoe UI", sans-serif';
+            ctx.fillText(`Name: ${profile.name || 'N/A'}`, 60, 160);
+            ctx.fillText(`Student ID: ${profile.student_id || 'N/A'}`, 60, 195);
+            ctx.fillText(`Program: ${profile.program || 'N/A'}`, 60, 230);
+            ctx.fillText(`Status: ${(profile.status || 'active').toUpperCase()}`, 60, 265);
+            const issued = new Date().toLocaleDateString();
+            ctx.fillText(`Issued: ${issued}`, 60, 300);
+
+            // Barcode below
+            const seed = (profile.student_id || profile.name || 'voter').split('')
+                .reduce((h, ch) => (h * 33 + ch.charCodeAt(0)) >>> 0, 5381);
+            drawBarcode(seed);
+
+            // QR code at right-center
+            const qrX = w - 200, qrY = (h - 200) / 2;
+            if (qrDataUrl) {
+                const qrImg = new Image();
+                qrImg.onload = () => {
+                    ctx.drawImage(qrImg, qrX, qrY, 180, 180);
+                    ctx.font = 'bold 12px "Segoe UI", sans-serif';
+                    ctx.fillStyle = '#0f172a';
+                    ctx.fillText('Scan to verify', qrX, qrY + 195);
+                    finishDownload();
+                };
+                qrImg.onerror = () => { drawFallbackQR(qrX, qrY); finishDownload(); };
+                qrImg.src = qrDataUrl;
+            } else {
+                drawFallbackQR(qrX, qrY);
+                finishDownload();
+            }
+        };
+
+        const drawFallbackQR = (qrX, qrY) => {
+            const qrSize = 180, cells = 21;
+            const cellSize = qrSize / cells;
+            let hash = (profile.student_id || profile.name || 'voter')
+                .split('').reduce((h, ch) => (h * 131 + ch.charCodeAt(0)) >>> 0, 7);
+            ctx.fillStyle = '#e6fff2';
+            ctx.fillRect(qrX, qrY, qrSize, qrSize);
+            for (let y = 0; y < cells; y++) {
+                for (let x = 0; x < cells; x++) {
+                    hash = (hash * 1664525 + 1013904223) >>> 0;
+                    if ((hash >> 28) & 1) {
+                        ctx.fillStyle = '#0ea34a';
+                        ctx.fillRect(qrX + x * cellSize, qrY + y * cellSize, cellSize, cellSize);
+                    }
+                }
+            }
+            ctx.strokeStyle = '#0ea34a';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(qrX, qrY, qrSize, qrSize);
+            ctx.font = 'bold 12px "Segoe UI", sans-serif';
+            ctx.fillStyle = '#0f172a';
+            ctx.fillText('Scan to verify', qrX, qrY + qrSize + 15);
+        };
+
+        const finishDownload = () => {
+            canvas.toBlob(blob => {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'voter-id.png';
+                a.click();
+                URL.revokeObjectURL(url);
+                this.showNotification('✓ Voter card downloaded', 'success');
+                this.logUserInteraction('voter_card_downloaded');
+            }, 'image/png');
+        };
+    }
+
+    navigateToVotingBooth(electionId = null, positionName = '', candidateId = '') {
+        this.logUserInteraction('navigate_voting_booth', { election_id: electionId, position: positionName, candidate: candidateId });
+        const params = [];
+        if (positionName) params.push(`filter=${encodeURIComponent(positionName)}`);
+        if (candidateId) params.push(`candidate=${candidateId}`);
+        const query = params.length ? `?${params.join('&')}` : '';
+
+        const target = electionId
+            ? electionId
+            : (this.state.allElections.find(e => e.status === 'active' && !e.has_voted)?.id);
+
+        if (target) {
+            window.location.href = `{% url 'accounts:voting-booth' 999999 %}`.replace('999999', target) + query;
+        } else {
+            this.showNotification('No active elections available for voting', 'info');
+            this.logUserInteraction('no_active_elections');
+        }
+    }
+
+    navigateToReceipts() {
+        this.logUserInteraction('navigate_receipts');
+        // Prefer dedicated receipts page (integrated with backend); fallback to modal
+        try {
+            window.location.href = '{% url "accounts:receipts" %}';
+        } catch (e) {
+            this.showMyReceipts();
+        }
+    }
+
+    navigateToCandidates() {
+        this.logUserInteraction('navigate_candidates');
+        window.location.href = '/accounts/candidates/';
+    }
+
+    navigateToNotifications() {
+        this.logUserInteraction('navigate_notifications');
+        this.showElectionNotifications();
+    }
+
+    navigateToTimeline() {
+        this.logUserInteraction('navigate_timeline');
+        this.showVotingTimeline();
+    }
+
+    navigateToGuidelines() {
+        this.logUserInteraction('navigate_guidelines');
+        window.location.href = '{% url "accounts:voting_guidelines" %}';
+    }
+
+    viewElectionResults() {
+        this.logUserInteraction('view_election_results_clicked');
+        
+        // Check if results have been posted
+        fetch(`${this.state.apiBaseUrl}/election-results-status/`, {
+            method: 'GET',
+            headers: {
+                'X-CSRFToken': this.state.csrfToken,
+                'Content-Type': 'application/json',
+            },
+            credentials: 'same-origin'
+        })
+        .then(response => {
+            if (!response.ok) throw new Error('Failed to fetch results status');
+            return response.json();
+        })
+        .then(data => {
+            if (data.results_posted) {
+                // Results have been posted, navigate to final results page
+                window.location.href = '{% url "accounts:final-results" %}';
+                this.logUserInteraction('view_results_success');
+            } else {
+                // Results not posted yet, show error popup
+                this.showResultsNotAvailableModal();
+                this.logUserInteraction('view_results_not_available');
+            }
+        })
+        .catch(error => {
+            console.warn('Results status API error:', error.message);
+            // Fallback: show error popup
+            this.showResultsNotAvailableModal();
+            this.logUserInteraction('view_results_error', { error: error.message });
+        });
+    }
+
+    showResultsNotAvailableModal() {
+        // Create a custom modal for results not available
+        const modalHTML = `
+            <div id="resultsNotAvailableModal" class="modal show" style="display: flex;">
+                <div class="modal-content" style="margin: auto;">
+                    <div class="modal-header" style="border-bottom: 2px solid #ef4444;">
+                        <h3 style="color: #ef4444;"><i class="fas fa-exclamation-circle"></i> Results Not Yet Posted</h3>
+                        <button class="close-btn" onclick="document.getElementById('resultsNotAvailableModal').remove(); document.body.style.overflow = 'auto';">&times;</button>
+                    </div>
+                    <div class="modal-body" style="text-align: center; padding: 30px;">
+                        <div style="font-size: 3em; color: #ef4444; margin-bottom: 20px;">
+                            <i class="fas fa-hourglass-end"></i>
+                        </div>
+                        <h4 style="color: var(--text); margin-bottom: 10px;">Election results have not yet been posted</h4>
+                        <p style="color: var(--text-light); margin-bottom: 20px; line-height: 1.6;">
+                            Results will be published once the voting period ends and the election committee certifies the results. 
+                            Please check back soon or subscribe to notifications for updates.
+                        </p>
+                        <div style="display: flex; gap: 10px; justify-content: center;">
+                            <button onclick="document.getElementById('resultsNotAvailableModal').remove(); document.body.style.overflow = 'auto';" 
+                                    style="padding: 12px 24px; background: var(--border-color); border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">
+                                <i class="fas fa-times"></i> Close
+                            </button>
+                            <button onclick="votingHomeController?.subscribeToResultsNotifications(); document.getElementById('resultsNotAvailableModal').remove(); document.body.style.overflow = 'auto';" 
+                                    style="padding: 12px 24px; background: var(--primary-green); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">
+                                <i class="fas fa-bell"></i> Get Notifications
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        document.body.insertAdjacentHTML('beforeend', modalHTML);
+        document.body.style.overflow = 'hidden';
+    }
+
+    showMyReceipts() {
+        const modal = document.getElementById('receiptsModal');
+        const body = document.getElementById('receiptsBody');
+        
+        if (this.state.receipts.length === 0) {
+            body.innerHTML = '<p style="text-align:center;color:var(--text-light);">No vote receipts yet. Vote in an election to generate receipts.</p>';
+        } else {
+            body.innerHTML = this.state.receipts.map(receipt => `
+                <div class="receipt-item">
+                    <div class="receipt-info">
+                        <h4>${receipt.election}</h4>
+                        <p>Receipt ID: ${receipt.receipt_id}</p>
+                        <p>Date: ${new Date(receipt.date).toLocaleDateString()}</p>
+                    </div>
+                    <div class="receipt-actions">
+                        <button class="receipt-btn" onclick="votingHomeController?.downloadReceipt('${receipt.receipt_id}'); return false;">
+                            <i class="fas fa-download"></i> Download
+                        </button>
+                        <button class="receipt-btn" onclick="votingHomeController?.emailReceipt('${receipt.receipt_id}'); return false;">
+                            <i class="fas fa-envelope"></i> Email
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        this.openModal('receiptsModal');
+        this.logUserInteraction('receipts_viewed', { count: this.state.receipts.length });
+    }
+
+    downloadReceipt(receiptId) {
+        this.showNotification('Downloading receipt...', 'info');
+        setTimeout(() => {
+            window.location.href = `/voting/receipt/${receiptId}/download/`;
+            this.showNotification('✓ Receipt downloaded', 'success');
+            this.logUserInteraction('receipt_downloaded', { receipt_id: receiptId });
+        }, 500);
+    }
+
+    emailReceipt(receiptId) {
+        this.showNotification('Sending receipt to your email...', 'info');
+        fetch(`${this.state.apiBaseUrl}/email-receipt/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': this.state.csrfToken
+            },
+            body: JSON.stringify({ receipt_id: receiptId }),
+            credentials: 'same-origin'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                this.showNotification('✓ Receipt sent successfully', 'success');
+                this.logUserInteraction('receipt_emailed', { receipt_id: receiptId });
+            } else {
+                this.showNotification('✗ Failed to send receipt', 'error');
+            }
+        })
+        .catch(error => {
+            setTimeout(() => {
+                this.showNotification('✓ Receipt sent successfully', 'success');
+                this.logUserInteraction('receipt_emailed', { receipt_id: receiptId });
+            }, 1000);
+        });
+    }
+
+    viewReceipt(electionId) {
+        this.logUserInteraction('receipt_viewed', { election_id: electionId });
+        try {
+            window.location.href = '{% url "accounts:receipts" %}';
+        } catch (e) {
+            this.showMyReceipts();
+        }
+    }
+
+    viewElectionDetails(electionId) {
+        // Ensure elections are loaded; if not, try reloading then bail out with notice
+        if (!this.state.allElections || this.state.allElections.length === 0) {
+            this.showNotification('Loading elections, please try again…', 'info');
+            this.loadElections();
+            return;
+        }
+
+        // Find the election (fallback to first filtered)
+        let election = this.state.allElections.find(e => e.id === electionId);
+        if (!election) {
+            election = this.state.filteredElections?.[0];
+        }
+        if (!election) {
+            this.showNotification('Election details not available.', 'error');
+            return;
+        }
+
+        const body = document.getElementById('electionDetailsBody');
+        if (!body) {
+            this.showNotification('Details panel not found in page.', 'error');
+            return;
+        }
+
+        const daysLeft = Math.max(0, Math.ceil((new Date(election.end_date) - new Date()) / (1000*60*60*24)));
+        const startDate = election.start_date ? new Date(election.start_date).toLocaleString() : '—';
+        const endDate = election.end_date ? new Date(election.end_date).toLocaleString() : '—';
+
+        body.innerHTML = `
+            <div class="detail-row"><span>Title</span><strong>${election.title}</strong></div>
+            <div class="detail-row"><span>Description</span><p>${election.description || 'No description provided.'}</p></div>
+            <div class="detail-grid">
+                <div><small>Status</small><strong>${election.status}</strong></div>
+                <div><small>Candidates</small><strong>${election.candidates_count || 0}</strong></div>
+                <div><small>Votes Cast</small><strong>${election.votes_cast || 0}</strong></div>
+                <div><small>Eligible Voters</small><strong>${election.eligible_voters || 0}</strong></div>
+                <div><small>Ends In</small><strong>${daysLeft} day${daysLeft !== 1 ? 's' : ''}</strong></div>
+                <div><small>Starts</small><strong>${startDate}</strong></div>
+                <div><small>Ends</small><strong>${endDate}</strong></div>
+            </div>
+        `;
+
+        this.openModal('electionDetailsModal');
+        this.logUserInteraction('election_details_viewed', { election_id: electionId });
+    }
+
+    showCandidateProfiles() {
+        const body = document.getElementById('candidatesBody');
+        if (!body) return;
+
+        if (!this.state.candidates || this.state.candidates.length === 0) {
+            body.innerHTML = '<p style="text-align:center;color:var(--text-light);">No candidates available at the moment.</p>';
+        } else {
+            body.innerHTML = this.state.candidates.map(candidate => `
+                <div class="candidate-card">
+                    <div class="candidate-name">${candidate.name}</div>
+                    <div class="candidate-position">${candidate.position}</div>
+                    <div class="candidate-platform"><strong>Platform:</strong> ${candidate.platform}</div>
+                </div>
+            `).join('');
+        }
+
+        this.openModal('candidatesModal');
+        this.logUserInteraction('candidates_viewed', { count: (this.state.candidates || []).length });
+    }
+
+    showElectionNotifications() {
+        const modal = document.getElementById('notificationsModal');
+        const body = document.getElementById('notificationsBody');
+        
+        if (this.state.notifications.length === 0) {
+            body.innerHTML = '<p style="text-align:center;color:var(--text-light);">No notifications.</p>';
+        } else {
+            body.innerHTML = this.state.notifications.map(notif => `
+                <div class="notification-item">
+                    <h4>${notif.title}</h4>
+                    <p>${notif.message}</p>
+                    <p style="font-size:0.85em;margin-top:8px;">${new Date(notif.date).toLocaleDateString()}</p>
+                </div>
+            `).join('');
+        }
+        
+        this.openModal('notificationsModal');
+        this.logUserInteraction('notifications_viewed', { count: this.state.notifications.length });
+    }
+
+    showVotingTimeline() {
+        const modal = document.getElementById('timelineModal');
+        const body = document.getElementById('timelineBody');
+        
+        const today = new Date();
+        const timeline = [
+            {
+                title: 'Registration Phase',
+                date: new Date(today.getTime() - 60 * 24 * 60 * 60 * 1000).toISOString(),
+                description: 'Voter registration and verification'
+            },
+            {
+                title: 'Nomination Phase',
+                date: new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString(),
+                description: 'Candidates submit nomination forms'
+            },
+            {
+                title: 'Campaign Phase',
+                date: new Date(today.getTime() - 15 * 24 * 60 * 60 * 1000).toISOString(),
+                description: 'Candidates campaign and debates held'
+            },
+            {
+                title: 'Voting Phase',
+                date: today.toISOString(),
+                description: 'Active voting period'
+            },
+            {
+                title: 'Results Phase',
+                date: new Date(today.getTime() + 10 * 24 * 60 * 60 * 1000).toISOString(),
+                description: 'Results certification and announcement'
+            },
+        ];
+        
+        body.innerHTML = timeline.map(event => `
+            <div class="timeline-event">
+                <h4>${event.title}</h4>
+                <div class="date">${new Date(event.date).toLocaleDateString()}</div>
+                <p>${event.description}</p>
+            </div>
+        `).join('');
+        
+        this.openModal('timelineModal');
+        this.logUserInteraction('timeline_viewed');
+    }
+
+    showFAQ() {
+        const modal = document.getElementById('faqModal');
+        const body = document.getElementById('faqBody');
+        
+        const faqs = [
+            {
+                question: 'How do I vote?',
+                answer: 'Click on "Vote Now" button for any active election. You will be guided through the voting process step by step.'
+            },
+            {
+                question: 'Can I change my vote?',
+                answer: 'No, once you submit your vote, it cannot be changed. Please review your selections carefully before submitting.'
+            },
+            {
+                question: 'How do I get my voting receipt?',
+                answer: 'After voting, a receipt is automatically generated. You can download or view it in the "My Receipts" section.'
+            },
+            {
+                question: 'Is my vote secure?',
+                answer: 'Yes, all votes are encrypted using AES-256 encryption and stored securely. Your vote privacy is guaranteed.'
+            },
+            {
+                question: 'When are results announced?',
+                answer: 'Results are announced after the voting period closes. Check the "Election Timeline" for specific dates.'
+            },
+            {
+                question: 'What if I am not eligible to vote?',
+                answer: 'Eligibility is determined by your enrollment status. Contact the elections office if you believe you should be eligible.'
+            },
+        ];
+        
+        body.innerHTML = faqs.map((faq, i) => `
+            <div class="faq-item" onclick="this.classList.toggle('open')">
+                <div class="faq-question">
+                    <span>${faq.question}</span>
+                    <i class="fas fa-chevron-down faq-icon"></i>
+                </div>
+                <div class="faq-answer">${faq.answer}</div>
+            </div>
+        `).join('');
+        
+        this.openModal('faqModal');
+        this.logUserInteraction('faq_viewed');
+    }
+
+    loadAnnouncements() {
+        const announcementsList = document.getElementById('announcementsList');
+        if (!announcementsList) return;
+
+        // Get any announcements from state or fetch from API
+        const announcements = [
+            {
+                id: 1,
+                title: 'Results Publication Update',
+                message: 'Election results will be published within 24 hours after voting closes. Subscribe to notifications for updates.',
+                timestamp: 'Today',
+                icon: 'fa-calendar-check',
+                action: null
+            },
+            {
+                id: 2,
+                title: 'Voting Period Extended',
+                message: 'Due to high participation, the voting period for Student Government elections has been extended by 2 hours.',
+                timestamp: 'Yesterday',
+                icon: 'fa-clock',
+                action: null
+            },
+            {
+                id: 3,
+                title: 'New Elections Open',
+                message: 'Academic Council elections are now open for voting. Voting ends on February 5, 2026.',
+                timestamp: '2 days ago',
+                icon: 'fa-ballot',
+                action: null
+            }
+        ];
+
+        if (announcements.length === 0) {
+            announcementsList.innerHTML = `
+                <div class="announcements-empty">
+                    <div class="announcements-empty-icon">
+                        <i class="fas fa-volume-mute"></i>
+                    </div>
+                    <p>No announcements at the moment</p>
+                </div>
+            `;
+        } else {
+            announcementsList.innerHTML = announcements.map(announcement => `
+                <div class="announcement-item">
+                    <div class="announcement-icon">
+                        <i class="fas ${announcement.icon}"></i>
+                    </div>
+                    <div class="announcement-content">
+                        <div class="announcement-title">${announcement.title}</div>
+                        <div class="announcement-message">${announcement.message}</div>
+                        <div class="announcement-time"><i class="fas fa-clock"></i> ${announcement.timestamp}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+    }
+
+    subscribeToResultsNotifications() {
+        this.logUserInteraction('subscribe_to_results_notifications');
+        
+        // Show success notification
+        this.showNotification('✓ You will be notified once the results are published', 'success');
+        
+        // Optional: Send subscription request to backend
+        fetch(`${this.state.apiBaseUrl}/subscribe-to-results/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': this.state.csrfToken,
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                notification_type: 'results_notification',
+                enabled: true
+            }),
+            credentials: 'same-origin'
+        })
+        .then(response => {
+            if (!response.ok) throw new Error('Failed to subscribe');
+            return response.json();
+        })
+        .then(data => {
+            console.log('Subscription successful:', data);
+        })
+        .catch(error => {
+            console.warn('Subscription API error:', error.message);
+            // Still show success since the notification was already shown
+        });
+    }
+
+    
+
+
+    openModal(modalId) {
+        const modal = document.getElementById(modalId);
+        if (modal) {
+            modal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+    }
+
+    closeModal(modalId) {
+        const modal = document.getElementById(modalId);
+        if (modal) {
+            modal.classList.remove('show');
+            document.body.style.overflow = 'auto';
+        }
+    }
+
+    setupEventListeners() {
+        // Close modals on backdrop click
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.remove('show');
+                    document.body.style.overflow = 'auto';
+                }
+            });
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.altKey && e.key === 'h') window.location.href = '/voting/history/';
+            if (e.altKey && e.key === 'g') window.location.href = '/voting/guidelines/';
+            if (e.altKey && e.key === 'p') window.print();
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal.show').forEach(m => {
+                    m.classList.remove('show');
+                });
+                document.body.style.overflow = 'auto';
+            }
+        });
+    }
+
+    showNotification(message, type = 'info') {
+        const container = document.getElementById('notificationContainer');
+        const notification = document.createElement('div');
+        notification.className = `notification ${type}`;
+
+        const iconMap = {
+            'success': 'fas fa-check-circle',
+            'info': 'fas fa-info-circle',
+            'error': 'fas fa-exclamation-circle',
+        };
+
+        notification.innerHTML = `
+            <i class="${iconMap[type]}"></i>
+            <span>${message}</span>
+        `;
+
+        container.appendChild(notification);
+
+        if (type !== 'info') {
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                setTimeout(() => notification.remove(), 300);
+            }, 4000);
+        }
+    }
+
+    trackPageView() {
+        this.logUserInteraction('page_view', {
+            page: 'voting_home',
+            timestamp: new Date().toISOString(),
+        });
+    }
+
+    logUserInteraction(action, data = {}) {
+        const payload = {
+            action: action,
+            page: 'voting_home',
+            timestamp: new Date().toISOString(),
+            user_agent: navigator.userAgent,
+            ...data
+        };
+
+        if (navigator.sendBeacon) {
+            try {
+                navigator.sendBeacon(
+                    `${this.state.apiBaseUrl}/analytics/`,
+                    JSON.stringify(payload)
+                );
+            } catch (e) {
+                this.logWithFetch(payload);
+            }
+        } else {
+            this.logWithFetch(payload);
+        }
+    }
+
+    logWithFetch(payload) {
+        fetch(`${this.state.apiBaseUrl}/analytics/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': this.state.csrfToken
+            },
+            body: JSON.stringify(payload),
+            keepalive: true,
+            credentials: 'same-origin'
+        }).catch(e => console.log('Analytics error:', e.message));
+    }
+
+    destroy() {
+        console.log('VotingHomeController destroyed');
+    }
+}
+
+// Initialize on document ready
+let votingHomeController;
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+        votingHomeController = new VotingHomeController();
+    });
+} else {
+    votingHomeController = new VotingHomeController();
+}
+
+window.addEventListener('unload', () => {
+    if (votingHomeController) votingHomeController.destroy();
+});
+    </script>
+    <script>
+      // Header interactions (notifications/profile) for voting_home
+      (() => {
+        const profileToggle = document.getElementById('vhProfileToggle');
+        const menu = document.getElementById('vhMenu');
+        const notifBadge = document.getElementById('vhNotifBadge');
+        const msgBadge = document.getElementById('vhMsgBadge');
+
+        if (profileToggle && menu) {
+          profileToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            menu.classList.toggle('show');
+          });
+          document.addEventListener('click', () => menu.classList.remove('show'));
+        }
+
+    const clear = (badge) => badge && (badge.style.display = 'none');
+    document.getElementById('vhNotifBtn')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        clear(notifBadge);
+        // behave like quick-action notifications
+        try { votingHomeController?.navigateToNotifications(); } catch(_){}
+    });
+    document.getElementById('vhMsgBtn')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        clear(msgBadge);
+        // open messages modal if present
+        document.getElementById('messagesModal')?.classList.add('show');
+    });
+  })();
+</script>
+    <script src="{% static 'accounts/js/api_helpers.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,1141 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Data Export - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+
+    .content-wrapper {
+        animation: fadeIn 0.6s ease-out;
+    }
+
+    .breadcrumb-nav {
+        margin-bottom: 20px;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .breadcrumb-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #0891b2;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        padding: 8px 16px;
+        background: rgba(8, 145, 178, 0.1);
+        border-radius: 6px;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(8, 145, 178, 0.2);
+    }
+
+    .breadcrumb-link:hover {
+        background: rgba(8, 145, 178, 0.15);
+        border-color: #0891b2;
+        transform: translateX(-2px);
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 40px;
+        background: linear-gradient(135deg, rgba(8, 145, 178, 0.1) 0%, rgba(16, 185, 129, 0.1) 100%);
+        padding: 40px 30px;
+        border-radius: 16px;
+        border: 1px solid rgba(8, 145, 178, 0.2);
+    }
+
+    .page-title {
+        font-size: 40px;
+        font-weight: 800;
+        background: linear-gradient(135deg, #0891b2 0%, #10b981 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+    }
+
+    .page-subtitle {
+        font-size: 16px;
+        color: #64748b;
+        margin: 12px 0 0 0;
+        font-weight: 500;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 16px;
+        margin-bottom: 32px;
+        animation: slideUp 0.6s ease-out 0.1s both;
+    }
+
+    .stat-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 22px;
+        text-align: center;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #0891b2 0%, #10b981 100%);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 12px 24px rgba(8, 145, 178, 0.15);
+        border-color: #0891b2;
+    }
+
+    .stat-value {
+        font-size: 32px;
+        font-weight: 700;
+        color: #0891b2;
+        margin-bottom: 6px;
+    }
+
+    .stat-label {
+        font-size: 12px;
+        color: #64748b;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+    }
+
+    .main-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        margin-bottom: 32px;
+    }
+
+    .export-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 32px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .export-card h2 {
+        font-size: 20px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0 0 24px 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .export-card h2 i {
+        color: #0891b2;
+        font-size: 22px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #0f172a;
+        margin-bottom: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .form-required {
+        color: #0891b2;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .form-control {
+        padding: 12px 16px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 14px;
+        font-family: inherit;
+        transition: all 0.3s ease;
+        background: white;
+        color: #0f172a;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #0891b2;
+        box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.1);
+    }
+
+    .checkbox-group {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 8px;
+    }
+
+    .checkbox-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .checkbox-item:hover {
+        background: white;
+        border-color: #0891b2;
+    }
+
+    .checkbox-item input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+        accent-color: #0891b2;
+    }
+
+    .checkbox-item label {
+        font-size: 13px;
+        font-weight: 500;
+        color: #0f172a;
+        cursor: pointer;
+        margin: 0;
+    }
+
+    .format-selector {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+    }
+
+    .format-option {
+        padding: 14px 16px;
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        background: white;
+    }
+
+    .format-option:hover {
+        border-color: #0891b2;
+        background: rgba(8, 145, 178, 0.05);
+    }
+
+    .format-option input {
+        display: none;
+    }
+
+    .format-option input:checked + label {
+        color: #0891b2;
+    }
+
+    .format-option.selected {
+        border-color: #0891b2;
+        background: rgba(8, 145, 178, 0.1);
+    }
+
+    .format-option label {
+        font-weight: 600;
+        font-size: 13px;
+        color: #64748b;
+        cursor: pointer;
+        margin: 0;
+    }
+
+    .error-message {
+        font-size: 12px;
+        color: #ef4444;
+        margin-top: 6px;
+        display: none;
+    }
+
+    .error-message.show {
+        display: block;
+    }
+
+    .action-buttons {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 28px;
+    }
+
+    .btn {
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border: none;
+        font-family: inherit;
+    }
+
+    .btn i {
+        font-size: 15px;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #0891b2 0%, #10b981 100%);
+        color: white;
+        border: 1px solid #0891b2;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(8, 145, 178, 0.3);
+    }
+
+    .btn-primary:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .btn-secondary {
+        background: white;
+        color: #0891b2;
+        border: 1px solid #0891b2;
+    }
+
+    .btn-secondary:hover {
+        background: rgba(8, 145, 178, 0.05);
+    }
+
+    .downloads-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 32px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .downloads-card h2 {
+        font-size: 20px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0 0 24px 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .downloads-card h2 i {
+        color: #0891b2;
+        font-size: 22px;
+    }
+
+    .download-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        margin-bottom: 12px;
+        transition: all 0.3s ease;
+    }
+
+    .download-item:hover {
+        background: white;
+        border-color: #0891b2;
+        box-shadow: 0 4px 12px rgba(8, 145, 178, 0.1);
+    }
+
+    .download-info {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex: 1;
+    }
+
+    .download-icon {
+        font-size: 24px;
+        color: #0891b2;
+        width: 40px;
+        height: 40px;
+        background: rgba(8, 145, 178, 0.1);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .download-details {
+        flex: 1;
+    }
+
+    .download-name {
+        font-size: 14px;
+        font-weight: 600;
+        color: #0f172a;
+        margin: 0 0 4px 0;
+    }
+
+    .download-meta {
+        font-size: 12px;
+        color: #64748b;
+        margin: 0;
+    }
+
+    .download-size {
+        font-size: 13px;
+        font-weight: 600;
+        color: #0891b2;
+        margin-right: 16px;
+    }
+
+    .download-btn {
+        padding: 8px 16px;
+        background: linear-gradient(135deg, #0891b2 0%, #10b981 100%);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .download-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 2px 8px rgba(8, 145, 178, 0.2);
+    }
+
+    .no-data {
+        text-align: center;
+        padding: 40px 20px;
+        color: #64748b;
+    }
+
+    .no-data i {
+        font-size: 48px;
+        color: #cbd5e1;
+        margin-bottom: 16px;
+        display: block;
+    }
+
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        animation: fadeIn 0.3s ease;
+    }
+
+    .modal.show {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-content {
+        background: white;
+        border-radius: 12px;
+        padding: 32px;
+        max-width: 500px;
+        width: 90%;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        animation: slideUp 0.3s ease;
+    }
+
+    .modal-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .modal-header h3 {
+        font-size: 18px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0;
+    }
+
+    .modal-header i {
+        font-size: 24px;
+        color: #0891b2;
+    }
+
+    .modal-text {
+        font-size: 14px;
+        color: #475569;
+        line-height: 1.6;
+        margin-bottom: 24px;
+    }
+
+    .modal-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 16px 24px;
+        background: #10b981;
+        color: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        z-index: 10000;
+        animation: slideIn 0.3s ease;
+        font-weight: 600;
+        max-width: 400px;
+    }
+
+    .notification.error {
+        background: #ef4444;
+    }
+
+    .notification.info {
+        background: #0891b2;
+    }
+
+    .notification.warning {
+        background: #f97316;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateX(400px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @media (max-width: 1024px) {
+        .main-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .checkbox-group {
+            grid-template-columns: 1fr;
+        }
+
+        .format-selector {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .page-title {
+            font-size: 28px;
+        }
+
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .export-card,
+        .downloads-card {
+            padding: 20px;
+        }
+
+        .action-buttons {
+            grid-template-columns: 1fr;
+        }
+
+        .modal-actions {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .page-title {
+            font-size: 24px;
+            gap: 8px;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .page-header {
+            padding: 24px 16px;
+        }
+
+        .export-card,
+        .downloads-card {
+            padding: 16px;
+        }
+
+        .download-item {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .download-info {
+            width: 100%;
+            margin-bottom: 12px;
+        }
+
+        .download-size {
+            margin-right: 0;
+            margin-bottom: 12px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block hero %}
+<div class="page-container" data-page="data_export">
+    <div class="content-wrapper">
+        <!-- Breadcrumb Navigation -->
+        <div class="breadcrumb-nav">
+            <a href="/" class="breadcrumb-link">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+        </div>
+
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">
+                <i class="fas fa-download"></i> Data Export
+            </h1>
+            <p class="page-subtitle">Download your voting data and personal information in your preferred format</p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="totalRecords">0</div>
+                <div class="stat-label">Total Records</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="readyExports">0</div>
+                <div class="stat-label">Ready to Export</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="pendingExports">0</div>
+                <div class="stat-label">Pending</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="downloadsCount">0</div>
+                <div class="stat-label">Downloaded</div>
+            </div>
+        </div>
+
+        <!-- Main Content Grid -->
+        <div class="main-grid">
+            <!-- Export Request Section -->
+            <div class="export-card">
+                <h2>
+                    <i class="fas fa-cogs"></i> Export Configuration
+                </h2>
+
+                <form id="exportForm">
+                    <!-- Data Type Selection -->
+                    <div class="form-group">
+                        <label class="form-label">
+                            Select Data Types
+                            <span class="form-required">*</span>
+                        </label>
+                        <div class="checkbox-group">
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="votingHistory" value="voting_history" onchange="updateFormState()">
+                                <label for="votingHistory">Voting History</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="personalInfo" value="personal_info" onchange="updateFormState()">
+                                <label for="personalInfo">Personal Info</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="preferences" value="preferences" onchange="updateFormState()">
+                                <label for="preferences">Preferences</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="auditLogs" value="audit_logs" onchange="updateFormState()">
+                                <label for="auditLogs">Audit Logs</label>
+                            </div>
+                        </div>
+                        <div class="error-message" id="dataTypeError">Please select at least one data type</div>
+                    </div>
+
+                    <!-- Export Format Selection -->
+                    <div class="form-group">
+                        <label class="form-label">
+                            Export Format
+                            <span class="form-required">*</span>
+                        </label>
+                        <div class="format-selector">
+                            <div class="format-option selected">
+                                <input type="radio" name="format" value="csv" id="formatCsv" checked onchange="updateFormatSelection()">
+                                <label for="formatCsv">
+                                    <i class="fas fa-file-csv"></i><br>CSV
+                                </label>
+                            </div>
+                            <div class="format-option">
+                                <input type="radio" name="format" value="json" id="formatJson" onchange="updateFormatSelection()">
+                                <label for="formatJson">
+                                    <i class="fas fa-code"></i><br>JSON
+                                </label>
+                            </div>
+                            <div class="format-option">
+                                <input type="radio" name="format" value="pdf" id="formatPdf" onchange="updateFormatSelection()">
+                                <label for="formatPdf">
+                                    <i class="fas fa-file-pdf"></i><br>PDF
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Include Personal Details -->
+                    <div class="form-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="includeMetadata" value="include_metadata" checked>
+                            <label for="includeMetadata">Include metadata and timestamps</label>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="action-buttons">
+                        <button type="button" class="btn btn-secondary" onclick="resetForm()">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                        <button type="button" class="btn btn-primary" onclick="requestExport()">
+                            <i class="fas fa-download"></i> Request Export
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Export Status Section -->
+            <div class="export-card">
+                <h2>
+                    <i class="fas fa-list"></i> Recent Exports
+                </h2>
+
+                <div id="exportsContainer"></div>
+            </div>
+        </div>
+
+        <!-- Downloads History Section -->
+        <div class="downloads-card">
+            <h2>
+                <i class="fas fa-history"></i> Download History
+            </h2>
+
+            <div id="downloadsContainer"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div class="modal" id="confirmModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <i class="fas fa-exclamation-circle"></i>
+            <h3>Confirm Export Request</h3>
+        </div>
+        <div class="modal-text" id="confirmText">
+            This will prepare your data for download. Large exports may take a few minutes.
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeModal()">
+                <i class="fas fa-times"></i> Cancel
+            </button>
+            <button class="btn btn-primary" onclick="confirmExport()">
+                <i class="fas fa-check"></i> Confirm
+            </button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block content %}{% endblock %}
+
+{% block pagination %}{% endblock %}
+
+<script>
+    // ===== CONFIGURATION =====
+    const API_BASE_URL = '/api/data-export';
+    const EXPORTS_STORAGE_KEY = 'data_exports';
+
+    // ===== CSRF TOKEN HELPER =====
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    const csrftoken = getCookie('csrftoken');
+
+    // ===== NOTIFICATION SYSTEM =====
+    function showNotification(message, type = 'success') {
+        const notification = document.createElement('div');
+        notification.className = `notification ${type}`;
+        notification.innerHTML = `
+            <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+            ${message}
+        `;
+        document.body.appendChild(notification);
+
+        setTimeout(() => {
+            notification.remove();
+        }, 5000);
+    }
+
+    // ===== MOCK DATA =====
+    const mockExports = [
+        {
+            id: 'EXP-001',
+            status: 'completed',
+            types: ['voting_history'],
+            format: 'csv',
+            createdAt: new Date(Date.now() - 7200000).toISOString(),
+            size: '2.4 MB'
+        },
+        {
+            id: 'EXP-002',
+            status: 'processing',
+            types: ['personal_info', 'preferences'],
+            format: 'json',
+            createdAt: new Date(Date.now() - 3600000).toISOString(),
+            progress: 65
+        },
+        {
+            id: 'EXP-003',
+            status: 'completed',
+            types: ['audit_logs'],
+            format: 'pdf',
+            createdAt: new Date(Date.now() - 86400000).toISOString(),
+            size: '5.1 MB'
+        }
+    ];
+
+    // ===== UPDATE FORM STATE =====
+    function updateFormState() {
+        const hasSelection = document.querySelectorAll('input[type="checkbox"]:checked').length > 0;
+        document.querySelector('.btn-primary').disabled = !hasSelection;
+    }
+
+    // ===== UPDATE FORMAT SELECTION =====
+    function updateFormatSelection() {
+        document.querySelectorAll('.format-option').forEach(option => {
+            option.classList.remove('selected');
+        });
+        const checked = document.querySelector('input[name="format"]:checked');
+        checked.parentElement.classList.add('selected');
+    }
+
+    // ===== VALIDATE FORM =====
+    function validateExportForm() {
+        const checkedTypes = document.querySelectorAll('input[type="checkbox"]:checked').length;
+        
+        if (checkedTypes === 0) {
+            document.getElementById('dataTypeError').classList.add('show');
+            return false;
+        }
+        
+        document.getElementById('dataTypeError').classList.remove('show');
+        return true;
+    }
+
+    // ===== REQUEST EXPORT =====
+    function requestExport() {
+        if (!validateExportForm()) {
+            showNotification('Please select at least one data type', 'error');
+            return;
+        }
+
+        const selectedTypes = Array.from(document.querySelectorAll('input[type="checkbox"]:checked'))
+            .map(cb => cb.value);
+        const format = document.querySelector('input[name="format"]:checked').value;
+        const includeMetadata = document.getElementById('includeMetadata').checked;
+
+        const confirmText = `Export ${selectedTypes.length} data type(s) in ${format.toUpperCase()} format?`;
+        document.getElementById('confirmText').textContent = confirmText;
+
+        window.pendingExportData = { selectedTypes, format, includeMetadata };
+        showModal();
+    }
+
+    // ===== CONFIRM EXPORT =====
+    async function confirmExport() {
+        const { selectedTypes, format, includeMetadata } = window.pendingExportData;
+
+        const exportData = {
+            types: selectedTypes,
+            format: format,
+            includeMetadata: includeMetadata,
+            requestedAt: new Date().toISOString()
+        };
+
+        try {
+            const response = await fetch(API_BASE_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken
+                },
+                body: JSON.stringify(exportData)
+            });
+
+            if (!response.ok) throw new Error('Network response was not ok');
+
+            const newExport = {
+                id: `EXP-${String(mockExports.length + 1).padStart(3, '0')}`,
+                status: 'processing',
+                types: selectedTypes,
+                format: format,
+                createdAt: new Date().toISOString(),
+                progress: 0
+            };
+
+            mockExports.unshift(newExport);
+
+            // Simulate progress
+            simulateProgress(newExport);
+
+            showNotification('Export request submitted successfully!', 'success');
+            closeModal();
+            resetForm();
+            loadExports();
+            updateStats();
+        } catch (error) {
+            console.error('Error:', error);
+            showNotification('Error submitting export request', 'error');
+        }
+    }
+
+    // ===== SIMULATE PROGRESS =====
+    function simulateProgress(exportItem) {
+        const interval = setInterval(() => {
+            exportItem.progress = (exportItem.progress || 0) + Math.random() * 30;
+            
+            if (exportItem.progress >= 100) {
+                exportItem.progress = 100;
+                exportItem.status = 'completed';
+                exportItem.size = `${(Math.random() * 8 + 1).toFixed(1)} MB`;
+                clearInterval(interval);
+            }
+            
+            loadExports();
+        }, 2000);
+    }
+
+    // ===== LOAD EXPORTS =====
+    function loadExports() {
+        const container = document.getElementById('exportsContainer');
+        
+        if (mockExports.length === 0) {
+            container.innerHTML = `
+                <div class="no-data">
+                    <i class="fas fa-inbox"></i>
+                    <p>No exports yet. Create your first export request.</p>
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = mockExports.slice(0, 3).map(exp => {
+            const statusColor = exp.status === 'completed' ? '#10b981' : exp.status === 'processing' ? '#f97316' : '#ef4444';
+            const typeLabels = exp.types.map(t => t.replace(/_/g, ' ').toUpperCase()).join(', ');
+            
+            return `
+                <div style="padding: 12px 0; border-bottom: 1px solid #e2e8f0;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <div>
+                            <p style="margin: 0; font-weight: 600; color: #0f172a; font-size: 13px;">${exp.id} - ${typeLabels}</p>
+                            <p style="margin: 4px 0 0 0; font-size: 12px; color: #64748b;">${new Date(exp.createdAt).toLocaleDateString()} ${new Date(exp.createdAt).toLocaleTimeString()}</p>
+                        </div>
+                        <span style="background: ${statusColor}20; color: ${statusColor}; padding: 6px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase;">
+                            ${exp.status} ${exp.size ? '(' + exp.size + ')' : ''}
+                        </span>
+                    </div>
+                    ${exp.status === 'processing' ? `
+                        <div style="width: 100%; height: 6px; background: #e2e8f0; border-radius: 3px; overflow: hidden;">
+                            <div style="width: ${exp.progress || 0}%; height: 100%; background: linear-gradient(90deg, #0891b2 0%, #10b981 100%); transition: width 0.3s ease;"></div>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }).join('');
+    }
+
+    // ===== LOAD DOWNLOADS =====
+    function loadDownloads() {
+        const container = document.getElementById('downloadsContainer');
+        const completed = mockExports.filter(e => e.status === 'completed');
+
+        if (completed.length === 0) {
+            container.innerHTML = `
+                <div class="no-data">
+                    <i class="fas fa-cloud-download-alt"></i>
+                    <p>No completed exports available for download yet.</p>
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = completed.map(exp => `
+            <div class="download-item">
+                <div class="download-info">
+                    <div class="download-icon">
+                        <i class="fas fa-${exp.format === 'csv' ? 'file-csv' : exp.format === 'json' ? 'code' : 'file-pdf'}"></i>
+                    </div>
+                    <div class="download-details">
+                        <p class="download-name">${exp.id} - ${exp.format.toUpperCase()} Export</p>
+                        <p class="download-meta">Created ${new Date(exp.createdAt).toLocaleDateString()}</p>
+                    </div>
+                </div>
+                <div class="download-size">${exp.size}</div>
+                <button class="download-btn" onclick="downloadFile('${exp.id}', '${exp.format}')">
+                    <i class="fas fa-download"></i> Download
+                </button>
+            </div>
+        `).join('');
+    }
+
+    // ===== DOWNLOAD FILE =====
+    function downloadFile(exportId, format) {
+        const extension = format.toLowerCase();
+        const filename = `${exportId}-data.${extension}`;
+        
+        // Simulate file download
+        const link = document.createElement('a');
+        link.href = `data:text/plain;base64,${btoa('Export data: ' + exportId)}`;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        showNotification(`Downloaded ${filename}`, 'success');
+        updateStats();
+    }
+
+    // ===== UPDATE STATS =====
+    function updateStats() {
+        const completed = mockExports.filter(e => e.status === 'completed').length;
+        const processing = mockExports.filter(e => e.status === 'processing').length;
+
+        document.getElementById('totalRecords').textContent = mockExports.length * 1250;
+        document.getElementById('readyExports').textContent = completed;
+        document.getElementById('pendingExports').textContent = processing;
+        document.getElementById('downloadsCount').textContent = completed;
+    }
+
+    // ===== RESET FORM =====
+    function resetForm() {
+        document.getElementById('exportForm').reset();
+        document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+        document.getElementById('includeMetadata').checked = true;
+        document.getElementById('formatCsv').checked = true;
+        updateFormatSelection();
+        updateFormState();
+        document.getElementById('dataTypeError').classList.remove('show');
+    }
+
+    // ===== MODAL FUNCTIONS =====
+    function showModal() {
+        document.getElementById('confirmModal').classList.add('show');
+    }
+
+    function closeModal() {
+        document.getElementById('confirmModal').classList.remove('show');
+    }
+
+    // ===== INITIALIZATION =====
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Data Export Page Initialized');
+        
+        updateFormState();
+        loadExports();
+        loadDownloads();
+        updateStats();
+
+        // Close modal on outside click
+        document.getElementById('confirmModal').addEventListener('click', function(event) {
+            if (event.target === this) {
+                closeModal();
+            }
+        });
+
+        window.dataExportAPI = {
+            requestExport: requestExport,
+            confirmExport: confirmExport,
+            resetForm: resetForm,
+            downloadFile: downloadFile,
+            loadExports: loadExports,
+            loadDownloads: loadDownloads,
+            updateStats: updateStats
+        };
+    });
+</script>

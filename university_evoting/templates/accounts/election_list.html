@@ -1,0 +1,684 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}All Elections - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #0f172a;
+        --accent: #10b981;
+        --secondary: #0891b2;
+        --light: #f8fafc;
+        --border: #e2e8f0;
+        --text: #1e293b;
+        --text-light: #64748b;
+        --shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+        --warning: #f59e0b;
+        --danger: #ef4444;
+        --success: #10b981;
+        --transition: all 0.3s ease;
+    }
+    
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    
+    body {
+        background: linear-gradient(135deg, var(--light) 0%, #e4edf5 100%);
+        min-height: 100vh;
+        padding: 20px;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    }
+    
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    .page-header {
+        background: white;
+        padding: 40px;
+        border-radius: 12px;
+        text-align: center;
+        margin-bottom: 30px;
+        box-shadow: var(--shadow);
+    }
+    
+    .page-header h1 {
+        font-size: 32px;
+        color: var(--accent);
+        margin-bottom: 10px;
+    }
+    
+    .page-header p {
+        color: var(--text-light);
+        font-size: 16px;
+    }
+    
+    .search-section {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    
+    .search-input {
+        flex: 1;
+        min-width: 250px;
+        max-width: 400px;
+        padding: 15px 20px;
+        border: 2px solid var(--border);
+        border-radius: 12px;
+        font-size: 14px;
+        transition: var(--transition);
+    }
+    
+    .search-input:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+    }
+    
+    .filter-section {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    
+    .filter-btn {
+        padding: 10px 20px;
+        background: white;
+        border: 2px solid var(--border);
+        border-radius: 12px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: var(--transition);
+        color: var(--text);
+    }
+    
+    .filter-btn:hover {
+        border-color: var(--accent);
+        transform: translateY(-2px);
+    }
+    
+    .filter-btn.active {
+        background: var(--accent);
+        color: white;
+        border-color: var(--accent);
+    }
+    
+    .elections-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 25px;
+        margin-bottom: 40px;
+    }
+    
+    .election-card {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: var(--shadow);
+        transition: var(--transition);
+        border: 2px solid transparent;
+    }
+    
+    .election-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+        border-color: var(--accent);
+    }
+    
+    .election-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 15px;
+        gap: 10px;
+    }
+    
+    .election-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--primary);
+    }
+    
+    .badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+    
+    .badge-active {
+        background: rgba(16, 185, 129, 0.15);
+        color: var(--success);
+    }
+    
+    .badge-upcoming {
+        background: rgba(245, 158, 11, 0.15);
+        color: var(--warning);
+    }
+    
+    .badge-completed {
+        background: rgba(100, 116, 139, 0.15);
+        color: var(--text-light);
+    }
+    
+    .election-meta {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+        margin-bottom: 20px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--border);
+    }
+    
+    .meta-item {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .meta-value {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--accent);
+    }
+    
+    .meta-label {
+        font-size: 12px;
+        color: var(--text-light);
+        text-transform: uppercase;
+        margin-top: 5px;
+    }
+    
+    .election-dates {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 20px;
+        font-size: 13px;
+        color: var(--text-light);
+    }
+    
+    .date-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .date-icon {
+        color: var(--accent);
+        width: 16px;
+    }
+    
+    .election-actions {
+        display: flex;
+        gap: 8px;
+    }
+    
+    .action-btn {
+        flex: 1;
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 13px;
+        transition: var(--transition);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        text-decoration: none;
+    }
+    
+    .btn-primary {
+        background: var(--accent);
+        color: white;
+    }
+    
+    .btn-primary:hover:not(:disabled) {
+        background: #059669;
+        transform: translateY(-2px);
+    }
+    
+    .btn-secondary {
+        background: var(--light);
+        color: var(--accent);
+        border: 1px solid var(--border);
+    }
+    
+    .btn-secondary:hover {
+        background: var(--border);
+        transform: translateY(-2px);
+    }
+    
+    .btn-primary:disabled {
+        background: var(--border);
+        color: var(--text-light);
+        cursor: not-allowed;
+        opacity: 0.7;
+    }
+    
+    .loading {
+        text-align: center;
+        padding: 40px;
+    }
+    
+    .spinner {
+        width: 40px;
+        height: 40px;
+        border: 4px solid var(--border);
+        border-top: 4px solid var(--accent);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 15px;
+    }
+    
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 60px 30px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+    }
+    
+    .empty-icon {
+        width: 80px;
+        height: 80px;
+        background: var(--light);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        font-size: 36px;
+        color: var(--text-light);
+    }
+    
+    .empty-title {
+        font-size: 22px;
+        color: var(--primary);
+        margin-bottom: 10px;
+    }
+    
+    .empty-text {
+        color: var(--text-light);
+        margin-bottom: 20px;
+    }
+    
+    .error-alert {
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid var(--danger);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 20px;
+        color: #991b1b;
+    }
+    
+    .error-close {
+        float: right;
+        cursor: pointer;
+        font-size: 20px;
+        font-weight: bold;
+    }
+    
+    .error-close:hover {
+        opacity: 0.7;
+    }
+    
+    @media (max-width: 768px) {
+        .page-header {
+            padding: 30px 20px;
+        }
+        
+        .page-header h1 {
+            font-size: 24px;
+        }
+        
+        .elections-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .search-section {
+            flex-direction: column;
+        }
+        
+        .search-input {
+            max-width: 100%;
+        }
+        
+        .filter-section {
+            justify-content: flex-start;
+            overflow-x: auto;
+        }
+        
+        .election-actions {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container" data-page="election_list">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1>All Elections</h1>
+        <p>Browse active, upcoming, and completed elections</p>
+    </div>
+    
+    <!-- Search and Filter -->
+    <div class="search-section">
+        <input type="text" class="search-input" id="searchInput" placeholder="Search by election name...">
+    </div>
+    
+    <div class="filter-section">
+        <button class="filter-btn active" data-filter="all">All Elections</button>
+        <button class="filter-btn" data-filter="active">Active</button>
+        <button class="filter-btn" data-filter="upcoming">Upcoming</button>
+        <button class="filter-btn" data-filter="completed">Completed</button>
+    </div>
+    
+    <!-- Error Alert -->
+    <div id="errorAlert" class="error-alert" style="display: none;">
+        <span class="error-close" onclick="closeErrorAlert()">&times;</span>
+        <strong>Error:</strong> <span id="errorMessage"></span>
+    </div>
+    
+    <!-- Loading State -->
+    <div id="loadingState" class="loading" style="display: none;">
+        <div class="spinner"></div>
+        <p>Loading elections...</p>
+    </div>
+    
+    <!-- Elections Grid -->
+    <div class="elections-grid" id="electionsContainer">
+        <!-- Elections will be loaded here -->
+    </div>
+    
+    <!-- Empty State -->
+    <div id="emptyState" class="empty-state" style="display: none;">
+        <div class="empty-icon">
+            <i class="fas fa-inbox"></i>
+        </div>
+        <h3 class="empty-title">No Elections Found</h3>
+        <p class="empty-text">There are currently no elections matching your criteria.</p>
+    </div>
+</div>
+
+<script>
+    // ============ Configuration ============
+    const API_BASE = '{% url "api_elections_list" %}';
+    const CSRF_TOKEN = getCookie('csrftoken');
+    let allElections = [];
+    let currentFilter = 'all';
+    
+    // ============ Utility Functions ============
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    
+    function showLoading() {
+        document.getElementById('loadingState').style.display = 'block';
+        document.getElementById('electionsContainer').innerHTML = '';
+        document.getElementById('emptyState').style.display = 'none';
+    }
+    
+    function hideLoading() {
+        document.getElementById('loadingState').style.display = 'none';
+    }
+    
+    function showError(message) {
+        const errorAlert = document.getElementById('errorAlert');
+        document.getElementById('errorMessage').textContent = message;
+        errorAlert.style.display = 'block';
+        setTimeout(() => {
+            errorAlert.style.display = 'none';
+        }, 5000);
+    }
+    
+    function closeErrorAlert() {
+        document.getElementById('errorAlert').style.display = 'none';
+    }
+    
+    function formatDate(dateString) {
+        const options = { year: 'numeric', month: 'short', day: 'numeric' };
+        return new Date(dateString).toLocaleDateString('en-US', options);
+    }
+    
+    // ============ Election Fetching ============
+    async function fetchElections() {
+        showLoading();
+        try {
+            const response = await fetch(API_BASE, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': CSRF_TOKEN
+                },
+                credentials: 'same-origin'
+            });
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            allElections = Array.isArray(data) ? data : (data.results || data.elections || []);
+            
+            if (!Array.isArray(allElections)) {
+                allElections = [];
+            }
+            
+            hideLoading();
+            renderElections();
+        } catch (error) {
+            hideLoading();
+            console.error('Error fetching elections:', error);
+            showError('Failed to load elections. Please try again.');
+            renderEmptyState();
+        }
+    }
+    
+    // ============ Election Rendering ============
+    function getBadgeClass(status) {
+        const statusMap = {
+            'active': 'badge-active',
+            'ongoing': 'badge-active',
+            'in-progress': 'badge-active',
+            'upcoming': 'badge-upcoming',
+            'future': 'badge-upcoming',
+            'completed': 'badge-completed',
+            'closed': 'badge-completed',
+            'finished': 'badge-completed'
+        };
+        return statusMap[status?.toLowerCase()] || 'badge-upcoming';
+    }
+    
+    function createElectionCard(election) {
+        const status = election.status?.toLowerCase() || 'upcoming';
+        const electionDate = election.end_date ? formatDate(election.end_date) : 'TBA';
+        const badgeClass = getBadgeClass(status);
+        
+        const card = document.createElement('div');
+        card.className = 'election-card';
+        card.setAttribute('data-status', status);
+        card.setAttribute('data-title', election.title?.toLowerCase() || '');
+        
+        // Generate action buttons based on status
+        let actionButtons = '';
+        
+        if (status === 'active' || status === 'ongoing' || status === 'in-progress') {
+            if (election.has_voted) {
+                actionButtons = `
+                    <button class="action-btn btn-primary" disabled>
+                        <i class="fas fa-check-circle"></i> Voted
+                    </button>
+                    <button class="action-btn btn-secondary" onclick="viewDetails(${election.id})">
+                        <i class="fas fa-info-circle"></i> Details
+                    </button>
+                `;
+            } else {
+                actionButtons = `
+                    <a href="/voting/booth/${election.id}/" class="action-btn btn-primary">
+                        <i class="fas fa-vote-yea"></i> Vote Now
+                    </a>
+                    <button class="action-btn btn-secondary" onclick="viewDetails(${election.id})">
+                        <i class="fas fa-info-circle"></i> Details
+                    </button>
+                `;
+            }
+        } else if (status === 'upcoming' || status === 'future') {
+            actionButtons = `
+                <button class="action-btn btn-primary" disabled>
+                    <i class="fas fa-clock"></i> Coming Soon
+                </button>
+                <button class="action-btn btn-secondary" onclick="viewDetails(${election.id})">
+                    <i class="fas fa-info-circle"></i> Details
+                </button>
+            `;
+        } else {
+            actionButtons = `
+                <a href="/elections/results/${election.id}/" class="action-btn btn-primary">
+                    <i class="fas fa-chart-bar"></i> View Results
+                </a>
+                <button class="action-btn btn-secondary" onclick="viewDetails(${election.id})">
+                    <i class="fas fa-info-circle"></i> Details
+                </button>
+            `;
+        }
+        
+        card.innerHTML = `
+            <div class="election-card-header">
+                <div>
+                    <h3 class="election-title">${election.title || 'Election'}</h3>
+                </div>
+                <span class="badge ${badgeClass}">${status.charAt(0).toUpperCase() + status.slice(1)}</span>
+            </div>
+            
+            <div class="election-meta">
+                <div class="meta-item">
+                    <div class="meta-value">${election.candidates_count || 0}</div>
+                    <div class="meta-label">Candidates</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-value">${election.votes_cast || 0}</div>
+                    <div class="meta-label">Votes</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-value">${election.participation_rate || 0}%</div>
+                    <div class="meta-label">Participation</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-value">${election.voters_count || 0}</div>
+                    <div class="meta-label">Voters</div>
+                </div>
+            </div>
+            
+            <div class="election-dates">
+                <div class="date-row">
+                    <i class="fas fa-calendar date-icon"></i>
+                    <span>Start: ${election.start_date ? formatDate(election.start_date) : 'TBA'}</span>
+                </div>
+                <div class="date-row">
+                    <i class="fas fa-calendar date-icon"></i>
+                    <span>End: ${electionDate}</span>
+                </div>
+            </div>
+            
+            <div class="election-actions">
+                ${actionButtons}
+            </div>
+        `;
+        
+        return card;
+    }
+    
+    function renderElections() {
+        const container = document.getElementById('electionsContainer');
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+        
+        // Filter elections
+        let filtered = allElections.filter(election => {
+            const matchesFilter = currentFilter === 'all' || 
+                                election.status?.toLowerCase() === currentFilter ||
+                                (currentFilter === 'active' && ['active', 'ongoing', 'in-progress'].includes(election.status?.toLowerCase())) ||
+                                (currentFilter === 'completed' && ['completed', 'closed', 'finished'].includes(election.status?.toLowerCase()));
+            
+            const matchesSearch = !searchTerm || election.title?.toLowerCase().includes(searchTerm);
+            
+            return matchesFilter && matchesSearch;
+        });
+        
+        if (filtered.length === 0) {
+            renderEmptyState();
+            return;
+        }
+        
+        container.innerHTML = '';
+        document.getElementById('emptyState').style.display = 'none';
+        
+        filtered.forEach((election, index) => {
+            const card = createElectionCard(election);
+            card.style.animation = `fadeIn 0.3s ease-out ${index * 0.05}s both`;
+            container.appendChild(card);
+        });
+    }
+    
+    function renderEmptyState() {
+        document.getElementById('electionsContainer').innerHTML = '';
+        document.getElementById('emptyState').style.display = 'block';
+    }
+    
+    // ============ Event Listeners ============
+    function viewDetails(electionId) {
+        alert(`Election Details - ID: ${electionId}\n\nThis would show detailed information about the election.`);
+    }
+    
+    // Filter buttons
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            currentFilter = this.getAttribute('data-filter');
+            renderElections();
+        });
+    });
+    
+    // Search input
+    document.getElementById('searchInput').addEventListener('input', renderElections);
+    
+    // Initial load
+    window.addEventListener('DOMContentLoaded', () => {
+        fetchElections();
+        // Refresh every 30 seconds
+        setInterval(fetchElections, 30000);
+    });
+</script>
+
+{% endblock %}

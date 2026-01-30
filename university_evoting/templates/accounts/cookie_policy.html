@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cookie Consent Banner</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .cookie-banner {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid #e2e8f0;
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
+            padding: 16px 20px;
+            z-index: 9999;
+            animation: slideUp 0.4s ease-out;
+            display: none;
+        }
+
+        .cookie-banner.show {
+            display: block;
+        }
+
+        .cookie-banner.hidden {
+            animation: slideDown 0.4s ease-out;
+            display: none;
+        }
+
+        .cookie-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .cookie-message {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex: 1;
+        }
+
+        .cookie-icon {
+            font-size: 24px;
+            color: #0891b2;
+            min-width: 24px;
+        }
+
+        .cookie-text {
+            font-size: 13px;
+            color: #475569;
+            line-height: 1.5;
+        }
+
+        .cookie-text strong {
+            color: #0f172a;
+            font-weight: 600;
+        }
+
+        .cookie-text a {
+            color: #0891b2;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .cookie-text a:hover {
+            text-decoration: underline;
+            color: #10b981;
+        }
+
+        .cookie-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: fit-content;
+        }
+
+        .cookie-btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+
+        .cookie-btn i {
+            font-size: 13px;
+        }
+
+        .btn-accept {
+            background: linear-gradient(135deg, #0891b2 0%, #10b981 100%);
+            color: white;
+            border: 1px solid #0891b2;
+        }
+
+        .btn-accept:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(8, 145, 178, 0.3);
+        }
+
+        .btn-reject {
+            background: white;
+            color: #0891b2;
+            border: 1px solid #e2e8f0;
+        }
+
+        .btn-reject:hover {
+            background: #f8fafc;
+            border-color: #0891b2;
+        }
+
+        .btn-close {
+            background: transparent;
+            color: #94a3b8;
+            border: none;
+            padding: 6px 10px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-close:hover {
+            color: #0f172a;
+            transform: scale(1.1);
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            background: #10b981;
+            color: white;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 10000;
+            animation: slideIn 0.3s ease;
+            font-weight: 600;
+            font-size: 12px;
+            max-width: 350px;
+        }
+
+        .notification i {
+            margin-right: 8px;
+            font-size: 14px;
+        }
+
+        .notification.success {
+            background: #10b981;
+        }
+
+        .notification.error {
+            background: #ef4444;
+        }
+
+        .notification.info {
+            background: #0891b2;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(350px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .cookie-content {
+                flex-direction: column;
+                gap: 14px;
+                align-items: flex-start;
+            }
+
+            .cookie-banner {
+                padding: 14px 16px;
+            }
+
+            .cookie-actions {
+                width: 100%;
+                gap: 8px;
+            }
+
+            .cookie-btn {
+                flex: 1;
+                padding: 10px 12px;
+                font-size: 11px;
+            }
+
+            .btn-close {
+                position: absolute;
+                top: 12px;
+                right: 12px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .cookie-text {
+                font-size: 12px;
+            }
+
+            .cookie-icon {
+                font-size: 20px;
+                min-width: 20px;
+            }
+
+            .cookie-banner {
+                padding: 14px;
+            }
+
+            .cookie-content {
+                gap: 10px;
+            }
+
+            .cookie-actions {
+                gap: 6px;
+                flex-direction: column;
+            }
+
+            .cookie-btn {
+                width: 100%;
+                padding: 9px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Cookie Consent Banner -->
+    <div class="cookie-banner" id="cookieBanner">
+        <div class="cookie-content">
+            <div class="cookie-message">
+                <i class="fas fa-cookie-bite cookie-icon"></i>
+                <div class="cookie-text">
+                    <strong>Cookie Consent</strong> - We use cookies to enhance your voting experience, analyze usage, and improve our services. 
+                    <a href="/cookies/">Learn more</a>
+                </div>
+            </div>
+            <div class="cookie-actions">
+                <button class="cookie-btn btn-reject" onclick="rejectCookies()">
+                    <i class="fas fa-times"></i> Reject
+                </button>
+                <button class="cookie-btn btn-accept" onclick="acceptCookies()">
+                    <i class="fas fa-check"></i> Accept
+                </button>
+                <button class="cookie-btn btn-close" onclick="closeBanner()" title="Close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== CONFIGURATION =====
+        const COOKIE_CONSENT_KEY = 'cookie_consent_shown';
+        const COOKIE_PREFERENCES_KEY = 'cookie_preferences';
+        const API_BASE_URL = '/api/cookies';
+
+        // ===== CSRF TOKEN HELPER =====
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        const csrftoken = getCookie('csrftoken');
+
+        // ===== NOTIFICATION SYSTEM =====
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+                ${message}
+            `;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.animation = 'slideDown 0.3s ease forwards';
+                setTimeout(() => notification.remove(), 300);
+            }, 4000);
+        }
+
+        // ===== CHECK CONSENT STATUS =====
+        function checkConsentStatus() {
+            const hasConsented = localStorage.getItem(COOKIE_CONSENT_KEY);
+            const banner = document.getElementById('cookieBanner');
+
+            if (!hasConsented) {
+                banner.classList.add('show');
+            }
+        }
+
+        // ===== ACCEPT COOKIES =====
+        async function acceptCookies() {
+            const preferences = {
+                essential: true,
+                performance: true,
+                analytics: true,
+                marketing: true,
+                acceptedAt: new Date().toISOString(),
+                acceptedAll: true
+            };
+
+            localStorage.setItem(COOKIE_PREFERENCES_KEY, JSON.stringify(preferences));
+            localStorage.setItem(COOKIE_CONSENT_KEY, 'true');
+
+            try {
+                await fetch(API_BASE_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrftoken
+                    },
+                    body: JSON.stringify(preferences)
+                });
+            } catch (error) {
+                console.error('Error:', error);
+            }
+
+            showNotification('Cookies enabled! Thank you for your consent.', 'success');
+            closeBanner();
+        }
+
+        // ===== REJECT COOKIES =====
+        function rejectCookies() {
+            const preferences = {
+                essential: true,
+                performance: false,
+                analytics: false,
+                marketing: false,
+                rejectedAt: new Date().toISOString(),
+                rejectedOptional: true
+            };
+
+            localStorage.setItem(COOKIE_PREFERENCES_KEY, JSON.stringify(preferences));
+            localStorage.setItem(COOKIE_CONSENT_KEY, 'true');
+
+            showNotification('Only essential cookies will be used.', 'info');
+            closeBanner();
+        }
+
+        // ===== CLOSE BANNER =====
+        function closeBanner() {
+            const banner = document.getElementById('cookieBanner');
+            banner.classList.add('hidden');
+            
+            setTimeout(() => {
+                banner.classList.remove('show');
+                banner.classList.remove('hidden');
+            }, 400);
+        }
+
+        // ===== INITIALIZATION =====
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Cookie Banner Initialized');
+            checkConsentStatus();
+
+            window.cookieAPI = {
+                acceptCookies: acceptCookies,
+                rejectCookies: rejectCookies,
+                closeBanner: closeBanner,
+                checkConsentStatus: checkConsentStatus
+            };
+        });
+    </script>
+</body>
+</html>
+

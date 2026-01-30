@@ -1,0 +1,30 @@
+/* Theme overrides, dark mode support, and small animations */
+:root{
+  --transition-fast: 180ms;
+}
+
+/* Dark mode variables */
+[data-theme="dark"]{
+  --color-background: #0b1320;
+  --color-card: #0f1724;
+  --color-text: #e6eef6;
+  --color-muted: #94a3b8;
+  --color-border: #1f2937;
+}
+
+/* subtle hover for cards */
+.card-ghost{transition:transform var(--transition-fast),box-shadow var(--transition-fast)}
+.card-ghost:hover{transform:translateY(-6px);box-shadow:0 12px 28px rgba(11,60,93,0.09)}
+
+/* button animation */
+.btn{transition:transform var(--transition-fast),box-shadow var(--transition-fast)}
+.btn:active{transform:translateY(1px)}
+
+/* small utility */
+.fade-in{animation:fadeIn .28s ease both}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* responsive tweaks */
+@media (max-width:576px){
+  .nav-brand{font-size:1rem}
+}

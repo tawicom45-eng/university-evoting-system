@@ -1,0 +1,1169 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}FAQ - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #0f172a;
+        --accent: #10b981;
+        --secondary: #0891b2;
+        --light: #f8fafc;
+        --border: #e2e8f0;
+        --text: #1e293b;
+        --text-light: #64748b;
+        --shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+        --success: #10b981;
+        --warning: #f59e0b;
+        --danger: #ef4444;
+        --transition: all 0.3s ease;
+    }
+    
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    
+    body {
+        background: linear-gradient(135deg, var(--light) 0%, #e4edf5 100%);
+        min-height: 100vh;
+        padding: 20px;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    }
+    
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    .page-header {
+        background: white;
+        padding: 50px 40px;
+        border-radius: 16px;
+        box-shadow: var(--shadow);
+        margin-bottom: 40px;
+        animation: slideDown 0.5s ease-out;
+        text-align: center;
+    }
+    
+    .page-header h1 {
+        font-size: 36px;
+        color: var(--primary);
+        margin-bottom: 15px;
+        background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    
+    .page-header p {
+        font-size: 16px;
+        color: var(--text-light);
+        max-width: 600px;
+        margin: 0 auto;
+    }
+    
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    @keyframes slideLeft {
+        from {
+            opacity: 0;
+            transform: translateX(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+    
+    @keyframes expand {
+        from {
+            max-height: 0;
+            opacity: 0;
+        }
+        to {
+            max-height: 500px;
+            opacity: 1;
+        }
+    }
+    
+    @keyframes collapse {
+        from {
+            max-height: 500px;
+            opacity: 1;
+        }
+        to {
+            max-height: 0;
+            opacity: 0;
+        }
+    }
+    
+    .search-section {
+        background: white;
+        padding: 30px;
+        border-radius: 16px;
+        box-shadow: var(--shadow);
+        margin-bottom: 30px;
+        animation: slideUp 0.5s ease-out;
+    }
+    
+    .search-wrapper {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        align-items: flex-end;
+    }
+    
+    .search-input-wrapper {
+        flex: 1;
+        min-width: 250px;
+    }
+    
+    .search-label {
+        display: block;
+        font-weight: 600;
+        color: var(--primary);
+        margin-bottom: 8px;
+        font-size: 14px;
+    }
+    
+    .search-input {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid var(--border);
+        border-radius: 8px;
+        font-size: 14px;
+        background: var(--light);
+        color: var(--primary);
+        transition: var(--transition);
+    }
+    
+    .search-input:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+    }
+    
+    .search-input::placeholder {
+        color: var(--text-light);
+    }
+    
+    .category-filters {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    
+    .filter-btn {
+        padding: 10px 16px;
+        border: 2px solid var(--border);
+        border-radius: 8px;
+        background: white;
+        color: var(--primary);
+        font-weight: 600;
+        font-size: 13px;
+        cursor: pointer;
+        transition: var(--transition);
+        white-space: nowrap;
+    }
+    
+    .filter-btn:hover {
+        border-color: var(--accent);
+        background: rgba(16, 185, 129, 0.05);
+    }
+    
+    .filter-btn.active {
+        background: var(--accent);
+        color: white;
+        border-color: var(--accent);
+    }
+    
+    .stats-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+        margin-top: 20px;
+    }
+    
+    .stat-item {
+        background: var(--light);
+        padding: 15px;
+        border-radius: 8px;
+        text-align: center;
+    }
+    
+    .stat-number {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--accent);
+    }
+    
+    .stat-text {
+        font-size: 12px;
+        color: var(--text-light);
+        margin-top: 5px;
+    }
+    
+    .faq-container {
+        animation: slideUp 0.5s ease-out 0.1s both;
+    }
+    
+    .faq-item {
+        background: white;
+        border: 2px solid var(--border);
+        border-radius: 12px;
+        margin-bottom: 15px;
+        overflow: hidden;
+        transition: var(--transition);
+    }
+    
+    .faq-item:hover {
+        box-shadow: var(--shadow);
+        border-color: var(--accent);
+    }
+    
+    .faq-item.hidden {
+        display: none;
+    }
+    
+    .faq-question {
+        padding: 18px 24px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.02) 0%, rgba(8, 145, 178, 0.02) 100%);
+        font-weight: 600;
+        color: var(--primary);
+        user-select: none;
+        transition: var(--transition);
+    }
+    
+    .faq-question:hover {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(8, 145, 178, 0.08) 100%);
+    }
+    
+    .faq-question-text {
+        flex: 1;
+        font-size: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .faq-icon {
+        color: var(--accent);
+        font-size: 18px;
+        min-width: 24px;
+        text-align: center;
+    }
+    
+    .faq-toggle {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: var(--accent);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        transition: var(--transition);
+        flex-shrink: 0;
+    }
+    
+    .faq-item.expanded .faq-toggle {
+        transform: rotate(180deg);
+    }
+    
+    .faq-answer {
+        max-height: 0;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        opacity: 0;
+    }
+    
+    .faq-item.expanded .faq-answer {
+        opacity: 1;
+        max-height: 600px;
+    }
+    
+    .faq-answer-content {
+        padding: 24px;
+        color: var(--text);
+        font-size: 15px;
+        line-height: 1.6;
+        border-top: 2px solid var(--border);
+    }
+    
+    .faq-answer-content p {
+        margin-bottom: 12px;
+    }
+    
+    .faq-answer-content p:last-child {
+        margin-bottom: 0;
+    }
+    
+    .faq-answer-content ul {
+        margin: 12px 0;
+        margin-left: 24px;
+    }
+    
+    .faq-answer-content li {
+        margin-bottom: 8px;
+    }
+    
+    .related-links {
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid var(--border);
+    }
+    
+    .related-links-title {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--text-light);
+        text-transform: uppercase;
+        margin-bottom: 8px;
+    }
+    
+    .related-links-list {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    
+    .related-link {
+        display: inline-block;
+        padding: 6px 12px;
+        background: var(--light);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        color: var(--secondary);
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 600;
+        transition: var(--transition);
+    }
+    
+    .related-link:hover {
+        background: var(--secondary);
+        color: white;
+        border-color: var(--secondary);
+    }
+    
+    .alert {
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        display: none;
+        animation: slideDown 0.3s ease-out;
+    }
+    
+    .alert.show {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    
+    .alert-success {
+        background: rgba(16, 185, 129, 0.1);
+        border: 1px solid var(--success);
+        color: #047857;
+    }
+    
+    .alert-info {
+        background: rgba(8, 145, 178, 0.1);
+        border: 1px solid var(--secondary);
+        color: #0c4a6e;
+    }
+    
+    .alert-icon {
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+    
+    .empty-state {
+        background: white;
+        border: 2px dashed var(--border);
+        border-radius: 12px;
+        padding: 60px 40px;
+        text-align: center;
+        animation: slideUp 0.5s ease-out;
+    }
+    
+    .empty-state-icon {
+        font-size: 48px;
+        margin-bottom: 15px;
+        opacity: 0.5;
+    }
+    
+    .empty-state-text {
+        color: var(--text-light);
+        font-size: 16px;
+        margin-bottom: 10px;
+    }
+    
+    .empty-state-hint {
+        font-size: 13px;
+        color: var(--text-light);
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 20px;
+        justify-content: center;
+    }
+    
+    .btn {
+        padding: 12px 20px;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: var(--transition);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .btn-primary {
+        background: var(--accent);
+        color: white;
+    }
+    
+    .btn-primary:hover {
+        background: #059669;
+        transform: translateY(-2px);
+    }
+    
+    .btn-secondary {
+        background: white;
+        color: var(--secondary);
+        border: 2px solid var(--border);
+    }
+    
+    .btn-secondary:hover {
+        background: var(--light);
+        border-color: var(--secondary);
+    }
+    
+    .shortcuts-hint {
+        background: var(--light);
+        border-left: 4px solid var(--secondary);
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 20px;
+        font-size: 13px;
+        color: var(--text-light);
+    }
+    
+    .shortcuts-hint strong {
+        color: var(--secondary);
+    }
+    
+    @media (max-width: 768px) {
+        .page-header {
+            padding: 30px 20px;
+        }
+        
+        .page-header h1 {
+            font-size: 28px;
+        }
+        
+        .search-wrapper {
+            flex-direction: column;
+        }
+        
+        .search-input-wrapper {
+            width: 100%;
+        }
+        
+        .category-filters {
+            justify-content: flex-start;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+        
+        .faq-question {
+            padding: 15px;
+            font-size: 14px;
+        }
+        
+        .faq-answer-content {
+            padding: 15px;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+        
+        .btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container" data-page="faq">
+    <!-- Header -->
+    <div class="page-header">
+        <h1>Frequently Asked Questions</h1>
+        <p>Find answers to common questions about the University eVoting System. Use the search and filters below to quickly locate the information you need.</p>
+    </div>
+    
+    <!-- Alerts -->
+    <div id="infoAlert" class="alert alert-info">
+        <div class="alert-icon">ℹ</div>
+        <div id="infoMessage"></div>
+    </div>
+    
+    <!-- Search and Filters -->
+    <div class="search-section">
+        <div class="search-wrapper">
+            <div class="search-input-wrapper">
+                <label class="search-label">
+                    <i class="fas fa-search"></i> Search FAQs
+                </label>
+                <input 
+                    type="text" 
+                    id="searchInput" 
+                    class="search-input" 
+                    placeholder="Type your question... (Ctrl+F)"
+                    autocomplete="off"
+                />
+            </div>
+        </div>
+        
+        <div style="margin-top: 15px;">
+            <label class="search-label">Filter by Category</label>
+            <div class="category-filters" id="categoryFilters">
+                <button class="filter-btn active" data-category="all">
+                    <i class="fas fa-list"></i> All Categories
+                </button>
+                <button class="filter-btn" data-category="general">
+                    <i class="fas fa-info-circle"></i> General
+                </button>
+                <button class="filter-btn" data-category="voting">
+                    <i class="fas fa-check-circle"></i> Voting
+                </button>
+                <button class="filter-btn" data-category="account">
+                    <i class="fas fa-user"></i> Account
+                </button>
+                <button class="filter-btn" data-category="technical">
+                    <i class="fas fa-cogs"></i> Technical
+                </button>
+                <button class="filter-btn" data-category="security">
+                    <i class="fas fa-lock"></i> Security
+                </button>
+            </div>
+        </div>
+        
+        <div class="stats-row">
+            <div class="stat-item">
+                <div class="stat-number" id="totalFaqs">0</div>
+                <div class="stat-text">Total Questions</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="matchedFaqs">0</div>
+                <div class="stat-text">Matching Results</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="expandedCount">0</div>
+                <div class="stat-text">Expanded</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- FAQs -->
+    <div class="faq-container" id="faqContainer">
+        <!-- General -->
+        <div class="faq-item" data-category="general">
+            <div class="faq-question">
+                <div class="faq-question-text">
+                    <span class="faq-icon"><i class="fas fa-question-circle"></i></span>
+                    What is the University eVoting System?
+                </div>
+                <div class="faq-toggle">+</div>
+            </div>
+            <div class="faq-answer">
+                <div class="faq-answer-content">
+                    <p>The University eVoting System is a secure, online platform that enables eligible members of our university community to participate in elections remotely. It provides a safe, transparent, and efficient way to conduct elections for student government, faculty representatives, and other important university matters.</p>
+                    <p>Our system is designed with multiple security layers to ensure the integrity and confidentiality of every vote cast.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="faq-item" data-category="general">
+            <div class="faq-question">
+                <div class="faq-question-text">
+                    <span class="faq-icon"><i class="fas fa-info-circle"></i></span>
+                    When can I participate in elections?
+                </div>
+                <div class="faq-toggle">+</div>
+            </div>
+            <div class="faq-answer">
+                <div class="faq-answer-content">
+                    <p>Election dates and times are announced in advance on the university portal and through email. Each election has a specific voting window during which eligible voters can cast their votes.</p>
+                    <p>You will receive notification emails with specific dates and instructions for each election. You can also check your dashboard to see upcoming elections and their dates.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Voting -->
+        <div class="faq-item" data-category="voting">
+            <div class="faq-question">
+                <div class="faq-question-text">
+                    <span class="faq-icon"><i class="fas fa-ballot"></i></span>
+                    How do I cast my vote?
+                </div>
+                <div class="faq-toggle">+</div>
+            </div>
+            <div class="faq-answer">
+                <div class="faq-answer-content">
+                    <p>Casting your vote is simple:</p>
+                    <ul>
+                        <li>Log in to the eVoting System with your credentials</li>
+                        <li>Navigate to the active election</li>
+                        <li>Review the candidates or options presented</li>
+                        <li>Select your choices carefully</li>
+                        <li>Click "Submit Vote" to finalize your selection</li>
+                        <li>You will receive a confirmation of your vote submission</li>
+                    </ul>
+                    <p>Note: Once submitted, votes cannot be changed. Please review your selections before submitting.</p>
+                    <div class="related-links">
+                        <div class="related-links-title">Related</div>
+                        <div class="related-links-list">
+                            <a href="{% url 'elections:election_list' %}" class="related-link">
+                                <i class="fas fa-list"></i> View Elections
+                            </a>
+                            <a href="{% url 'accounts:account_settings' %}" class="related-link">
+                                <i class="fas fa-cog"></i> Account Settings
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="faq-item" data-category="voting">
+            <div class="faq-question">
+                <div class="faq-question-text">
+                    <span class="faq-icon"><i class="fas fa-undo"></i></span>
+                    Can I change my vote after submitting it?
+                </div>
+                <div class="faq-toggle">+</div>
+            </div>
+            <div class="faq-answer">
+                <div class="faq-answer-content">
+                    <p>No, votes cannot be changed or modified after submission. This is an important security measure that ensures the integrity of the election.</p>
+                    <p>Before clicking "Submit Vote," please carefully review your selections to ensure they are correct. If you're unsure about any candidates or options, you can return to the ballot to review information about them.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="faq-item" data-category="voting">
+            <div class="faq-question">
+                <div class="faq-question-text">
+                    <span class="faq-icon"><i class="fas fa-users"></i></span>
+                    Who is eligible to vote?
+                </div>
+                <div class="faq-toggle">+</div>
+            </div>
+            <div class="faq-answer">
+                <div class="faq-answer-content">
+                    <p>Eligibility depends on the specific election:</p>
+                    <ul>
+                        <li><strong>Student Government:</strong> All registered full-time and part-time students</li>
+                        <li><strong>Faculty Representative:</strong> All faculty members with active employment status</li>
+                        <li><strong>Department-Specific:</strong> Members of the relevant department or college</li>
+                    </ul>
+                    <p>The system will automatically determine your eligibility based on your university records. If you believe you should be eligible but cannot access an election, please contact support.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Account -->
+        <div class="faq-item" data-category="account">
+            <div class="faq-question">
+                <div class="faq-question-text">
+                    <span class="faq-icon"><i class="fas fa-user-circle"></i></span>
+                    How do I log in to the eVoting System?
+                </div>
+                <div class="faq-toggle">+</div>
+            </div>
+            <div class="faq-answer">
+                <div class="faq-answer-content">
+                    <p>You can log in using your university credentials:</p>
+                    <ul>
+                        <li>Go to the eVoting System login page</li>
+                        <li>Enter your university email address and password</li>
+                        <li>If you have two-factor authentication enabled, you will be prompted to verify your identity</li>
+                        <li>You will be logged in to your account dashboard</li>
+                    </ul>
+                    <p>If you forgot your password, click "Forgot Password" and follow the recovery instructions.</p>
+                    <div class="related-links">
+                        <div class="related-links-title">Related</div>
+                        <div class="related-links-list">
+                            <a href="{% url 'accounts:login' %}" class="related-link">
+                                <i class="fas fa-sign-in-alt"></i> Login
+                            </a>
+                            <a href="{% url 'accounts:verify_email' %}" class="related-link">
+                                <i class="fas fa-envelope"></i> Email Verification
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="faq-item" data-category="account">
+            <div class="faq-question">
+                <div class="faq-question-text">
+                    <span class="faq-icon"><i class="fas fa-key"></i></span>
+                    I forgot my password. What should I do?
+                </div>
+                <div class="faq-toggle">+</div>
+            </div>
+            <div    <div class="related-links">
+                        <div class="related-links-title">Related</div>
+                        <div class="related-links-list">
+                            <a href="{% url 'accounts:password_reset' %}" class="related-link">
+                                <i class="fas fa-lock"></i> Reset Password
+                            </a>
+                            <a href="{% url 'accounts:account_settings' %}" class="related-link">
+                                <i class="fas fa-cog"></i> Account Settings
+                            </a>
+                        </div>
+                    </div>
+                 class="faq-answer">
+                <div class="faq-answer-content">
+                    <p>If you forgot your password, follow these steps:</p>
+                    <ul>
+                        <li>Click "Forgot Password" on the login page</li>
+                        <li>Enter your university email address</li>
+                        <li>Check your email for a password reset link (check spam folder if needed)</li>
+                        <li>Click the link and create a new password</li>
+                        <li>Log in with your new password</li>
+                    </ul>
+                    <p>The reset link expires after 24 hours. If you didn't receive the email, please contact support.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Technical -->
+        <div class="faq-item" data-category="technical">
+            <div class="faq-question">
+                <div class="faq-question-text">
+                    <span class="faq-icon"><i class="fas fa-desktop"></i></span>
+                    What are the system requirements?
+                </div>
+                <div class="faq-toggle">+</div>
+            </div>
+            <div class="faq-answer">
+                <div class="faq-answer-content">
+                    <p>The eVoting System works on any modern device with internet access:</p>
+                    <ul>
+                        <li><strong>Browsers:</strong> Chrome (latest), Firefox (latest), Safari (latest), Edge (latest)</li>
+                        <li><strong>Operating Systems:</strong> Windows, macOS, Linux</li>
+                        <li><strong>Mobile:</strong> iOS (Safari) and Android (Chrome) supported</li>
+                        <li><strong>Internet:</strong> Stable connection required (at least 1 Mbps)</li>
+                    </ul>
+                    <p>JavaScript must be enabled in your browser for the system to function properly.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="faq-item" data-category="technical">
+            <div class="faq-question">
+                <div class="faq-question-text">
+                    <span class="faq-icon"><i class="fas fa-exclamation-triangle"></i></span>
+                    I'm experiencing technical issues. What should I do?
+                </div>
+                <div class="faq-toggle">+</div>
+            </div>
+            <div class="faq-answer">
+                <div class="faq-answer-content">
+                    <p>Try these troubleshooting steps:</p>
+                    <ul>
+                        <li><strong>Clear browser cache:</strong> Delete your browser cookies and cache, then refresh</li>
+                        <li><strong>Try a different browser:</strong> Check if the issue occurs in other browsers</li>
+                        <li><strong>Check your connection:</strong> Ensure you have a stable internet connection</li>
+                        <li><strong>Update your browser:</strong> Make sure you're using the latest version</li>
+                        <li><strong>Disable extensions:</strong> Try disabling browser extensions that might interfere</li>
+                    </ul>
+                    <p>If issues persist, please contact technical support with details about your problem.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Security -->
+        <div class="faq-item" data-category="security">
+            <div class="faq-question">
+                <div class="faq-question-text">
+                    <span class="faq-icon"><i class="fas fa-shield-alt"></i></span>
+                    Is the eVoting System secure?
+                </div>
+                <div class="faq-toggle">+</div>
+            </div>
+            <div class="faq-answer">
+                <div class="faq-answer-content">
+                    <p>Yes, security is our top priority. The eVoting System uses:</p>
+                    <ul>
+                        <li><strong>Encryption:</strong> End-to-end encryption for all data transmission</li>
+                        <li><strong>Authentication:</strong> Multi-factor authentication available</li>
+                        <li><strong>Audit Trail:</strong> Complete audit logs for all system activities</li>
+                        <li><strong>Security Certificates:</strong> SSL/TLS certificates for secure connections</li>
+                        <li><strong>Regular Testing:</strong> Periodic security audits and penetration testing</li>
+                    </ul>
+                    <div class="related-links">
+                        <div class="related-links-title">Related</div>
+                        <div class="related-links-list">
+                            <a href="{% url 'accounts:account_settings' %}" class="related-link">
+                                <i class="fas fa-shield-alt"></i> Security Settings
+                            </a>
+                            <a href="{% url 'accounts:verify_email' %}" class="related-link">
+                                <i class="fas fa-2fa"></i> Email Verification
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="faq-item" data-category="security">
+            <div class="faq-question">
+                <div class="faq-question-text">
+                    <span class="faq-icon"><i class="fas fa-lock"></i></span>
+                    How is voter privacy protected?
+                </div>
+                <div class="faq-toggle">+</div>
+            </div>
+            <div class="faq-answer">
+                <div class="faq-answer-content">
+                    <p>Voter privacy is protected through several mechanisms:</p>
+                    <ul>
+                        <li><strong>Anonymous Voting:</strong> Your vote is not connected to your identity in the results</li>
+                        <li><strong>Secure Servers:</strong> All votes are stored on secure, encrypted servers</li>
+                        <li><strong>Access Controls:</strong> Only authorized personnel can access vote data</li>
+                        <li><strong>Data Minimization:</strong> We collect only the information necessary for elections</li>
+                        <li><strong>Deletion Policy:</strong> Personal data is deleted according to our retention policy</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Shortcuts Hint -->
+    <div class="shortcuts-hint">
+        <strong>Keyboard Shortcuts:</strong>
+        <strong>Ctrl+F</strong> to search • <strong>↑↓ Arrow Keys</strong> to navigate • <strong>Enter</strong> to expand/collapse • <strong>Esc</strong> to close search
+    </div>
+    
+    <!-- Support Section -->
+    <div style="background: white; padding: 40px; border-radius: 16px; box-shadow: var(--shadow); margin-top: 30px; animation: slideUp 0.5s ease-out 0.2s both;">
+        <h2 style="color: var(--primary); margin-bottom: 20px; font-size: 20px;">
+            <i class="fas fa-question-circle" style="color: var(--accent); margin-right: 10px;"></i>
+            Still Need Help?
+        </h2>
+        
+        <p style="color: var(--text-light); margin-bottom: 25px; font-size: 15px;">
+            Can't find what you're looking for? We're here to help!
+        </p>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+            <div style="padding: 20px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(8, 145, 178, 0.1)); border-radius: 12px; border: 1px solid var(--border);">
+                <div style="font-size: 24px; margin-bottom: 10px;">
+                    <i class="fas fa-envelope"></i>
+                </div>
+                <h3 style="font-size: 14px; color: var(--primary); margin-bottom: 8px; font-weight: 600;">Email Support</h3>
+                <p style="font-size: 13px; color: var(--text-light); margin-bottom: 12px;">Contact our support team via email</p>
+                <a href="mailto:support@evoting.edu" style="color: var(--secondary); font-size: 13px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
+                    <i class="fas fa-arrow-right"></i> support@evoting.edu
+                </a>
+            </div>
+            
+            <div style="padding: 20px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(8, 145, 178, 0.1)); border-radius: 12px; border: 1px solid var(--border);">
+                <div style="font-size: 24px; margin-bottom: 10px;">
+                    <i class="fas fa-phone"></i>
+                </div>
+                <h3 style="font-size: 14px; color: var(--primary); margin-bottom: 8px; font-weight: 600;">Phone Support</h3>
+                <p style="font-size: 13px; color: var(--text-light); margin-bottom: 12px;">Call us during business hours</p>
+                <a href="tel:+1-800-EVOTING" style="color: var(--secondary); font-size: 13px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
+                    <i class="fas fa-arrow-right"></i> +1-800-EVOTING
+                </a>
+            </div>
+            
+            <div style="padding: 20px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(8, 145, 178, 0.1)); border-radius: 12px; border: 1px solid var(--border);">
+                <div style="font-size: 24px; margin-bottom: 10px;">
+                    <i class="fas fa-laptop"></i>
+                </div>
+                <h3 style="font-size: 14px; color: var(--primary); margin-bottom: 8px; font-weight: 600;">Account Settings</h3>
+                <p style="font-size: 13px; color: var(--text-light); margin-bottom: 12px;">Manage your account preferences</p>
+                <a href="{% url 'accounts:account_settings' %}" style="color: var(--secondary); font-size: 13px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
+                    <i class="fas fa-arrow-right"></i> Go to Settings
+                </a>
+            </div>
+            
+            <div style="padding: 20px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(8, 145, 178, 0.1)); border-radius: 12px; border: 1px solid var(--border);">
+                <div style="font-size: 24px; margin-bottom: 10px;">
+                    <i class="fas fa-sync"></i>
+                </div>
+                <h3 style="font-size: 14px; color: var(--primary); margin-bottom: 8px; font-weight: 600;">System Status</h3>
+                <p style="font-size: 13px; color: var(--text-light); margin-bottom: 12px;">Check system health & incidents</p>
+                <a href="{% url 'dashboard:status' %}" style="color: var(--secondary); font-size: 13px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
+                    <i class="fas fa-arrow-right"></i> View Status
+                </a>
+            </div>
+            
+            <div style="padding: 20px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(8, 145, 178, 0.1)); border-radius: 12px; border: 1px solid var(--border);">
+                <div style="font-size: 24px; margin-bottom: 10px;">
+                    <i class="fas fa-home"></i>
+                </div>
+                <h3 style="font-size: 14px; color: var(--primary); margin-bottom: 8px; font-weight: 600;">Dashboard</h3>
+                <p style="font-size: 13px; color: var(--text-light); margin-bottom: 12px;">Return to main dashboard</p>
+                <a href="{% url 'dashboard:dashboard' %}" style="color: var(--secondary); font-size: 13px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
+                    <i class="fas fa-arrow-right"></i> Go to Dashboard
+                </a>
+            </div>
+            
+            <div style="padding: 20px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(8, 145, 178, 0.1)); border-radius: 12px; border: 1px solid var(--border);">
+                <div style="font-size: 24px; margin-bottom: 10px;">
+                    <i class="fas fa-ballot"></i>
+                </div>
+                <h3 style="font-size: 14px; color: var(--primary); margin-bottom: 8px; font-weight: 600;">Vote Now</h3>
+                <p style="font-size: 13px; color: var(--text-light); margin-bottom: 12px;">Access active elections</p>
+                <a href="{% url 'elections:election_list' %}" style="color: var(--secondary); font-size: 13px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
+                    <i class="fas fa-arrow-right"></i> View Elections
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ============ Configuration ============
+    const searchInput = document.getElementById('searchInput');
+    const categoryFilters = document.getElementById('categoryFilters');
+    const faqContainer = document.getElementById('faqContainer');
+    const faqItems = document.querySelectorAll('.faq-item');
+    const totalFaqsEl = document.getElementById('totalFaqs');
+    const matchedFaqsEl = document.getElementById('matchedFaqs');
+    const expandedCountEl = document.getElementById('expandedCount');
+    
+    let currentCategory = 'all';
+    let currentSearchTerm = '';
+    
+    // ============ Utility Functions ============
+    function updateStats() {
+        const expanded = document.querySelectorAll('.faq-item.expanded:not(.hidden)').length;
+        expandedCountEl.textContent = expanded;
+        
+        const visible = document.querySelectorAll('.faq-item:not(.hidden)').length;
+        matchedFaqsEl.textContent = visible;
+    }
+    
+    function showAlert(message) {
+        const alertEl = document.getElementById('infoAlert');
+        const messageEl = document.getElementById('infoMessage');
+        messageEl.textContent = message;
+        alertEl.classList.add('show');
+        
+        setTimeout(() => alertEl.classList.remove('show'), 3000);
+    }
+    
+    // ============ Search Function ============
+    function filterFaqs() {
+        currentSearchTerm = searchInput.value.toLowerCase();
+        
+        faqItems.forEach(item => {
+            const category = item.getAttribute('data-category');
+            const questionText = item.querySelector('.faq-question-text').textContent.toLowerCase();
+            const answerText = item.querySelector('.faq-answer-content').textContent.toLowerCase();
+            
+            // Check category filter
+            const categoryMatch = currentCategory === 'all' || category === currentCategory;
+            
+            // Check search term
+            const searchMatch = currentSearchTerm === '' || 
+                               questionText.includes(currentSearchTerm) || 
+                               answerText.includes(currentSearchTerm);
+            
+            if (categoryMatch && searchMatch) {
+                item.classList.remove('hidden');
+            } else {
+                item.classList.add('hidden');
+                item.classList.remove('expanded');
+            }
+        });
+        
+        updateStats();
+        
+        // Show empty state if no results
+        const visibleItems = document.querySelectorAll('.faq-item:not(.hidden)').length;
+        if (visibleItems === 0 && currentSearchTerm) {
+            showAlert(`No FAQs found for "${currentSearchTerm}". Try a different search term.`);
+        }
+    }
+    
+    // ============ Toggle FAQ Item ============
+    function toggleFaq(item) {
+        // Close other items if you prefer accordion behavior
+        // Uncomment to make it mutually exclusive
+        // faqItems.forEach(faq => {
+        //     if (faq !== item && faq.classList.contains('expanded')) {
+        //         faq.classList.remove('expanded');
+        //     }
+        // });
+        
+        item.classList.toggle('expanded');
+        updateStats();
+    }
+    
+    // ============ Expand All / Collapse All ============
+    function expandAll() {
+        document.querySelectorAll('.faq-item:not(.hidden)').forEach(item => {
+            item.classList.add('expanded');
+        });
+        updateStats();
+    }
+    
+    function collapseAll() {
+        faqItems.forEach(item => {
+            item.classList.remove('expanded');
+        });
+        updateStats();
+    }
+    
+    // ============ Category Filters ============
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            
+            currentCategory = this.getAttribute('data-category');
+            filterFaqs();
+        });
+    });
+    
+    // ============ Search Input ============
+    searchInput.addEventListener('input', filterFaqs);
+    
+    searchInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            const firstVisible = document.querySelector('.faq-item:not(.hidden)');
+            if (firstVisible) {
+                toggleFaq(firstVisible);
+            }
+        }
+    });
+    
+    // ============ FAQ Item Clicks ============
+    faqItems.forEach((item, index) => {
+        item.querySelector('.faq-question').addEventListener('click', function() {
+            toggleFaq(item);
+        });
+        
+        // Keyboard support for each item
+        item.querySelector('.faq-question').setAttribute('tabindex', '0');
+        item.querySelector('.faq-question').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggleFaq(item);
+            }
+        });
+    });
+    
+    // ============ Keyboard Shortcuts ============
+    document.addEventListener('keydown', function(e) {
+        // Ctrl+F for search (browser default, but we can enhance it)
+        if (e.key === 'f' && e.ctrlKey) {
+            e.preventDefault();
+            searchInput.focus();
+            searchInput.select();
+        }
+        
+        // Ctrl+A to expand all
+        if (e.key === 'a' && e.ctrlKey && e.shiftKey) {
+            e.preventDefault();
+            expandAll();
+        }
+        
+        // Ctrl+D to collapse all
+        if (e.key === 'd' && e.ctrlKey && e.shiftKey) {
+            e.preventDefault();
+            collapseAll();
+        }
+        
+        // Escape to clear search
+        if (e.key === 'Escape') {
+            if (searchInput.value) {
+                searchInput.value = '';
+                filterFaqs();
+            }
+        }
+    });
+    
+    // ============ Arrow Key Navigation ============
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'ArrowDown') {
+            const expanded = document.querySelector('.faq-item.expanded:not(.hidden)');
+            if (expanded) {
+                const next = expanded.nextElementSibling;
+                while (next && next.classList.contains('hidden')) {
+                    next = next.nextElementSibling;
+                }
+                if (next) {
+                    expanded.classList.remove('expanded');
+                    toggleFaq(next);
+                }
+            }
+        }
+        
+        if (e.key === 'ArrowUp') {
+            const expanded = document.querySelector('.faq-item.expanded:not(.hidden)');
+            if (expanded) {
+                const prev = expanded.previousElementSibling;
+                if (prev) {
+                    expanded.classList.remove('expanded');
+                    toggleFaq(prev);
+                }
+            }
+        }
+    });
+    
+    // ============ Initialization ============
+    window.addEventListener('DOMContentLoaded', () => {
+        totalFaqsEl.textContent = faqItems.length;
+        updateStats();
+        showAlert('Welcome to FAQ! Use search or categories to find answers, or press Ctrl+Shift+A to expand all.');
+    });
+</script>
+
+{% endblock %}

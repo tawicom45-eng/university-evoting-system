@@ -1,0 +1,120 @@
+{% extends "accounts/univote_base_modern.html" %}
+{% load static elections_extras %}
+
+{% block extra_css %}
+<style>
+  .ac-hero {
+    background: linear-gradient(135deg, #0ea34a, #14c66e);
+    color: #fff;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 12px 24px rgba(14,163,74,0.18);
+  }
+  .ac-table thead { background: #f8fafb; }
+  .ac-table tbody tr:hover { background: #f3fff7; }
+  .qr-thumb { border: 1px solid #e5f3eb; border-radius: 10px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="ac-hero d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+    <div>
+      <p class="text-uppercase small mb-1">Admin portal</p>
+      <h2 class="mb-1">{{ election.title }} — Candidates</h2>
+      <p class="mb-0 opacity-75">Manage approvals and QR posters. Actions are live.</p>
+    </div>
+    <div class="w-100 w-md-50">
+      <input id="admin-candidate-search" type="search" class="form-control form-control-lg" placeholder="Search candidates or positions..." aria-label="Search candidates">
+    </div>
+  </div>
+
+  <div class="table-responsive shadow-sm bg-white rounded ac-table">
+    <table class="table align-middle mb-0" id="admin-candidate-table">
+      <thead>
+        <tr>
+          <th scope="col">Position</th>
+          <th scope="col">Candidate</th>
+          <th scope="col">Department</th>
+          <th scope="col">Institution ID</th>
+          <th scope="col">QR</th>
+          <th scope="col">Status</th>
+          <th scope="col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for position in positions %}
+          {% for candidate in candidates_by_position|get_item:position.id %}
+            <tr class="candidate-row" data-name="{{ candidate.full_name|lower }}" data-position="{{ position.name|lower }}">
+              <td class="fw-semibold">{{ position.name }}</td>
+              <td>{{ candidate.full_name }}</td>
+              <td>{{ candidate.department|default:"—" }}</td>
+              <td>{{ candidate.institution_id }}</td>
+              <td>
+                {% if candidate.qr_slug %}
+                  <img src="{% url 'candidate-qr-image' candidate.qr_slug %}" alt="QR" width="72" height="72" class="qr-thumb">
+                {% else %}
+                  <span class="text-muted small">N/A</span>
+                {% endif %}
+              </td>
+              <td><span class="badge bg-success-subtle text-success text-uppercase small">{{ candidate.status }}</span></td>
+              <td class="d-flex gap-2">
+                <button class="btn btn-sm btn-outline-success" data-action="approved" data-id="{{ candidate.id }}">Approve</button>
+                <button class="btn btn-sm btn-outline-danger" data-action="rejected" data-id="{{ candidate.id }}">Reject</button>
+                <button class="btn btn-sm btn-outline-secondary" data-action="withdrawn" data-id="{{ candidate.id }}">Withdraw</button>
+              </td>
+            </tr>
+          {% empty %}
+            <tr class="table-warning">
+              <td colspan="5">No approved candidates for {{ position.name }} yet.</td>
+            </tr>
+          {% endfor %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  (() => {
+    const searchInput = document.getElementById('admin-candidate-search');
+    if (!searchInput) return;
+    const rows = Array.from(document.querySelectorAll('#admin-candidate-table .candidate-row'));
+    searchInput.addEventListener('input', () => {
+      const term = searchInput.value.trim().toLowerCase();
+      rows.forEach(row => {
+        const name = row.dataset.name || '';
+        const pos = row.dataset.position || '';
+        const match = !term || name.includes(term) || pos.includes(term);
+        row.classList.toggle('d-none', !match);
+      });
+    });
+
+    // status actions
+    const csrfToken = document.querySelector('input[name=csrfmiddlewaretoken]')?.value || '';
+    document.getElementById('admin-candidate-table').addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const status = btn.dataset.action;
+      const id = btn.dataset.id;
+      btn.disabled = true;
+      try {
+        const res = await fetch(`/api/elections/v1/candidates/${id}/status/`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrfToken,
+          },
+          body: JSON.stringify({ status })
+        });
+        if (!res.ok) throw new Error(await res.text());
+        location.reload();
+      } catch (err) {
+        alert('Update failed: ' + err);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  })();
+</script>
+{% endblock %}

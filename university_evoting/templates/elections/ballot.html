@@ -1,0 +1,80 @@
+{% extends "accounts/univote_base_modern.html" %}
+{% load static elections_extras %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2 mb-4">
+    <div>
+      <p class="text-uppercase text-muted small mb-1">{{ portal_role|title }} portal</p>
+      <h2 class="mb-1">{{ election.title }}</h2>
+      <p class="mb-0 text-secondary">Review candidates and get ready to vote. Positions are grouped for quick scanning.</p>
+    </div>
+    <div class="w-100 w-md-50">
+      <input id="candidate-search" type="search" class="form-control form-control-lg" placeholder="Search candidates or positions..." aria-label="Search candidates">
+    </div>
+  </div>
+
+  {% for position in positions %}
+    <div class="card shadow-sm mb-4 position-block" data-position="{{ position.name|lower }}">
+      <div class="card-header bg-white d-flex align-items-center justify-content-between">
+        <div>
+          <div class="text-muted small">Position {{ position.display_order }}</div>
+          <h5 class="mb-0">{{ position.name }}</h5>
+          {% if position.description %}<p class="mb-0 text-secondary small">{{ position.description }}</p>{% endif %}
+        </div>
+        <span class="badge rounded-pill bg-success-subtle text-success">Open</span>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          {% for candidate in candidates_by_position|get_item:position.id %}
+            <div class="col-md-6 col-lg-4 candidate-card" data-name="{{ candidate.full_name|lower }}" data-position="{{ position.name|lower }}">
+              <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body d-flex flex-column">
+                  <div class="d-flex align-items-center mb-3 gap-3">
+                    <img src="{{ candidate.photo_url }}" alt="{{ candidate.full_name }}" class="rounded-circle" width="64" height="64" style="object-fit: cover;">
+                    <div>
+                      <h6 class="mb-1">{{ candidate.full_name }}</h6>
+                      <div class="text-muted small">{{ candidate.department|default:"Department TBD" }}</div>
+                      <div class="text-muted small">ID: {{ candidate.institution_id }}</div>
+                    </div>
+                  </div>
+                  <p class="text-secondary small flex-grow-1">{{ candidate.manifesto|default:"Manifesto not uploaded yet." }}</p>
+                  <div class="d-flex align-items-center justify-content-between">
+                    <span class="badge bg-light text-success">Approved</span>
+                    {% if portal_role == 'staff' %}
+                      <button class="btn btn-sm btn-outline-secondary disabled" type="button" title="Read-only (staff)">View Only</button>
+                    {% else %}
+                      <button class="btn btn-sm btn-outline-primary disabled" type="button" title="Voting enabled when booth opens">Vote</button>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+            </div>
+          {% empty %}
+            <div class="col-12">
+              <div class="alert alert-warning mb-0">No approved candidates for this position yet.</div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+<script>
+  (() => {
+    const searchInput = document.getElementById('candidate-search');
+    if (!searchInput) return;
+    const cards = Array.from(document.querySelectorAll('.candidate-card'));
+    searchInput.addEventListener('input', () => {
+      const term = searchInput.value.trim().toLowerCase();
+      cards.forEach(card => {
+        const name = card.dataset.name || '';
+        const pos = card.dataset.position || '';
+        const match = !term || name.includes(term) || pos.includes(term);
+        card.classList.toggle('d-none', !match);
+      });
+    });
+  })();
+</script>
+{% endblock %}

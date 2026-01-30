@@ -1,0 +1,704 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Notifications - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary-blue: #0066cc;
+        --secondary-green: #00b359;
+        --white: #ffffff;
+        --light-bg: #f5f7fa;
+        --border: #e0e6f0;
+        --text-primary: #1a1a2e;
+        --text-secondary: #6b7280;
+        --red: #dc3545;
+        --yellow: #ffc107;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    /* ===== NOTIFICATION DROPDOWN POPUP ===== */
+    #notificationDropdown {
+        position: fixed;
+        top: 70px;
+        right: 20px;
+        width: 380px;
+        max-height: 500px;
+        background: var(--white);
+        border-radius: 12px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+        display: none;
+        flex-direction: column;
+        z-index: 10000;
+        animation: dropdownSlideIn 0.3s ease;
+        overflow: hidden;
+    }
+
+    #notificationDropdown.show {
+        display: flex;
+    }
+
+    @keyframes dropdownSlideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* ===== DROPDOWN HEADER ===== */
+    .dropdown-header {
+        background: linear-gradient(135deg, var(--primary-blue), var(--secondary-green));
+        color: var(--white);
+        padding: 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-shrink: 0;
+    }
+
+    .dropdown-header h3 {
+        font-size: 16px;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .dropdown-header-badge {
+        background: rgba(255, 255, 255, 0.3);
+        color: var(--white);
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .close-dropdown {
+        background: transparent;
+        border: none;
+        color: var(--white);
+        cursor: pointer;
+        font-size: 18px;
+        transition: all 0.2s ease;
+        padding: 0;
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .close-dropdown:hover {
+        transform: rotate(90deg);
+    }
+
+    /* ===== DROPDOWN CONTENT ===== */
+    .dropdown-content {
+        flex: 1;
+        overflow-y: auto;
+        max-height: 380px;
+    }
+
+    .dropdown-content::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .dropdown-content::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .dropdown-content::-webkit-scrollbar-thumb {
+        background: var(--border);
+        border-radius: 3px;
+    }
+
+    .dropdown-content::-webkit-scrollbar-thumb:hover {
+        background: var(--primary-blue);
+    }
+
+    /* ===== NOTIFICATION ITEM (MINIMAL) ===== */
+    .dropdown-notification-item {
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--light-bg);
+        display: grid;
+        grid-template-columns: 36px 1fr 32px;
+        gap: 10px;
+        align-items: start;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .dropdown-notification-item:last-child {
+        border-bottom: none;
+    }
+
+    .dropdown-notification-item:hover {
+        background-color: var(--light-bg);
+    }
+
+    .dropdown-notification-item.unread {
+        background-color: #f0f6ff;
+    }
+
+    .dropdown-notification-icon {
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+        font-size: 16px;
+        flex-shrink: 0;
+        margin-top: 2px;
+    }
+
+    .dropdown-notification-item.system .dropdown-notification-icon {
+        background-color: rgba(0, 102, 204, 0.1);
+        color: #0066cc;
+    }
+
+    .dropdown-notification-item.election .dropdown-notification-icon {
+        background-color: rgba(0, 179, 89, 0.1);
+        color: #00b359;
+    }
+
+    .dropdown-notification-item.security .dropdown-notification-icon {
+        background-color: rgba(220, 53, 69, 0.1);
+        color: #dc3545;
+    }
+
+    .dropdown-notification-item.warning .dropdown-notification-icon {
+        background-color: rgba(255, 193, 7, 0.1);
+        color: #ffc107;
+    }
+
+    .dropdown-notification-body {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+    }
+
+    .dropdown-notification-title {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-primary);
+        line-height: 1.3;
+        word-break: break-word;
+    }
+
+    .dropdown-notification-desc {
+        font-size: 12px;
+        color: var(--text-secondary);
+        line-height: 1.3;
+        word-break: break-word;
+    }
+
+    .dropdown-notification-time {
+        font-size: 11px;
+        color: var(--text-secondary);
+    }
+
+    .dropdown-notification-delete {
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        color: var(--text-secondary);
+        border-radius: 4px;
+        transition: all 0.2s ease;
+        opacity: 1;
+    }
+
+    .dropdown-notification-delete:hover {
+        background-color: rgba(220, 53, 69, 0.1);
+        color: #dc3545;
+    }
+
+    /* ===== DROPDOWN FOOTER ===== */
+    .dropdown-footer {
+        padding: 12px 14px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        gap: 8px;
+        flex-shrink: 0;
+    }
+
+    .dropdown-footer-btn {
+        flex: 1;
+        padding: 8px 12px;
+        border: none;
+        background-color: var(--light-bg);
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-primary);
+        transition: all 0.2s ease;
+    }
+
+    .dropdown-footer-btn:hover {
+        background-color: var(--border);
+    }
+
+    .dropdown-footer-btn.primary {
+        background: linear-gradient(135deg, var(--primary-blue), var(--secondary-green));
+        color: var(--white);
+    }
+
+    .dropdown-footer-btn.primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 102, 204, 0.3);
+    }
+
+    /* ===== EMPTY STATE ===== */
+    .dropdown-empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 200px;
+        padding: 20px;
+        text-align: center;
+    }
+
+    .dropdown-empty-icon {
+        font-size: 40px;
+        color: var(--border);
+        margin-bottom: 12px;
+    }
+
+    .dropdown-empty-text {
+        font-size: 13px;
+        color: var(--text-secondary);
+        line-height: 1.4;
+    }
+
+    /* ===== BELL ICON BADGE ===== */
+    #bellIcon {
+        position: relative;
+        cursor: pointer;
+        font-size: 20px;
+        color: var(--primary-blue);
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    #bellIcon:hover {
+        transform: scale(1.1);
+        color: var(--secondary-green);
+    }
+
+    #bellIcon.active {
+        color: var(--secondary-green);
+    }
+
+    #notificationBadge {
+        position: absolute;
+        top: -8px;
+        right: -8px;
+        background: linear-gradient(135deg, #dc3545, #ff6b6b);
+        color: var(--white);
+        min-width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 700;
+        border: 2px solid var(--white);
+        animation: badgePulse 2s ease infinite;
+    }
+
+    @keyframes badgePulse {
+        0%, 100% {
+            transform: scale(1);
+        }
+        50% {
+            transform: scale(1.1);
+        }
+    }
+
+    /* ===== BACKDROP ===== */
+    #notificationBackdrop {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: transparent;
+        z-index: 9999;
+        display: none;
+    }
+
+    #notificationBackdrop.show {
+        display: block;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 600px) {
+        #notificationDropdown {
+            width: calc(100% - 40px);
+            right: 20px;
+            left: 20px;
+            max-height: 70vh;
+        }
+
+        .dropdown-content {
+            max-height: 50vh;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Notification Dropdown (Hidden by default) -->
+<div id="notificationBackdrop"></div>
+<div id="notificationDropdown">
+    <div class="dropdown-header">
+        <h3><i class="fas fa-bell"></i> Notifications</h3>
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <span class="dropdown-header-badge" id="unreadCount">0</span>
+            <button class="close-dropdown" id="closeDropdown">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+    <div class="dropdown-content" id="dropdownContent">
+        <!-- Notifications rendered here -->
+    </div>
+    <div class="dropdown-footer">
+        <button class="dropdown-footer-btn" id="dropdownMarkRead">
+            <i class="fas fa-check-double"></i> Mark All Read
+        </button>
+        <button class="dropdown-footer-btn primary" id="viewAllBtn">
+            <i class="fas fa-inbox"></i> View All
+        </button>
+    </div>
+</div>
+
+<!-- CSRF Token -->
+<input type="hidden" id="csrfToken" value="{{ csrf_token }}">
+
+<script>
+    /**
+     * NotificationDropdownSystem - Minimal popup notification system
+     * Features: Dropdown menu on bell icon click, minimal design, quick actions
+     */
+    class NotificationDropdownSystem {
+        constructor() {
+            this.state = {
+                notifications: [],
+                isOpen: false
+            };
+
+            this.config = {
+                autoRefreshInterval: 30000, // 30 seconds
+                apiEndpoint: '/api/notifications/',
+                maxVisible: 5 // Max notifications to show in dropdown
+            };
+
+            this.elements = {
+                bellIcon: null,
+                notificationBadge: null,
+                dropdown: document.getElementById('notificationDropdown'),
+                backdrop: document.getElementById('notificationBackdrop'),
+                content: document.getElementById('dropdownContent'),
+                unreadCount: document.getElementById('unreadCount'),
+                closeBtn: document.getElementById('closeDropdown'),
+                markReadBtn: document.getElementById('dropdownMarkRead'),
+                viewAllBtn: document.getElementById('viewAllBtn'),
+                csrfToken: document.getElementById('csrfToken')?.value || ''
+            };
+
+            this.init();
+        }
+
+        init() {
+            this.createBellIcon();
+            this.attachEventListeners();
+            this.loadNotifications();
+            this.setupAutoRefresh();
+        }
+
+        createBellIcon() {
+            // Try to find existing bell icon in header, or create new one
+            let headerNav = document.querySelector('.nav-buttons') || 
+                           document.querySelector('header') ||
+                           document.body;
+            
+            // Check if bell icon already exists
+            let existingBell = document.getElementById('bellIcon');
+            if (existingBell) {
+                this.elements.bellIcon = existingBell;
+            } else {
+                // Create bell icon and badge
+                this.elements.bellIcon = document.createElement('div');
+                this.elements.bellIcon.id = 'bellIcon';
+                this.elements.bellIcon.innerHTML = '<i class="fas fa-bell"></i>';
+                
+                this.elements.notificationBadge = document.createElement('span');
+                this.elements.notificationBadge.id = 'notificationBadge';
+                this.elements.notificationBadge.textContent = '0';
+                
+                this.elements.bellIcon.appendChild(this.elements.notificationBadge);
+                
+                // Insert into header nav
+                if (headerNav.querySelector('.nav-buttons')) {
+                    headerNav.querySelector('.nav-buttons').appendChild(this.elements.bellIcon);
+                } else {
+                    headerNav.appendChild(this.elements.bellIcon);
+                }
+            }
+
+            // Attach click handler
+            this.elements.bellIcon.addEventListener('click', () => this.toggleDropdown());
+        }
+
+        attachEventListeners() {
+            this.elements.closeBtn.addEventListener('click', () => this.closeDropdown());
+            this.elements.backdrop.addEventListener('click', () => this.closeDropdown());
+            this.elements.markReadBtn.addEventListener('click', () => this.markAllAsRead());
+            this.elements.viewAllBtn.addEventListener('click', () => {
+                window.location.href = '/notifications/';
+            });
+        }
+
+        toggleDropdown() {
+            if (this.state.isOpen) {
+                this.closeDropdown();
+            } else {
+                this.openDropdown();
+            }
+        }
+
+        openDropdown() {
+            this.state.isOpen = true;
+            this.elements.dropdown.classList.add('show');
+            this.elements.backdrop.classList.add('show');
+            this.elements.bellIcon.classList.add('active');
+            this.renderNotifications();
+        }
+
+        closeDropdown() {
+            this.state.isOpen = false;
+            this.elements.dropdown.classList.remove('show');
+            this.elements.backdrop.classList.remove('show');
+            this.elements.bellIcon.classList.remove('active');
+        }
+
+        async loadNotifications() {
+            try {
+                const response = await fetch(this.config.apiEndpoint, {
+                    headers: { 'Accept': 'application/json' },
+                    credentials: 'same-origin'
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    this.state.notifications = Array.isArray(data) ? data : data.results || [];
+                } else {
+                    throw new Error('API error');
+                }
+            } catch (error) {
+                console.warn('Using demo notifications:', error);
+                this.state.notifications = this.getDemoNotifications();
+            }
+
+            this.updateBadge();
+            if (this.state.isOpen) {
+                this.renderNotifications();
+            }
+        }
+
+        getDemoNotifications() {
+            return [
+                {
+                    id: 1,
+                    type: 'election',
+                    title: 'Election Started',
+                    description: 'Student Representative election is now open',
+                    timestamp: new Date(Date.now() - 5 * 60000),
+                    read: false,
+                    icon: 'fas fa-vote-yea'
+                },
+                {
+                    id: 2,
+                    type: 'system',
+                    title: 'System Update',
+                    description: 'Voting system maintenance completed successfully',
+                    timestamp: new Date(Date.now() - 30 * 60000),
+                    read: true,
+                    icon: 'fas fa-cog'
+                },
+                {
+                    id: 3,
+                    type: 'security',
+                    title: 'Security Alert',
+                    description: 'Your password was changed from a new location',
+                    timestamp: new Date(Date.now() - 2 * 3600000),
+                    read: false,
+                    icon: 'fas fa-shield-alt'
+                },
+                {
+                    id: 4,
+                    type: 'election',
+                    title: 'Voting Reminder',
+                    description: 'Only 2 hours left to vote in Committee election',
+                    timestamp: new Date(Date.now() - 4 * 3600000),
+                    read: true,
+                    icon: 'fas fa-bell'
+                },
+                {
+                    id: 5,
+                    type: 'warning',
+                    title: 'Unusual Activity Detected',
+                    description: 'Multiple failed login attempts on your account',
+                    timestamp: new Date(Date.now() - 24 * 3600000),
+                    read: false,
+                    icon: 'fas fa-exclamation-triangle'
+                }
+            ];
+        }
+
+        renderNotifications() {
+            const latest = this.state.notifications.slice(0, this.config.maxVisible);
+
+            if (latest.length === 0) {
+                this.elements.content.innerHTML = `
+                    <div class="dropdown-empty">
+                        <div class="dropdown-empty-icon"><i class="fas fa-inbox"></i></div>
+                        <div class="dropdown-empty-text">No notifications yet</div>
+                    </div>
+                `;
+                return;
+            }
+
+            this.elements.content.innerHTML = latest.map(n => `
+                <div class="dropdown-notification-item ${n.type} ${!n.read ? 'unread' : ''}">
+                    <div class="dropdown-notification-icon">
+                        <i class="${n.icon}"></i>
+                    </div>
+                    <div class="dropdown-notification-body">
+                        <div class="dropdown-notification-title">${this.escapeHtml(n.title)}</div>
+                        <div class="dropdown-notification-desc">${this.escapeHtml(n.description)}</div>
+                        <div class="dropdown-notification-time">${this.formatTime(n.timestamp)}</div>
+                    </div>
+                    <button class="dropdown-notification-delete" data-id="${n.id}" title="Delete">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                </div>
+            `).join('');
+
+            // Attach delete handlers
+            this.elements.content.querySelectorAll('.dropdown-notification-delete').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const id = btn.dataset.id;
+                    this.deleteNotification(id);
+                });
+            });
+        }
+
+        async deleteNotification(id) {
+            const index = this.state.notifications.findIndex(n => n.id == id);
+            if (index === -1) return;
+
+            this.state.notifications.splice(index, 1);
+
+            try {
+                await fetch(`${this.config.apiEndpoint}${id}/`, {
+                    method: 'DELETE',
+                    headers: { 'X-CSRFToken': this.elements.csrfToken },
+                    credentials: 'same-origin'
+                });
+            } catch (error) {
+                console.warn('Could not delete notification:', error);
+            }
+
+            this.updateBadge();
+            this.renderNotifications();
+        }
+
+        async markAllAsRead() {
+            const unread = this.state.notifications.filter(n => !n.read);
+
+            try {
+                await Promise.all(unread.map(n =>
+                    fetch(`${this.config.apiEndpoint}${n.id}/`, {
+                        method: 'PATCH',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': this.elements.csrfToken
+                        },
+                        body: JSON.stringify({ read: true }),
+                        credentials: 'same-origin'
+                    }).catch(() => {})
+                ));
+            } catch (error) {
+                console.warn('Error marking as read:', error);
+            }
+
+            this.state.notifications.forEach(n => n.read = true);
+            this.updateBadge();
+            this.renderNotifications();
+        }
+
+        updateBadge() {
+            const unread = this.state.notifications.filter(n => !n.read).length;
+            if (this.elements.notificationBadge) {
+                this.elements.notificationBadge.textContent = unread;
+                this.elements.notificationBadge.style.display = unread > 0 ? 'flex' : 'none';
+            }
+            this.elements.unreadCount.textContent = unread;
+        }
+
+        setupAutoRefresh() {
+            setInterval(() => {
+                if (document.hidden) return;
+                this.loadNotifications();
+            }, this.config.autoRefreshInterval);
+        }
+
+        formatTime(timestamp) {
+            const now = new Date();
+            const time = new Date(timestamp);
+            const diff = now - time;
+
+            const minutes = Math.floor(diff / 60000);
+            const hours = Math.floor(diff / 3600000);
+            const days = Math.floor(diff / 86400000);
+
+            if (minutes < 1) return 'Just now';
+            if (minutes < 60) return `${minutes}m ago`;
+            if (hours < 24) return `${hours}h ago`;
+            if (days < 7) return `${days}d ago`;
+
+            return time.toLocaleDateString();
+        }
+
+        escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    }
+
+    // Initialize the notification dropdown system
+    window.notificationDropdown = new NotificationDropdownSystem();
+</script>
+{% endblock %}

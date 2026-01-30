@@ -1,0 +1,242 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Identity Verified - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --success-green: #10b981;
+        --light-green: #d1fae5;
+        --background: #f5f7fa;
+        --text: #1e293b;
+        --text-light: #64748b;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background: var(--background);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    @keyframes slideInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes scaleIn {
+        from { opacity: 0; transform: scale(0.8); }
+        to { opacity: 1; transform: scale(1); }
+    }
+
+    .container {
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 40px 20px;
+    }
+
+    .success-card {
+        background: white;
+        border-radius: 12px;
+        padding: 40px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        animation: slideInUp 0.6s ease-out;
+        border-top: 4px solid var(--success-green);
+    }
+
+    .success-icon {
+        font-size: 4em;
+        margin-bottom: 20px;
+        animation: scaleIn 0.6s ease-out;
+        color: var(--success-green);
+    }
+
+    h1 {
+        font-size: 1.8em;
+        color: var(--text);
+        margin-bottom: 10px;
+        font-weight: 700;
+    }
+
+    .success-message {
+        color: var(--text-light);
+        font-size: 1em;
+        margin-bottom: 30px;
+        line-height: 1.6;
+    }
+
+    .email-display {
+        background: var(--light-green);
+        padding: 15px;
+        border-radius: 8px;
+        margin: 20px 0;
+        border-left: 3px solid var(--success-green);
+    }
+
+    .email-label {
+        font-size: 0.85em;
+        color: var(--text-light);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 5px;
+    }
+
+    .email-value {
+        font-size: 1.1em;
+        color: var(--text);
+        font-weight: 600;
+        word-break: break-all;
+    }
+
+    .next-steps {
+        background: #f0fdf4;
+        border-left: 3px solid var(--success-green);
+        padding: 20px;
+        border-radius: 8px;
+        margin: 30px 0;
+        text-align: left;
+    }
+
+    .next-steps h3 {
+        color: var(--text);
+        font-size: 1em;
+        margin-bottom: 12px;
+        font-weight: 600;
+    }
+
+    .next-steps ol {
+        margin-left: 20px;
+        color: var(--text-light);
+        font-size: 0.95em;
+        line-height: 1.8;
+    }
+
+    .next-steps li {
+        margin-bottom: 8px;
+    }
+
+    .button-group {
+        display: flex;
+        gap: 12px;
+        margin-top: 30px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .btn {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 8px;
+        font-size: 1em;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+    }
+
+    .btn-primary {
+        background: var(--success-green);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #059669;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-secondary {
+        background: white;
+        color: var(--success-green);
+        border: 2px solid var(--success-green);
+    }
+
+    .btn-secondary:hover {
+        background: var(--light-green);
+        transform: translateY(-2px);
+    }
+
+    @media (max-width: 600px) {
+        .success-card {
+            padding: 30px 20px;
+        }
+
+        h1 {
+            font-size: 1.5em;
+        }
+
+        .button-group {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block hero %}
+<div class="container">
+    <div class="success-card">
+        <div class="success-icon">✅</div>
+        <h1>Identity Verified!</h1>
+        <p class="success-message">Your email has been successfully verified. You can now proceed with your appeal request.</p>
+
+        {% if email %}
+        <div class="email-display">
+            <div class="email-label">Verified Email Address</div>
+            <div class="email-value">{{ email }}</div>
+        </div>
+        {% endif %}
+
+        <div class="next-steps">
+            <h3>What Happens Next:</h3>
+            <ol>
+                <li><strong>Your identity has been confirmed</strong> through email verification</li>
+                <li><strong>Your appeal request</strong> has been submitted to our support team</li>
+                <li><strong>You will receive an email</strong> with the status of your appeal within 24 hours</li>
+                <li><strong>Once approved</strong>, your IP address restriction will be lifted</li>
+            </ol>
+        </div>
+
+        <div class="button-group">
+            <a href="{% url 'dashboard' %}" class="btn btn-primary">
+                <i class="fas fa-home"></i> Go to Dashboard
+            </a>
+            <a href="{% url 'help-center' %}" class="btn btn-secondary">
+                <i class="fas fa-question-circle"></i> Help Center
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Log successful verification
+        try {
+            const payload = {
+                action: 'identity_verification_complete',
+                email: '{{ email }}',
+                timestamp: new Date().toISOString(),
+            };
+            navigator.sendBeacon('/api/accounts/analytics/', JSON.stringify(payload));
+        } catch (e) {
+            console.log('Analytics not available');
+        }
+    });
+</script>
+{% endblock %}
+
+{% block content %}{% endblock %}
+{% block pagination %}{% endblock %}

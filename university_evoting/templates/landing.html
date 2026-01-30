@@ -1,0 +1,1684 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>UniVote - University eVoting System</title>
+  <style>
+    :root {
+        --primary: #0f172a;
+        --accent: #10b981;
+        --accent-dark: #059669;
+        --accent-light: #34d399;
+        --light-bg: #f8fafc;
+        --border: #e2e8f0;
+        --text-primary: #1e293b;
+        --text-secondary: #64748b;
+        --white: #ffffff;
+        --success-green: #10b981;
+        --warning-yellow: #f59e0b;
+        --error-red: #ef4444;
+        --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.1);
+        --transition: all 0.3s ease;
+        --gradient: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+        --gradient-light: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(16, 185, 129, 0.05) 100%);
+    }
+    
+    html, body { 
+        height: 100%; 
+        scroll-behavior: smooth;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    body {
+        /* Use the provided campus image as a full-page background with
+           a subtle white overlay to keep foreground text readable. */
+        background-image: linear-gradient(rgba(255,255,255,0.85), rgba(255,255,255,0.85)), url("{% static 'images/team/team_bg.png' %}");
+        background-repeat: no-repeat;
+        background-position: center center;
+        background-size: cover;
+        background-attachment: fixed;
+        color: var(--primary);
+        min-height: 100vh;
+        padding: 0;
+        position: relative;
+        overflow-x: hidden;
+    }
+    
+    /* Floating animation for background elements */
+    .floating-elements {
+        position: fixed;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+    }
+    
+    .floating-element {
+        position: absolute;
+        border-radius: 50%;
+        background: var(--gradient-light);
+        animation: float 6s ease-in-out infinite;
+    }
+    
+    .floating-element:nth-child(1) {
+        width: 80px;
+        height: 80px;
+        top: 10%;
+        left: 5%;
+        animation-delay: 0s;
+    }
+    
+    .floating-element:nth-child(2) {
+        width: 120px;
+        height: 120px;
+        top: 70%;
+        right: 10%;
+        animation-delay: 2s;
+    }
+    
+    .floating-element:nth-child(3) {
+        width: 60px;
+        height: 60px;
+        bottom: 20%;
+        left: 15%;
+        animation-delay: 4s;
+    }
+    
+    @keyframes float {
+        0%, 100% { transform: translateY(0) rotate(0deg); }
+        50% { transform: translateY(-20px) rotate(5deg); }
+    }
+    
+    /* Landing Page Header */
+    .landing-header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        z-index: 1000;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        padding: 15px 0;
+        transition: var(--transition);
+    }
+    
+    .header-scrolled {
+        padding: 10px 0;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+    }
+    
+    .header-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 20px;
+    }
+    
+    .landing-logo {
+        display: flex;
+        align-items: center;
+        text-decoration: none;
+        color: var(--primary);
+    }
+    
+    .landing-logo-icon {
+        background: var(--gradient);
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 12px;
+        font-size: 20px;
+        color: white;
+    }
+    
+    .landing-logo h1 {
+        font-size: 22px;
+        font-weight: 700;
+    }
+    
+    .landing-logo span {
+        color: var(--accent);
+    }
+    
+    .nav-links {
+        display: flex;
+        gap: 30px;
+        align-items: center;
+    }
+    
+    .nav-links a {
+        color: var(--text-primary);
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 15px;
+        transition: var(--transition);
+        position: relative;
+    }
+    
+    .nav-links a:hover {
+        color: var(--accent);
+    }
+    
+    .nav-links a::after {
+        content: '';
+        position: absolute;
+        bottom: -5px;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background: var(--gradient);
+        transition: var(--transition);
+    }
+    
+    .nav-links a:hover::after {
+        width: 100%;
+    }
+    
+    .nav-cta {
+        background: var(--gradient);
+        color: white;
+        padding: 10px 20px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 15px;
+        transition: var(--transition);
+        box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);
+    }
+    
+    .nav-cta:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(16, 185, 129, 0.4);
+    }
+    
+    /* Hero Section */
+    .hero-section {
+        padding: 160px 20px 100px;
+        max-width: 1200px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 60px;
+        position: relative;
+          /* Use a lighter gradient overlay on the left so text is readable
+              but the campus image remains prominent */
+          background-image: linear-gradient(to right, rgba(248,250,252,0.85) 0%, rgba(248,250,252,0.5) 35%, rgba(248,250,252,0.05) 55%), url("{% static 'images/hero-campus.png' %}");
+        background-repeat: no-repeat;
+        background-position: center right;
+        background-size: cover;
+        /* rounded corners for the background image and clip overflow */
+        border-radius: 20px;
+        overflow: hidden;
+    }
+    
+    .hero-content {
+        flex: 1;
+        animation: fadeInUp 0.8s ease-out;
+    }
+    
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .hero-badge {
+        display: inline-block;
+        background: rgba(16, 185, 129, 0.1);
+        color: var(--accent);
+        padding: 8px 16px;
+        border-radius: 50px;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 20px;
+    }
+    
+    .hero-title {
+        font-size: 3.5rem;
+        font-weight: 800;
+        line-height: 1.1;
+        margin-bottom: 20px;
+        color: var(--primary);
+    }
+    
+    .hero-title span {
+        background: var(--gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    
+    .hero-subtitle {
+        font-size: 1.25rem;
+        color: var(--text-secondary);
+        line-height: 1.6;
+        margin-bottom: 30px;
+        max-width: 90%;
+    }
+    
+    .hero-cta {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+    
+    .btn-primary {
+        background: var(--gradient);
+        color: white;
+        padding: 16px 32px;
+        border-radius: 10px;
+        border: none;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        text-decoration: none;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+    }
+    
+    .btn-secondary {
+        background: white;
+        color: var(--primary);
+        padding: 16px 32px;
+        border-radius: 10px;
+        border: 2px solid var(--border);
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        text-decoration: none;
+    }
+    
+    .btn-secondary:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    }
+    
+    .hero-image {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        animation: fadeInRight 0.8s ease-out 0.2s both;
+    }
+    
+    @keyframes fadeInRight {
+        from { opacity: 0; transform: translateX(30px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+    
+    .hero-image img {
+        max-width: 100%;
+        border-radius: 20px;
+        box-shadow: var(--shadow-lg);
+    }
+    
+    /* Features Section */
+    .features-section {
+        padding: 100px 20px;
+        background: white;
+    }
+    
+    .section-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    .section-header {
+        text-align: center;
+        margin-bottom: 60px;
+    }
+    
+    .section-subtitle {
+        color: var(--accent);
+        font-weight: 600;
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 10px;
+    }
+    
+    .section-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 20px;
+    }
+    
+    .section-description {
+        color: var(--text-secondary);
+        font-size: 1.125rem;
+        max-width: 700px;
+        margin: 0 auto;
+        line-height: 1.6;
+    }
+    
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 30px;
+    }
+    
+    .feature-card {
+        background: var(--light-bg);
+        border-radius: 16px;
+        padding: 40px 30px;
+        transition: var(--transition);
+        border: 1px solid var(--border);
+    }
+    
+    .feature-card:hover {
+        transform: translateY(-10px);
+        box-shadow: var(--shadow-lg);
+        border-color: var(--accent-light);
+    }
+    
+    .feature-icon {
+        width: 70px;
+        height: 70px;
+        background: var(--gradient-light);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 25px;
+        color: var(--accent);
+    }
+
+    /* Password toggle styles (reusable) */
+    .pw-toggle-wrapper {
+        position: relative;
+        display: inline-block;
+        width: 100%;
+    }
+
+    .pw-toggle-wrapper input[type="password"],
+    .pw-toggle-wrapper input[type="text"] {
+        padding-right: 44px;
+        box-sizing: border-box;
+    }
+
+    .password-toggle-button {
+        position: absolute;
+        right: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: transparent;
+        border: none;
+        color: var(--text-secondary);
+        cursor: pointer;
+        font-size: 1.05rem;
+        padding: 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .password-toggle-button:focus {
+        outline: 2px solid rgba(16,185,129,0.25);
+        border-radius: 6px;
+    }
+        font-size: 28px;
+    }
+    
+    .feature-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 15px;
+        color: var(--primary);
+    }
+    
+    .feature-description {
+        color: var(--text-secondary);
+        line-height: 1.6;
+    }
+    
+    /* How It Works Section */
+    .how-it-works {
+        padding: 100px 20px;
+        background: var(--light-bg);
+    }
+    
+    .steps-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 40px;
+        position: relative;
+    }
+    
+    .steps-container::before {
+        content: '';
+        position: absolute;
+        top: 40px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--border);
+        z-index: 1;
+    }
+    
+    .step {
+        flex: 1;
+        text-align: center;
+        position: relative;
+        z-index: 2;
+    }
+    
+    .step-number {
+        width: 80px;
+        height: 80px;
+        background: var(--gradient);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 28px;
+        font-weight: 700;
+        margin: 0 auto 25px;
+        box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
+    }
+    
+    .step-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin-bottom: 15px;
+        color: var(--primary);
+    }
+    
+    .step-description {
+        color: var(--text-secondary);
+        line-height: 1.6;
+    }
+    
+    /* Testimonials */
+    .testimonials-section {
+        padding: 100px 20px;
+        background: white;
+    }
+    
+    .testimonials-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 30px;
+    }
+    
+    .testimonial-card {
+        background: var(--light-bg);
+        border-radius: 16px;
+        padding: 30px;
+        transition: var(--transition);
+        border: 1px solid var(--border);
+    }
+    
+    .testimonial-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow);
+    }
+    
+    .testimonial-text {
+        font-style: italic;
+        color: var(--text-primary);
+        line-height: 1.6;
+        margin-bottom: 25px;
+        position: relative;
+    }
+    
+    .testimonial-text::before {
+        content: '"';
+        font-size: 60px;
+        color: var(--accent);
+        opacity: 0.2;
+        position: absolute;
+        top: -20px;
+        left: -10px;
+    }
+    
+    .testimonial-author {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+    
+    .author-avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: var(--gradient);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+    }
+    
+    .author-info h4 {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--primary);
+    }
+    
+    .author-info p {
+        font-size: 14px;
+        color: var(--text-secondary);
+    }
+    
+    /* CTA Section */
+    .cta-section {
+        padding: 100px 20px;
+        background: var(--gradient);
+        text-align: center;
+        color: white;
+        border-radius: 30px;
+        margin: 0 20px;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .cta-section::before {
+        content: '';
+        position: absolute;
+        width: 400px;
+        height: 400px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 50%;
+        top: -200px;
+        right: -100px;
+        animation: pulse 8s infinite alternate;
+    }
+    
+    .cta-section::after {
+        content: '';
+        position: absolute;
+        width: 300px;
+        height: 300px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 50%;
+        bottom: -150px;
+        left: -100px;
+        animation: pulse 6s infinite alternate-reverse;
+    }
+    
+    .cta-content {
+        position: relative;
+        z-index: 2;
+        max-width: 700px;
+        margin: 0 auto;
+    }
+    
+    .cta-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+    
+    .cta-description {
+        font-size: 1.125rem;
+        opacity: 0.9;
+        margin-bottom: 40px;
+        line-height: 1.6;
+    }
+    
+    .cta-buttons {
+        display: flex;
+        gap: 20px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    
+    .btn-white {
+        background: white;
+        color: var(--accent);
+        padding: 16px 32px;
+        border-radius: 10px;
+        border: none;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+    
+    .btn-white:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(255, 255, 255, 0.2);
+    }
+    
+    .btn-outline-white {
+        background: transparent;
+        color: white;
+        padding: 16px 32px;
+        border-radius: 10px;
+        border: 2px solid white;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+    
+    .btn-outline-white:hover {
+        background: white;
+        color: var(--accent);
+        transform: translateY(-3px);
+    }
+    
+    /* Footer */
+    .footer {
+        padding: 80px 20px 30px;
+        background: var(--primary);
+        color: white;
+    }
+    
+    .footer-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    .footer-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 40px;
+        margin-bottom: 50px;
+    }
+    
+    .footer-logo {
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+    
+    .footer-logo-icon {
+        background: var(--gradient);
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 12px;
+        font-size: 20px;
+    }
+    
+    .footer-logo h3 {
+        font-size: 20px;
+        font-weight: 700;
+    }
+    
+    .footer-logo span {
+        color: var(--accent-light);
+    }
+    
+    .footer-description {
+        color: rgba(255, 255, 255, 0.7);
+        line-height: 1.6;
+        margin-bottom: 25px;
+    }
+    
+    .footer-title {
+        font-size: 1.125rem;
+        font-weight: 700;
+        margin-bottom: 25px;
+        color: white;
+    }
+    
+    .footer-links {
+        list-style: none;
+    }
+    
+    .footer-links li {
+        margin-bottom: 15px;
+    }
+    
+    .footer-links a {
+        color: rgba(255, 255, 255, 0.7);
+        text-decoration: none;
+        transition: var(--transition);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .footer-links a:hover {
+        color: var(--accent-light);
+        transform: translateX(5px);
+    }
+    
+    .footer-bottom {
+        padding-top: 30px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+    
+    .copyright {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 14px;
+    }
+    
+    .social-links {
+        display: flex;
+        gap: 15px;
+    }
+    
+    .social-link {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        text-decoration: none;
+        transition: var(--transition);
+    }
+    
+    .social-link:hover {
+        background: var(--accent);
+        transform: translateY(-3px);
+    }
+    
+    /* Responsive */
+    @media (max-width: 992px) {
+        .hero-section {
+            flex-direction: column;
+            text-align: center;
+            padding: 140px 20px 80px;
+            /* Remove background image on smaller screens to avoid layout issues */
+            background-image: none;
+            padding-right: 0;
+        }
+        
+        .hero-subtitle {
+            max-width: 100%;
+        }
+        
+        .hero-cta {
+            justify-content: center;
+        }
+        
+        .steps-container {
+            flex-direction: column;
+            gap: 60px;
+        }
+        
+        .steps-container::before {
+            width: 2px;
+            height: 100%;
+            top: 0;
+            left: 40px;
+        }
+        
+        .step {
+            display: flex;
+            text-align: left;
+            gap: 30px;
+            align-items: center;
+        }
+        
+        .step-number {
+            margin: 0;
+            flex-shrink: 0;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .hero-title {
+            font-size: 2.5rem;
+        }
+        
+        .section-title {
+            font-size: 2rem;
+        }
+        
+        .nav-links {
+            display: none;
+        }
+        
+        .mobile-menu-btn {
+            display: block;
+        }
+        
+        .features-grid, .testimonials-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .cta-buttons {
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .footer-bottom {
+            flex-direction: column;
+            text-align: center;
+        }
+    }
+    
+    /* Mobile Menu */
+    .mobile-menu-btn {
+        display: none;
+        background: none;
+        border: none;
+        color: var(--primary);
+        font-size: 24px;
+        cursor: pointer;
+    }
+    
+    .mobile-menu {
+        position: fixed;
+        top: 0;
+        right: -300px;
+        width: 300px;
+        height: 100%;
+        background: white;
+        z-index: 1001;
+        box-shadow: -5px 0 20px rgba(0, 0, 0, 0.1);
+        transition: var(--transition);
+        padding: 80px 30px 30px;
+    }
+    
+    .mobile-menu.active {
+        right: 0;
+    }
+    
+    .mobile-menu-close {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: none;
+        border: none;
+        font-size: 24px;
+        color: var(--text-secondary);
+        cursor: pointer;
+    }
+    
+    .mobile-nav-links {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+    
+    .mobile-nav-links a {
+        color: var(--text-primary);
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 18px;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--border);
+    }
+    
+    .mobile-menu-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        opacity: 0;
+        visibility: hidden;
+        transition: var(--transition);
+    }
+    
+    .mobile-menu-overlay.active {
+        opacity: 1;
+        visibility: visible;
+    }
+</style>
+
+<!-- Font Awesome for password toggle icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<!-- Reusable password toggle script (deferred) -->
+<script src="{% static 'js/password-toggle.js' %}" defer></script>
+
+<!-- Floating background elements -->
+<div class="floating-elements">
+    <div class="floating-element"></div>
+    <div class="floating-element"></div>
+    <div class="floating-element"></div>
+</div>
+
+<!-- Header -->
+<header class="landing-header" id="header">
+    <div class="header-container">
+        <a href="#" class="landing-logo">
+            <div class="landing-logo-icon">
+                <img src="{% static 'images/university-logo.png' %}" alt="UniVote logo" style="width:40px; height:40px; object-fit:cover; border-radius:8px;" />
+            </div>
+            <h1>Uni<span>Vote</span></h1>
+        </a>
+        
+        <button class="mobile-menu-btn" id="mobileMenuBtn">
+            <i class="fas fa-bars"></i>
+        </button>
+        
+        <nav class="nav-links">
+            <a href="#features">Features</a>
+            <a href="#how-it-works">How It Works</a>
+            <a href="#testimonials">Testimonials</a>
+            <a href="/accounts/login/" class="nav-cta">Login</a>
+        </nav>
+    </div>
+</header>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu-overlay" id="mobileMenuOverlay"></div>
+<nav class="mobile-menu" id="mobileMenu">
+    <button class="mobile-menu-close" id="mobileMenuClose">
+        <i class="fas fa-times"></i>
+    </button>
+    <div class="mobile-nav-links">
+        <a href="#features" class="mobile-nav-link">Features</a>
+        <a href="#how-it-works" class="mobile-nav-link">How It Works</a>
+        <a href="#testimonials" class="mobile-nav-link">Testimonials</a>
+        <a href="/accounts/login/" class="nav-cta">Login</a>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero-section" id="hero">
+    <div class="hero-content">
+        <div class="hero-badge">
+            <i class="fas fa-shield-alt"></i> Secure University Voting Platform
+        </div>
+        <h1 class="hero-title">Shape Your Campus Future with <span>UniVote</span></h1>
+        <p class="hero-subtitle">
+            A modern, secure, and transparent digital voting system designed for universities. 
+            Participate in elections, referendums, and campus decisions from anywhere.
+        </p>
+        <div class="hero-cta">
+            <a href="/accounts/register/" class="btn-primary">
+                <i class="fas fa-user-plus"></i> Get Started
+            </a>
+            <a href="#how-it-works" class="btn-secondary">
+                <i class="fas fa-play-circle"></i> How It Works
+            </a>
+        </div>
+    </div>
+    <div class="hero-image">
+        <div style="width: 100%; max-width: 500px; background: var(--gradient-light); border-radius: 20px; padding: 30px;">
+                <div style="background: rgba(255,255,255,0.66); backdrop-filter: blur(6px); border-radius: 15px; padding: 25px; box-shadow: 0 5px 15px rgba(0,0,0,0.06); margin-bottom: 20px;">
+                <h3 style="color: var(--accent); margin-bottom: 15px; font-size: 1.25rem;">Live Election Dashboard</h3>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+                    <span>Student Council</span>
+                    <span style="font-weight: 600; color: var(--accent);">65% Voted</span>
+                </div>
+                <div style="height: 10px; background: var(--border); border-radius: 5px; overflow: hidden;">
+                    <div style="width: 65%; height: 100%; background: var(--gradient);"></div>
+                </div>
+            </div>
+            <div style="background: rgba(255,255,255,0.66); backdrop-filter: blur(6px); border-radius: 15px; padding: 25px; box-shadow: 0 5px 15px rgba(0,0,0,0.06);">
+                <h3 style="color: var(--accent); margin-bottom: 15px; font-size: 1.25rem;">Active Elections</h3>
+                <div style="display: flex; flex-direction: column; gap: 15px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span>Student Union President</span>
+                        <span style="background: var(--accent); color: white; padding: 3px 10px; border-radius: 20px; font-size: 0.8rem;">Open</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span>Campus Referendum</span>
+                        <span style="background: var(--warning-yellow); color: white; padding: 3px 10px; border-radius: 20px; font-size: 0.8rem;">2 Days Left</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section" id="features">
+    <div class="section-container">
+        <div class="section-header">
+            <div class="section-subtitle">Why Choose UniVote</div>
+            <h2 class="section-title">Modern Voting Features</h2>
+            <p class="section-description">
+                Built with security, transparency, and user experience in mind. 
+                Our platform ensures every vote counts and every voice is heard.
+            </p>
+        </div>
+        
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h3 class="feature-title">Military-Grade Security</h3>
+                <p class="feature-description">
+                    End-to-end encryption, blockchain verification, and multi-factor authentication 
+                    ensure your vote is secure and tamper-proof.
+                </p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h3 class="feature-title">Real-Time Results</h3>
+                <p class="feature-description">
+                    Watch live election results as they come in. Interactive dashboards and 
+                    detailed analytics provide complete transparency.
+                </p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-mobile-alt"></i>
+                </div>
+                <h3 class="feature-title">Mobile-First Design</h3>
+                <p class="feature-description">
+                    Vote from any device, anywhere. Our responsive platform works seamlessly 
+                    on smartphones, tablets, and desktops.
+                </p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-user-check"></i>
+                </div>
+                <h3 class="feature-title">Identity Verification</h3>
+                <p class="feature-description">
+                    Advanced identity verification ensures only eligible voters can participate, 
+                    preventing fraud and maintaining election integrity.
+                </p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-bell"></i>
+                </div>
+                <h3 class="feature-title">Smart Notifications</h3>
+                <p class="feature-description">
+                    Get reminders for upcoming elections, results announcements, and important 
+                    deadlines through email and push notifications.
+                </p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-history"></i>
+                </div>
+                <h3 class="feature-title">Voting History</h3>
+                <p class="feature-description">
+                    Access your complete voting history, verify your past votes, and track your 
+                    participation across all university elections.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="how-it-works" id="how-it-works">
+    <div class="section-container">
+        <div class="section-header">
+            <div class="section-subtitle">Simple Process</div>
+            <h2 class="section-title">How UniVote Works</h2>
+            <p class="section-description">
+                Participating in university elections has never been easier. 
+                Follow these simple steps to make your voice heard.
+            </p>
+        </div>
+        
+        <div class="steps-container">
+            <div class="step">
+                <div class="step-number">1</div>
+                <h3 class="step-title">Register & Verify</h3>
+                <p class="step-description">
+                    Create your account using your university email. Complete identity 
+                    verification to ensure election integrity.
+                </p>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">2</div>
+                <h3 class="step-title">Browse Elections</h3>
+                <p class="step-description">
+                    View all active and upcoming elections. Read candidate profiles, 
+                    referendum details, and election rules.
+                </p>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">3</div>
+                <h3 class="step-title">Cast Your Vote</h3>
+                <p class="step-description">
+                    Securely submit your vote from any device. Your selection is encrypted 
+                    and anonymous to protect your privacy.
+                </p>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">4</div>
+                <h3 class="step-title">Track Results</h3>
+                <p class="step-description">
+                    Watch live results as they come in. Receive notifications when 
+                    elections close and final results are announced.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials Section -->
+<section class="testimonials-section" id="testimonials">
+    <div class="section-container">
+        <div class="section-header">
+            <div class="section-subtitle">What Users Say</div>
+            <h2 class="section-title">Trusted by Universities</h2>
+            <p class="section-description">
+                Join hundreds of universities that have transformed their voting processes with UniVote.
+            </p>
+        </div>
+        
+        <div class="testimonials-grid">
+            <div class="testimonial-card">
+                <p class="testimonial-text">
+                    UniVote revolutionized our student elections. Participation increased by 40% 
+                    thanks to the mobile-friendly platform and secure voting process.
+                </p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">SR</div>
+                    <div class="author-info">
+                        <h4>Sarah Johnson</h4>
+                        <p>Student Union President, Stanford University</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="testimonial-card">
+                <p class="testimonial-text">
+                    As an election administrator, I appreciate the transparency and audit 
+                    features. The real-time results dashboard makes our job so much easier.
+                </p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">MK</div>
+                    <div class="author-info">
+                        <h4>Michael Chen</h4>
+                        <p>Elections Coordinator, MIT</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="testimonial-card">
+                <p class="testimonial-text">
+                    The security features give us confidence that our elections are fair 
+                    and tamper-proof. Students trust the system, which increases participation.
+                </p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">AJ</div>
+                    <div class="author-info">
+                        <h4>Amanda Rodriguez</h4>
+                        <p>Dean of Students, University of Texas</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+    <div class="cta-content">
+        <h2 class="cta-title">Ready to Transform Campus Democracy?</h2>
+        <p class="cta-description">
+            Join thousands of students who are already shaping their university's future with UniVote. 
+            Secure, transparent, and accessible voting for everyone.
+        </p>
+        <div class="cta-buttons">
+            <a href="/accounts/register/" class="btn-white">
+                <i class="fas fa-rocket"></i> Start Voting Now
+            </a>
+            <a href="/accounts/login/" class="btn-outline-white">
+                <i class="fas fa-sign-in-alt"></i> Login to Account
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+    <div class="footer-container">
+        <div class="footer-grid">
+            <div>
+                <div class="footer-logo">
+                    <div class="footer-logo-icon">
+                        <i class="fas fa-vote-yea"></i>
+                    </div>
+                    <h3>Uni<span>Vote</span></h3>
+                </div>
+                <p class="footer-description">
+                    A modern, secure voting platform for universities worldwide. 
+                    Empowering students to shape their campus future through digital democracy.
+                </p>
+            </div>
+            
+            <div>
+                <h4 class="footer-title">Platform</h4>
+                <ul class="footer-links">
+                    <li><a href="#features"><i class="fas fa-chevron-right"></i> Features</a></li>
+                    <li><a href="#how-it-works"><i class="fas fa-chevron-right"></i> How It Works</a></li>
+                    <li><a href="#testimonials"><i class="fas fa-chevron-right"></i> Testimonials</a></li>
+                    <li><a href="/accounts/login/"><i class="fas fa-chevron-right"></i> Login</a></li>
+                </ul>
+            </div>
+            
+            <div>
+                <h4 class="footer-title">Resources</h4>
+                <ul class="footer-links">
+                    <li><a href="#"><i class="fas fa-chevron-right"></i> Documentation</a></li>
+                    <li><a href="#"><i class="fas fa-chevron-right"></i> Help Center</a></li>
+                    <li><a href="#"><i class="fas fa-chevron-right"></i> Security</a></li>
+                    <li><a href="#"><i class="fas fa-chevron-right"></i> Privacy Policy</a></li>
+                </ul>
+            </div>
+            
+            <div>
+                <h4 class="footer-title">Contact</h4>
+                <ul class="footer-links">
+                    <li><a href="#"><i class="fas fa-envelope"></i> support@univote.edu</a></li>
+                    <li><a href="#"><i class="fas fa-phone"></i> +1 (555) 123-4567</a></li>
+                    <li><a href="#"><i class="fas fa-map-marker-alt"></i> 123 University Ave, Campus City</a></li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <p class="copyright">© 2023 UniVote. All rights reserved.</p>
+            <div class="social-links">
+                <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                <a href="#" class="social-link"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" class="social-link"><i class="fab fa-linkedin-in"></i></a>
+                <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script>
+    /**
+     * Modern University Voting Landing Page Controller
+     * Handles interactive features, animations, and user interactions
+     */
+    class LandingPageController {
+        constructor() {
+            this.state = {
+                isMobileMenuOpen: false,
+                lastScrollPosition: 0,
+                headerVisible: true,
+                activeSection: 'hero',
+                voteCount: 12547, // Simulated vote count
+                universitiesCount: 42, // Simulated university count
+            };
+
+            this.elements = {
+                header: document.getElementById('header'),
+                mobileMenuBtn: document.getElementById('mobileMenuBtn'),
+                mobileMenuClose: document.getElementById('mobileMenuClose'),
+                mobileMenu: document.getElementById('mobileMenu'),
+                mobileMenuOverlay: document.getElementById('mobileMenuOverlay'),
+                mobileNavLinks: document.querySelectorAll('.mobile-nav-link'),
+            };
+
+            this.init();
+        }
+
+        /**
+         * Initialize event listeners and components
+         */
+        init() {
+            // Mobile menu toggle
+            this.elements.mobileMenuBtn.addEventListener('click', () => this.toggleMobileMenu());
+            this.elements.mobileMenuClose.addEventListener('click', () => this.toggleMobileMenu());
+            this.elements.mobileMenuOverlay.addEventListener('click', () => this.toggleMobileMenu());
+            
+            // Close mobile menu when clicking a link
+            this.elements.mobileNavLinks.forEach(link => {
+                link.addEventListener('click', () => this.toggleMobileMenu(false));
+            });
+
+            // Header scroll effect
+            window.addEventListener('scroll', () => this.handleScroll());
+
+            // Smooth scrolling for anchor links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', (e) => this.handleSmoothScroll(e, anchor));
+            });
+
+            // Initialize counters animation
+            this.initializeCounters();
+
+            // Initialize intersection observer for section tracking
+            this.initializeIntersectionObserver();
+
+            console.log('LandingPageController initialized');
+        }
+
+        /**
+         * Toggle mobile menu
+         */
+        toggleMobileMenu(forceState) {
+            this.state.isMobileMenuOpen = forceState !== undefined ? forceState : !this.state.isMobileMenuOpen;
+            
+            if (this.state.isMobileMenuOpen) {
+                this.elements.mobileMenu.classList.add('active');
+                this.elements.mobileMenuOverlay.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            } else {
+                this.elements.mobileMenu.classList.remove('active');
+                this.elements.mobileMenuOverlay.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        }
+
+        /**
+         * Handle scroll events for header effect
+         */
+        handleScroll() {
+            const currentScrollPosition = window.pageYOffset;
+            const scrollThreshold = 100;
+
+            // Header visibility
+            if (currentScrollPosition > scrollThreshold) {
+                this.elements.header.classList.add('header-scrolled');
+                
+                // Hide/show header on scroll direction
+                if (currentScrollPosition > this.state.lastScrollPosition && currentScrollPosition > 200) {
+                    this.elements.header.style.transform = 'translateY(-100%)';
+                } else {
+                    this.elements.header.style.transform = 'translateY(0)';
+                }
+            } else {
+                this.elements.header.classList.remove('header-scrolled');
+                this.elements.header.style.transform = 'translateY(0)';
+            }
+
+            this.state.lastScrollPosition = currentScrollPosition;
+        }
+
+        /**
+         * Handle smooth scrolling for anchor links
+         */
+        handleSmoothScroll(e, anchor) {
+            const href = anchor.getAttribute('href');
+            
+            if (href === '#') return;
+            
+            e.preventDefault();
+            
+            const targetId = href.substring(1);
+            const targetElement = document.getElementById(targetId);
+            
+            if (targetElement) {
+                window.scrollTo({
+                    top: targetElement.offsetTop - 80,
+                    behavior: 'smooth'
+                });
+            }
+        }
+
+        /**
+         * Initialize animated counters
+         */
+        initializeCounters() {
+            // Simulate updating vote count
+            setInterval(() => {
+                this.state.voteCount += Math.floor(Math.random() * 10);
+                this.updateCounterDisplays();
+            }, 5000);
+        }
+
+        /**
+         * Update counter displays
+         */
+        updateCounterDisplays() {
+            // Find and update any counter elements on the page
+            const voteCountElements = document.querySelectorAll('.vote-count');
+            const universityCountElements = document.querySelectorAll('.university-count');
+            
+            voteCountElements.forEach(el => {
+                el.textContent = this.state.voteCount.toLocaleString();
+            });
+            
+            universityCountElements.forEach(el => {
+                el.textContent = this.state.universitiesCount;
+            });
+        }
+
+        /**
+         * Initialize intersection observer for section tracking
+         */
+        initializeIntersectionObserver() {
+            const sections = document.querySelectorAll('section[id]');
+            const navLinks = document.querySelectorAll('.nav-links a, .mobile-nav-links a');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        this.state.activeSection = entry.target.id;
+                        
+                        // Update active nav link
+                        navLinks.forEach(link => {
+                            const href = link.getAttribute('href');
+                            if (href === `#${entry.target.id}`) {
+                                link.classList.add('active');
+                            } else {
+                                link.classList.remove('active');
+                            }
+                        });
+                    }
+                });
+            }, { threshold: 0.3 });
+            
+            sections.forEach(section => observer.observe(section));
+        }
+
+        /**
+         * Simulate voting process (for demo purposes)
+         */
+        simulateVote(electionId) {
+            // Show loading state
+            const button = event?.target || document.querySelector('.btn-primary');
+            const originalText = button.innerHTML;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting Vote...';
+            button.disabled = true;
+            
+            // Simulate API call
+            setTimeout(() => {
+                // Show success message
+                this.showNotification('Vote submitted successfully!', 'success');
+                
+                // Update vote count
+                this.state.voteCount += 1;
+                this.updateCounterDisplays();
+                
+                // Reset button
+                button.innerHTML = originalText;
+                button.disabled = false;
+            }, 1500);
+        }
+
+        /**
+         * Show notification
+         */
+        showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'info-circle'}"></i>
+                <span>${message}</span>
+                <button class="notification-close"><i class="fas fa-times"></i></button>
+            `;
+            
+            // Add styles for notification
+            notification.style.cssText = `
+                position: fixed;
+                top: 100px;
+                right: 20px;
+                background: ${type === 'success' ? 'var(--success-green)' : 'var(--accent)'};
+                color: white;
+                padding: 15px 20px;
+                border-radius: 10px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+                z-index: 10000;
+                animation: slideInRight 0.3s ease-out;
+                max-width: 350px;
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Add close button functionality
+            notification.querySelector('.notification-close').addEventListener('click', () => {
+                notification.style.animation = 'slideOutRight 0.3s ease-out';
+                setTimeout(() => notification.remove(), 300);
+            });
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.style.animation = 'slideOutRight 0.3s ease-out';
+                    setTimeout(() => notification.remove(), 300);
+                }
+            }, 5000);
+        }
+
+        /**
+         * Get page metrics (for debugging/analytics)
+         */
+        getMetrics() {
+            return {
+                activeSection: this.state.activeSection,
+                voteCount: this.state.voteCount,
+                universitiesCount: this.state.universitiesCount,
+                isMobileMenuOpen: this.state.isMobileMenuOpen,
+                scrollPosition: window.pageYOffset,
+            };
+        }
+    }
+
+    /**
+     * Initialize on DOM ready
+     */
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+            window.landingPage = new LandingPageController();
+        });
+    } else {
+        window.landingPage = new LandingPageController();
+    }
+
+    /**
+     * Add CSS for notifications
+     */
+    const notificationStyles = document.createElement('style');
+    notificationStyles.textContent = `
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @keyframes slideOutRight {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+        
+        .notification-close {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            margin-left: 10px;
+            opacity: 0.8;
+            transition: opacity 0.2s;
+        }
+        
+        .notification-close:hover {
+            opacity: 1;
+        }
+    `;
+    document.head.appendChild(notificationStyles);
+
+    /**
+     * Demo voting functionality
+     */
+    document.addEventListener('click', (e) => {
+        if (e.target.closest('.btn-primary') && e.target.closest('.btn-primary').textContent.includes('Vote')) {
+            e.preventDefault();
+            if (window.landingPage) {
+                window.landingPage.simulateVote('demo-election');
+            }
+        }
+    });
+
+    /**
+     * Add scroll animations for elements
+     */
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('animated');
+            }
+        });
+    }, observerOptions);
+
+    // Observe elements for animation
+    document.querySelectorAll('.feature-card, .step, .testimonial-card').forEach(el => {
+        observer.observe(el);
+    });
+</script>
+  </main>
+
+  <script src="{% static 'accounts/js/api_helpers.js' %}"></script>
+  <script src="{% static 'accounts/js/init_pages.js' %}"></script>
+</body>
+</html>

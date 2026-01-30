@@ -1,0 +1,15 @@
+<html>
+  <body>
+    <p>Verifying your email — please wait...</p>
+    <form id="verifyForm" method="post" action="/accounts/email/verify/consume/">
+      {% csrf_token %}
+      <input type="hidden" name="email" value="{{ email }}" />
+      <input type="hidden" name="token" value="{{ token }}" />
+    </form>
+    <script>document.getElementById('verifyForm').submit();</script>
+    <noscript>
+      <p>JavaScript is required to complete verification automatically. Click below to continue.</p>
+      <button onclick="document.getElementById('verifyForm').submit();">Verify Email</button>
+    </noscript>
+  </body>
+</html>

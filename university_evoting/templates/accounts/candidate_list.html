@@ -1,0 +1,138 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}All Candidates{% endblock %}
+
+{% block extra_css %}
+<style>
+:root {
+  --primary: #0f172a;
+  --accent: #10b981;
+  --light-bg: #f8fafc;
+  --border: #e2e8f0;
+  --text-secondary: #64748b;
+  --white: #ffffff;
+}
+/* Hide global chrome for this page */
+header, footer, .site-header, .site-footer { display: none !important; }
+
+body { background: var(--light-bg); }
+.container { max-width: 1100px; margin: 40px auto; padding: 0 16px; }
+.page-title { margin-bottom: 18px; color: var(--primary); }
+.candidates-grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.candidate-card { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+.candidate-name { font-size: 20px; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+.candidate-position { font-weight: 600; color: var(--accent); margin-bottom: 8px; }
+.candidate-meta { color: var(--text-secondary); font-size: 14px; line-height: 1.5; }
+.candidate-platform { margin-top: 12px; color: var(--text-secondary); }
+.action-btn { margin-top: 12px; display: inline-flex; align-items: center; gap: 8px; border: none; background: var(--accent); color: #fff; padding: 10px 14px; border-radius: 8px; cursor: pointer; }
+.empty-state { text-align: center; color: var(--text-secondary); padding: 40px 0; }
+/* Modal */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 2000; padding: 16px; }
+.modal-overlay.show { display: flex; }
+.modal-box { background: #fff; border-radius: 12px; max-width: 600px; width: 100%; padding: 20px 24px; box-shadow: 0 12px 36px rgba(0,0,0,0.25); }
+.modal-header { display:flex; justify-content: space-between; align-items:center; margin-bottom: 12px; }
+.close-btn { border: none; background: none; font-size: 22px; cursor: pointer; }
+.detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; margin-top: 12px; color: var(--text-secondary); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container" data-page="candidate_list">
+  <h1 class="page-title">All Candidates</h1>
+
+  <div class="candidates-grid">
+    {% if candidates %}
+      {% for candidate in candidates %}
+      <div class="candidate-card">
+        <div class="candidate-position">{{ candidate.position }}</div>
+        <div class="candidate-name">{{ candidate.name }}</div>
+        <div class="candidate-meta">ID: {{ candidate.student_id }}</div>
+        <div class="candidate-meta">Email: {{ candidate.email }}</div>
+        <div class="candidate-meta">Dept: {{ candidate.department }} {% if candidate.year %}- Year {{ candidate.year }}{% endif %}</div>
+        {% if candidate.website %}
+        <div class="candidate-meta">Website: {{ candidate.website }}</div>
+        {% endif %}
+        <div class="candidate-platform">{{ candidate.platform|default:"No manifesto provided."|truncatewords:80 }}</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+          <button class="action-btn" onclick="showCandidateDetails('{{ candidate.name|escapejs }}','{{ candidate.position|escapejs }}','{{ candidate.email|default_if_none:''|escapejs }}','{{ candidate.department|default_if_none:''|escapejs }}','{{ candidate.year|default_if_none:''|escapejs }}','{{ candidate.platform|default_if_none:'No manifesto provided.'|escapejs }}','{{ candidate.website|default_if_none:''|escapejs }}')">
+            <i class="fas fa-eye"></i> View
+          </button>
+          {% if candidate.election_id and candidate.election_status == 'active' %}
+          <a class="action-btn" style="text-decoration:none;background:#0f9a4d" href="/accounts/voting/{{ candidate.election_id }}/">
+            <i class="fas fa-vote-yea"></i> Vote
+          </a>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state">No candidates found.</div>
+    {% endif %}
+  </div>
+
+  {% if candidates.has_other_pages %}
+  <div class="pagination" style="margin-top:20px; display:flex; gap:8px; flex-wrap:wrap;">
+    {% if candidates.has_previous %}
+      <a href="?page={{ candidates.previous_page_number }}" class="page-btn">&laquo;</a>
+    {% endif %}
+    {% for i in candidates.paginator.page_range %}
+      {% if candidates.number == i %}
+        <span class="page-btn" style="font-weight:700;">{{ i }}</span>
+      {% else %}
+        <a href="?page={{ i }}" class="page-btn">{{ i }}</a>
+      {% endif %}
+    {% endfor %}
+    {% if candidates.has_next %}
+      <a href="?page={{ candidates.next_page_number }}" class="page-btn">&raquo;</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+<div id="candidateModal" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="modalName"></h3>
+      <button class="close-btn" onclick="closeCandidateModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div id="modalPosition" style="color: var(--accent); font-weight:600;"></div>
+      <div id="modalEmail" class="candidate-meta" style="margin-top:6px;"></div>
+      <div class="detail-grid">
+        <div><strong>Department</strong><br><span id="modalDept"></span></div>
+        <div><strong>Year</strong><br><span id="modalYear"></span></div>
+        <div><strong>Website</strong><br><span id="modalWeb"></span></div>
+      </div>
+      <div style="margin-top:12px;">
+        <strong>Manifesto</strong>
+        <p id="modalPlatform" class="candidate-platform"></p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function showCandidateDetails(name, position, email, dept, year, platform, website) {
+  const modal = document.getElementById('candidateModal');
+  document.getElementById('modalName').textContent = name || 'Candidate';
+  document.getElementById('modalPosition').textContent = position || 'Position';
+  document.getElementById('modalEmail').textContent = email || '';
+  document.getElementById('modalDept').textContent = dept || 'N/A';
+  document.getElementById('modalYear').textContent = year || 'N/A';
+  document.getElementById('modalWeb').textContent = website || '—';
+  document.getElementById('modalPlatform').textContent = platform || 'No manifesto provided.';
+  modal.classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+function closeCandidateModal() {
+  const modal = document.getElementById('candidateModal');
+  modal.classList.remove('show');
+  document.body.style.overflow = 'auto';
+}
+document.getElementById('candidateModal').addEventListener('click', (e) => {
+  if (e.target.id === 'candidateModal') closeCandidateModal();
+});
+</script>
+{% endblock %}

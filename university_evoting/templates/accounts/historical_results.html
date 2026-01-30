@@ -1,0 +1,1221 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Historical Results - University eVoting Archive{% endblock %}
+
+{% block content %}
+<style>
+    /* ============================================================================
+       HISTORICAL RESULTS - MODERN DESIGN SYSTEM
+       ============================================================================ */
+
+    /* Root Variables */
+    :root {
+        --primary: #0f172a;
+        --accent: #10b981;
+        --secondary: #0891b2;
+        --light-bg: #f8fafc;
+        --border: #e2e8f0;
+        --text-primary: #1e293b;
+        --text-secondary: #64748b;
+        --white: #ffffff;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --error: #ef4444;
+        --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        --shadow-lg: 0 12px 24px rgba(0, 0, 0, 0.15);
+        --transition: all 0.3s ease;
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideInLeft {
+        from { opacity: 0; transform: translateX(-20px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes slideInRight {
+        from { opacity: 0; transform: translateX(20px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes slideDown {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.7; }
+    }
+
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+        20%, 40%, 60%, 80% { transform: translateX(5px); }
+    }
+
+    /* Page Container */
+    .results-page {
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        min-height: 100vh;
+        padding: 2rem 1rem;
+    }
+
+    .results-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    /* Header Section */
+    .results-header {
+        text-align: center;
+        margin-bottom: 2.5rem;
+        animation: fadeIn 0.6s ease;
+    }
+
+    .results-header h1 {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: var(--primary);
+        margin: 0 0 0.5rem 0;
+        letter-spacing: -1px;
+    }
+
+    .results-header p {
+        font-size: 1.1rem;
+        color: var(--text-secondary);
+        margin: 0;
+    }
+
+    /* Statistics Grid */
+    .stats-overview {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2.5rem;
+        animation: slideInLeft 0.6s ease 0.1s both;
+    }
+
+    .stat-item {
+        background: var(--white);
+        border-radius: 12px;
+        padding: 1.5rem;
+        text-align: center;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border);
+        transition: var(--transition);
+    }
+
+    .stat-item:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+        border-color: var(--accent);
+    }
+
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: var(--accent);
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        font-size: 0.95rem;
+        color: var(--text-secondary);
+        font-weight: 500;
+    }
+
+    /* Filter Section */
+    .filter-section {
+        background: var(--white);
+        border-radius: 12px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: var(--shadow);
+        animation: slideInRight 0.6s ease 0.2s both;
+    }
+
+    .filter-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin: 0 0 1.5rem 0;
+    }
+
+    .filter-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .filter-label {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+    }
+
+    .filter-input,
+    .filter-select {
+        padding: 0.75rem 1rem;
+        border: 2px solid var(--border);
+        border-radius: 8px;
+        font-size: 0.95rem;
+        background: var(--white);
+        color: var(--text-primary);
+        transition: var(--transition);
+        cursor: pointer;
+    }
+
+    .filter-input:focus,
+    .filter-select:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+    }
+
+    /* Results Section */
+    .results-section {
+        animation: fadeIn 0.6s ease 0.3s both;
+    }
+
+    .results-list {
+        display: grid;
+        gap: 1.5rem;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .result-card {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1.75rem;
+        cursor: pointer;
+        transition: var(--transition);
+        box-shadow: var(--shadow);
+    }
+
+    .result-card:hover {
+        border-color: var(--accent);
+        box-shadow: var(--shadow-lg);
+        transform: translateY(-2px);
+    }
+
+    .result-card.expanded {
+        border-color: var(--accent);
+    }
+
+    .result-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+    }
+
+    .result-title-section {
+        flex: 1;
+    }
+
+    .result-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin: 0 0 0.5rem 0;
+    }
+
+    .result-meta {
+        display: flex;
+        gap: 1.5rem;
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+    }
+
+    .result-meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+
+    .result-status {
+        display: inline-block;
+        padding: 0.35rem 0.75rem;
+        background: rgba(16, 185, 129, 0.1);
+        color: var(--success);
+        border-radius: 6px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+
+    .result-status.closed {
+        background: rgba(100, 116, 139, 0.1);
+        color: var(--text-secondary);
+    }
+
+    .result-expand-btn {
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        cursor: pointer;
+        transition: var(--transition);
+        padding: 0;
+        color: var(--text-secondary);
+    }
+
+    .result-card.expanded .result-expand-btn {
+        transform: rotate(180deg);
+        color: var(--accent);
+    }
+
+    /* Result Details */
+    .result-details {
+        display: none;
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border);
+    }
+
+    .result-card.expanded .result-details {
+        display: block;
+        animation: slideDown 0.3s ease;
+    }
+
+    .candidates-list {
+        margin-bottom: 1.5rem;
+    }
+
+    .candidates-title {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 1rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--text-secondary);
+    }
+
+    .candidate-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .candidate-item:last-child {
+        border-bottom: none;
+    }
+
+    .candidate-rank {
+        width: 32px;
+        height: 32px;
+        background: var(--light-bg);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        color: var(--primary);
+        flex-shrink: 0;
+    }
+
+    .candidate-rank.gold {
+        background: rgba(251, 191, 36, 0.2);
+        color: #d97706;
+    }
+
+    .candidate-rank.silver {
+        background: rgba(209, 213, 219, 0.3);
+        color: #6b7280;
+    }
+
+    .candidate-rank.bronze {
+        background: rgba(217, 119, 6, 0.2);
+        color: #b45309;
+    }
+
+    .candidate-info {
+        flex: 1;
+    }
+
+    .candidate-name {
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 0.25rem;
+    }
+
+    .candidate-votes {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+    }
+
+    .candidate-bar {
+        flex-shrink: 0;
+        width: 100px;
+        height: 20px;
+        background: var(--light-bg);
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .candidate-bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--accent), #059669);
+        width: 0%;
+        transition: width 0.5s ease;
+    }
+
+    .result-summary {
+        background: rgba(15, 23, 42, 0.03);
+        border-radius: 8px;
+        padding: 1rem;
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        line-height: 1.6;
+    }
+
+    .summary-stat {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.5rem;
+    }
+
+    .summary-stat:last-child {
+        margin-bottom: 0;
+    }
+
+    /* No Results */
+    .no-results {
+        text-align: center;
+        padding: 3rem 1rem;
+        background: var(--white);
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+    }
+
+    .no-results-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+    }
+
+    .no-results h3 {
+        font-size: 1.25rem;
+        color: var(--text-primary);
+        margin: 0 0 0.5rem 0;
+    }
+
+    .no-results p {
+        color: var(--text-secondary);
+        margin: 0;
+    }
+
+    /* Quick Actions */
+    .quick-actions {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-top: 2rem;
+        animation: fadeIn 0.6s ease 0.4s both;
+    }
+
+    .action-btn {
+        padding: 1rem;
+        background: var(--accent);
+        color: var(--white);
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 0.95rem;
+        font-weight: 600;
+        transition: var(--transition);
+        text-decoration: none;
+        text-align: center;
+        display: inline-block;
+    }
+
+    .action-btn:hover {
+        background: #059669;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(16, 185, 129, 0.3);
+    }
+
+    .action-btn.secondary {
+        background: var(--secondary);
+    }
+
+    .action-btn.secondary:hover {
+        background: #0e7490;
+    }
+
+    /* Related Links */
+    .related-links {
+        background: var(--white);
+        border-radius: 12px;
+        padding: 2rem;
+        margin-top: 2rem;
+        box-shadow: var(--shadow);
+        animation: fadeIn 0.6s ease 0.5s both;
+    }
+
+    .links-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin: 0 0 1.5rem 0;
+    }
+
+    .links-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1rem;
+    }
+
+    .link-card {
+        padding: 1rem;
+        background: var(--light-bg);
+        border-radius: 8px;
+        text-decoration: none;
+        color: var(--text-primary);
+        border: 1px solid var(--border);
+        transition: var(--transition);
+        font-weight: 500;
+    }
+
+    .link-card:hover {
+        border-color: var(--accent);
+        background: rgba(16, 185, 129, 0.05);
+        color: var(--accent);
+        transform: translateX(4px);
+    }
+
+    .link-icon {
+        margin-right: 0.5rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+        .results-header h1 {
+            font-size: 2rem;
+        }
+
+        .filter-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .result-meta {
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .stats-overview {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 640px) {
+        .results-page {
+            padding: 1rem 0.75rem;
+        }
+
+        .results-container {
+            padding: 0 0.75rem;
+        }
+
+        .results-header h1 {
+            font-size: 1.65rem;
+        }
+
+        .results-header p {
+            font-size: 1rem;
+        }
+
+        .filter-section {
+            padding: 1.5rem;
+        }
+
+        .result-card {
+            padding: 1rem;
+        }
+
+        .result-title {
+            font-size: 1.1rem;
+        }
+
+        .stats-overview {
+            grid-template-columns: 1fr;
+        }
+
+        .candidate-bar {
+            display: none;
+        }
+
+        .quick-actions {
+            grid-template-columns: 1fr;
+        }
+
+        .links-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .filter-input,
+        .filter-select {
+            font-size: 16px;
+        }
+    }
+
+    /* Accessibility */
+    .filter-input:focus-visible,
+    .filter-select:focus-visible,
+    .action-btn:focus-visible,
+    .link-card:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+    }
+
+    .result-card:focus-within {
+        border-color: var(--accent);
+    }
+
+    /* Error Message */
+    .error-message {
+        background: rgba(239, 68, 68, 0.1);
+        color: var(--error);
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+        border-left: 4px solid var(--error);
+        animation: shake 0.4s ease;
+    }
+
+    .error-message.hidden {
+        display: none;
+    }
+</style>
+
+<!-- Page Content -->
+<div class="results-page">
+    <div class="results-container">
+        <!-- Header -->
+        <div class="results-header">
+            <h1>Historical Results</h1>
+            <p>Browse past election results and outcomes</p>
+        </div>
+
+        <!-- Statistics Overview -->
+        <div class="stats-overview">
+            <div class="stat-item">
+                <div class="stat-number" id="total-elections">0</div>
+                <div class="stat-label">Total Elections</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="total-participants">0</div>
+                <div class="stat-label">Total Participants</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="avg-turnout">0%</div>
+                <div class="stat-label">Average Turnout</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="recent-election">—</div>
+                <div class="stat-label">Most Recent</div>
+            </div>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <h3 class="filter-title">Filter Results</h3>
+            <div class="filter-grid">
+                <div class="filter-group">
+                    <label class="filter-label">Search Results</label>
+                    <input 
+                        type="text" 
+                        id="search-results" 
+                        class="filter-input" 
+                        placeholder="Search election name..." 
+                        aria-label="Search election results"
+                    >
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Election Type</label>
+                    <select id="filter-type" class="filter-select" aria-label="Filter by election type">
+                        <option value="">All Types</option>
+                        <option value="presidential">Presidential</option>
+                        <option value="council">Council</option>
+                        <option value="referendum">Referendum</option>
+                        <option value="representative">Representative</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Year</label>
+                    <select id="filter-year" class="filter-select" aria-label="Filter by year">
+                        <option value="">All Years</option>
+                        <option value="2024">2024</option>
+                        <option value="2023">2023</option>
+                        <option value="2022">2022</option>
+                        <option value="2021">2021</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results List -->
+        <div class="results-section">
+            <ul class="results-list" id="results-list">
+                <!-- Results will be populated by JavaScript -->
+            </ul>
+            <div class="no-results hidden" id="no-results">
+                <div class="no-results-icon">📊</div>
+                <h3>No Results Found</h3>
+                <p>Try different search or filter criteria</p>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <a href="{% url 'dashboard' %}" class="action-btn" title="Go to dashboard">📊 Dashboard</a>
+            <a href="{% url 'election-list' %}" class="action-btn" title="View active elections">🗳️ Active Elections</a>
+            <a href="{% url 'election-watch' %}" class="action-btn secondary" title="Watch elections">👁️ Election Watch</a>
+            <a href="/faq/" class="action-btn secondary" title="Get help">❓ Help & FAQ</a>
+        </div>
+
+        <!-- Related Links -->
+        <div class="related-links">
+            <h3 class="links-title">Related Pages</h3>
+            <div class="links-grid">
+                <a href="{% url 'dashboard' %}" class="link-card" title="Dashboard">
+                    <span class="link-icon">📊</span>Dashboard
+                </a>
+                <a href="{% url 'election-list' %}" class="link-card" title="Elections">
+                    <span class="link-icon">🗳️</span>Elections
+                </a>
+                <a href="{% url 'election-watch' %}" class="link-card" title="Watch">
+                    <span class="link-icon">👁️</span>Watch
+                </a>
+                <a href="{% url 'account-settings' %}" class="link-card" title="Account">
+                    <span class="link-icon">⚙️</span>Settings
+                </a>
+                <a href="{% url 'contact' %}" class="link-card" title="Support">
+                    <span class="link-icon">📞</span>Support
+                </a>
+                <a href="{% url 'help-center' %}" class="link-card" title="Help">
+                    <span class="link-icon">❓</span>Help Center
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript -->
+<script>
+    // ============================================================================
+    // HISTORICAL RESULTS - MODERN JAVASCRIPT
+    // ============================================================================
+
+    // Configuration
+    const CONFIG = {
+        debounceDelay: 300,
+        animationDuration: 300,
+        minSearchChars: 1,
+    };
+
+    // Historical Results Database
+    const ELECTIONS = [
+        {
+            id: 1,
+            name: 'University President Election 2024',
+            type: 'presidential',
+            year: 2024,
+            date: 'December 15, 2024',
+            totalVotes: 3456,
+            status: 'completed',
+            candidates: [
+                { name: 'Alice Johnson', votes: 1678, percentage: 48.5 },
+                { name: 'Bob Smith', votes: 1234, percentage: 35.7 },
+                { name: 'Carol Davis', votes: 544, percentage: 15.8 },
+            ],
+            turnout: 65,
+            description: 'General election for University President position. Record participation with 65% voter turnout.',
+        },
+        {
+            id: 2,
+            name: 'Student Council Elections 2024',
+            type: 'council',
+            year: 2024,
+            date: 'October 22, 2024',
+            totalVotes: 2890,
+            status: 'completed',
+            candidates: [
+                { name: 'Emma Wilson', votes: 1245, percentage: 43.1 },
+                { name: 'Frank Brown', votes: 987, percentage: 34.2 },
+                { name: 'Grace Lee', votes: 658, percentage: 22.7 },
+            ],
+            turnout: 58,
+            description: 'Election for Student Council members. Five positions available.',
+        },
+        {
+            id: 3,
+            name: 'Sports Committee Referendum 2024',
+            type: 'referendum',
+            year: 2024,
+            date: 'September 10, 2024',
+            totalVotes: 2145,
+            status: 'completed',
+            candidates: [
+                { name: 'In Favor', votes: 1456, percentage: 67.9 },
+                { name: 'Against', votes: 689, percentage: 32.1 },
+            ],
+            turnout: 42,
+            description: 'Referendum on increasing sports funding by 15%. Passed with strong majority.',
+        },
+        {
+            id: 4,
+            name: 'Department Representative Elections 2024',
+            type: 'representative',
+            year: 2024,
+            date: 'August 5, 2024',
+            totalVotes: 1876,
+            status: 'completed',
+            candidates: [
+                { name: 'Henry Martinez', votes: 892, percentage: 47.5 },
+                { name: 'Iris Chen', votes: 654, percentage: 34.8 },
+                { name: 'Jack Taylor', votes: 330, percentage: 17.6 },
+            ],
+            turnout: 38,
+            description: 'Election for department representatives to sit on Academic Senate.',
+        },
+        {
+            id: 5,
+            name: 'Presidential Election 2023',
+            type: 'presidential',
+            year: 2023,
+            date: 'December 10, 2023',
+            totalVotes: 3120,
+            status: 'completed',
+            candidates: [
+                { name: 'Kevin Anderson', votes: 1485, percentage: 47.6 },
+                { name: 'Linda Robinson', votes: 1089, percentage: 34.9 },
+                { name: 'Michael Thomas', votes: 546, percentage: 17.5 },
+            ],
+            turnout: 62,
+            description: 'Annual presidential election with three strong candidates.',
+        },
+        {
+            id: 6,
+            name: 'Campus Expansion Referendum 2023',
+            type: 'referendum',
+            year: 2023,
+            date: 'November 2, 2023',
+            totalVotes: 2567,
+            status: 'completed',
+            candidates: [
+                { name: 'Support Expansion', votes: 1623, percentage: 63.2 },
+                { name: 'Oppose Expansion', votes: 944, percentage: 36.8 },
+            ],
+            turnout: 51,
+            description: 'Referendum on $50 million campus expansion project. Approved.',
+        },
+        {
+            id: 7,
+            name: 'Student Council 2023',
+            type: 'council',
+            year: 2023,
+            date: 'October 15, 2023',
+            totalVotes: 2234,
+            status: 'completed',
+            candidates: [
+                { name: 'Nancy Jackson', votes: 1012, percentage: 45.3 },
+                { name: 'Oliver White', votes: 756, percentage: 33.8 },
+                { name: 'Patricia Harris', votes: 466, percentage: 20.9 },
+            ],
+            turnout: 44,
+            description: 'Council member elections with competitive races.',
+        },
+        {
+            id: 8,
+            name: 'Library Budget Approval 2023',
+            type: 'referendum',
+            year: 2023,
+            date: 'September 8, 2023',
+            totalVotes: 1998,
+            status: 'completed',
+            candidates: [
+                { name: 'Approve Budget', votes: 1498, percentage: 74.9 },
+                { name: 'Reject Budget', votes: 500, percentage: 25.1 },
+            ],
+            turnout: 40,
+            description: 'Vote on proposed $5 million library renovation. Strongly approved.',
+        },
+        {
+            id: 9,
+            name: 'Faculty Senate Representatives 2023',
+            type: 'representative',
+            year: 2023,
+            date: 'August 12, 2023',
+            totalVotes: 1645,
+            status: 'completed',
+            candidates: [
+                { name: 'Quinn Peterson', votes: 756, percentage: 45.9 },
+                { name: 'Rachel Green', votes: 567, percentage: 34.5 },
+                { name: 'Steven King', votes: 322, percentage: 19.6 },
+            ],
+            turnout: 33,
+            description: 'Selection of faculty representatives to governing board.',
+        },
+        {
+            id: 10,
+            name: 'University President 2022',
+            type: 'presidential',
+            year: 2022,
+            date: 'December 5, 2022',
+            totalVotes: 2876,
+            status: 'completed',
+            candidates: [
+                { name: 'Tanya Moore', votes: 1289, percentage: 44.8 },
+                { name: 'Uma Singh', votes: 1087, percentage: 37.8 },
+                { name: 'Vincent Adams', votes: 500, percentage: 17.4 },
+            ],
+            turnout: 58,
+            description: 'Historic three-way race with strong voter participation.',
+        },
+        {
+            id: 11,
+            name: 'Student Government 2022',
+            type: 'council',
+            year: 2022,
+            date: 'October 20, 2022',
+            totalVotes: 2145,
+            status: 'completed',
+            candidates: [
+                { name: 'Walter Blake', votes: 967, percentage: 45.1 },
+                { name: 'Xenia Carter', votes: 712, percentage: 33.2 },
+                { name: 'Yuki Tanaka', votes: 466, percentage: 21.7 },
+            ],
+            turnout: 43,
+            description: 'Council elections with diverse candidate pool.',
+        },
+        {
+            id: 12,
+            name: 'Sustainability Initiative 2022',
+            type: 'referendum',
+            year: 2022,
+            date: 'September 15, 2022',
+            totalVotes: 1876,
+            status: 'completed',
+            candidates: [
+                { name: 'Adopt Initiative', votes: 1314, percentage: 69.9 },
+                { name: 'Reject Initiative', votes: 562, percentage: 30.1 },
+            ],
+            turnout: 38,
+            description: 'Vote on comprehensive campus sustainability program.',
+        },
+        {
+            id: 13,
+            name: 'Academic Affairs 2021',
+            type: 'representative',
+            year: 2021,
+            date: 'November 18, 2021',
+            totalVotes: 1654,
+            status: 'completed',
+            candidates: [
+                { name: 'Zoe Martinez', votes: 745, percentage: 45.0 },
+                { name: 'Aaron Foster', votes: 562, percentage: 34.0 },
+                { name: 'Bailey Russell', votes: 347, percentage: 21.0 },
+            ],
+            turnout: 33,
+            description: 'Academic affairs committee representative election.',
+        },
+        {
+            id: 14,
+            name: 'Presidential Election 2021',
+            type: 'presidential',
+            year: 2021,
+            date: 'December 8, 2021',
+            totalVotes: 2945,
+            status: 'completed',
+            candidates: [
+                { name: 'Cameron Hill', votes: 1412, percentage: 47.9 },
+                { name: 'Dana Holmes', votes: 1089, percentage: 36.9 },
+                { name: 'Evan Wright', votes: 444, percentage: 15.1 },
+            ],
+            turnout: 59,
+            description: 'Presidential election during challenging times.',
+        },
+        {
+            id: 15,
+            name: 'Special Activities Fund 2021',
+            type: 'referendum',
+            year: 2021,
+            date: 'October 10, 2021',
+            totalVotes: 1734,
+            status: 'completed',
+            candidates: [
+                { name: 'Increase Funding', votes: 1227, percentage: 70.8 },
+                { name: 'Maintain Current', votes: 507, percentage: 29.2 },
+            ],
+            turnout: 35,
+            description: 'Referendum to increase special activities funding.',
+        },
+    ];
+
+    // State Management
+    const state = {
+        searchQuery: '',
+        filterType: '',
+        filterYear: '',
+        expandedResults: new Set(),
+        filteredElections: [...ELECTIONS],
+    };
+
+    // DOM Elements Cache
+    const elements = {
+        searchInput: document.getElementById('search-results'),
+        filterTypeSelect: document.getElementById('filter-type'),
+        filterYearSelect: document.getElementById('filter-year'),
+        resultsList: document.getElementById('results-list'),
+        noResults: document.getElementById('no-results'),
+        totalElections: document.getElementById('total-elections'),
+        totalParticipants: document.getElementById('total-participants'),
+        avgTurnout: document.getElementById('avg-turnout'),
+        recentElection: document.getElementById('recent-election'),
+    };
+
+    // ============================================================================
+    // UTILITY FUNCTIONS
+    // ============================================================================
+
+    function debounce(func, delay) {
+        let timeoutId;
+        return function(...args) {
+            clearTimeout(timeoutId);
+            timeoutId = setTimeout(() => func(...args), delay);
+        };
+    }
+
+    // ============================================================================
+    // FILTERING & SEARCHING
+    // ============================================================================
+
+    function filterElections() {
+        const query = state.searchQuery.toLowerCase();
+
+        state.filteredElections = ELECTIONS.filter(election => {
+            const matchesSearch = query === '' || 
+                                election.name.toLowerCase().includes(query);
+            const matchesType = state.filterType === '' || 
+                               election.type === state.filterType;
+            const matchesYear = state.filterYear === '' || 
+                               election.year.toString() === state.filterYear;
+            return matchesSearch && matchesType && matchesYear;
+        });
+
+        renderElections();
+        updateStatistics();
+    }
+
+    function updateStatistics() {
+        const total = ELECTIONS.length;
+        const totalVotes = ELECTIONS.reduce((sum, e) => sum + e.totalVotes, 0);
+        const avgTurnout = Math.round(ELECTIONS.reduce((sum, e) => sum + e.turnout, 0) / total);
+        const recent = ELECTIONS[0].year;
+
+        elements.totalElections.textContent = total;
+        elements.totalParticipants.textContent = totalVotes.toLocaleString();
+        elements.avgTurnout.textContent = avgTurnout + '%';
+        elements.recentElection.textContent = recent;
+    }
+
+    // ============================================================================
+    // RENDERING
+    // ============================================================================
+
+    function renderElections() {
+        elements.resultsList.innerHTML = '';
+        state.expandedResults.clear();
+
+        if (state.filteredElections.length === 0) {
+            elements.resultsList.style.display = 'none';
+            elements.noResults.classList.remove('hidden');
+            return;
+        }
+
+        elements.resultsList.style.display = '';
+        elements.noResults.classList.add('hidden');
+
+        state.filteredElections.forEach((election, index) => {
+            const li = createResultElement(election);
+            li.style.animation = `fadeIn 0.6s ease ${index * 0.05}s both`;
+            elements.resultsList.appendChild(li);
+        });
+
+        attachResultListeners();
+        animateBars();
+    }
+
+    function createResultElement(election) {
+        const li = document.createElement('li');
+        li.className = 'result-card';
+        li.dataset.id = election.id;
+
+        const candidatesHtml = election.candidates.map((c, idx) => {
+            let rankClass = '';
+            if (idx === 0) rankClass = 'gold';
+            else if (idx === 1) rankClass = 'silver';
+            else if (idx === 2) rankClass = 'bronze';
+
+            return `
+                <div class="candidate-item">
+                    <div class="candidate-rank ${rankClass}">${idx + 1}</div>
+                    <div class="candidate-info">
+                        <div class="candidate-name">${escapeHtml(c.name)}</div>
+                        <div class="candidate-votes">${c.votes.toLocaleString()} votes (${c.percentage}%)</div>
+                    </div>
+                    <div class="candidate-bar">
+                        <div class="candidate-bar-fill" style="width: 0%"></div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        li.innerHTML = `
+            <div class="result-header">
+                <div class="result-title-section">
+                    <h3 class="result-title">${escapeHtml(election.name)}</h3>
+                    <div class="result-meta">
+                        <div class="result-meta-item">📅 ${election.date}</div>
+                        <div class="result-meta-item">🗳️ ${election.totalVotes.toLocaleString()} votes</div>
+                        <div class="result-meta-item">📊 ${election.turnout}% turnout</div>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 1rem; align-items: center;">
+                    <span class="result-status ${election.status}">${election.status.charAt(0).toUpperCase() + election.status.slice(1)}</span>
+                    <button class="result-expand-btn" aria-label="Expand result">▼</button>
+                </div>
+            </div>
+            <div class="result-details">
+                <div class="candidates-list">
+                    <div class="candidates-title">Results</div>
+                    ${candidatesHtml}
+                </div>
+                <div class="result-summary">
+                    <div class="summary-stat">
+                        <span>Total Votes:</span>
+                        <strong>${election.totalVotes.toLocaleString()}</strong>
+                    </div>
+                    <div class="summary-stat">
+                        <span>Voter Turnout:</span>
+                        <strong>${election.turnout}%</strong>
+                    </div>
+                    <div class="summary-stat">
+                        <span>Election Type:</span>
+                        <strong>${election.type.charAt(0).toUpperCase() + election.type.slice(1)}</strong>
+                    </div>
+                    <div class="summary-stat">
+                        <span>Description:</span>
+                    </div>
+                </div>
+                <p style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 0.75rem;">
+                    ${escapeHtml(election.description)}
+                </p>
+            </div>
+        `;
+
+        return li;
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function animateBars() {
+        setTimeout(() => {
+            const bars = document.querySelectorAll('.candidate-bar-fill');
+            bars.forEach(bar => {
+                const width = bar.style.width;
+                bar.style.width = '0%';
+                setTimeout(() => {
+                    bar.style.width = width;
+                }, 10);
+            });
+        }, 100);
+    }
+
+    // ============================================================================
+    // EVENT HANDLERS
+    // ============================================================================
+
+    function handleSearch(event) {
+        state.searchQuery = event.target.value;
+        filterElections();
+    }
+
+    function handleFilterType(event) {
+        state.filterType = event.target.value;
+        filterElections();
+    }
+
+    function handleFilterYear(event) {
+        state.filterYear = event.target.value;
+        filterElections();
+    }
+
+    function attachResultListeners() {
+        const results = document.querySelectorAll('.result-card');
+        results.forEach(result => {
+            result.addEventListener('click', () => toggleResult(result));
+            result.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    toggleResult(result);
+                }
+            });
+        });
+    }
+
+    function toggleResult(result) {
+        const id = result.dataset.id;
+        if (state.expandedResults.has(id)) {
+            state.expandedResults.delete(id);
+            result.classList.remove('expanded');
+        } else {
+            state.expandedResults.add(id);
+            result.classList.add('expanded');
+            animateBars();
+        }
+    }
+
+    // ============================================================================
+    // INITIALIZATION
+    // ============================================================================
+
+    function initializeHistoricalResults() {
+        elements.searchInput.addEventListener('input', debounce(handleSearch, CONFIG.debounceDelay));
+        elements.filterTypeSelect.addEventListener('change', handleFilterType);
+        elements.filterYearSelect.addEventListener('change', handleFilterYear);
+
+        renderElections();
+        updateStatistics();
+        console.log('✓ Historical Results page initialized successfully');
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initializeHistoricalResults);
+    } else {
+        initializeHistoricalResults();
+    }
+</script>
+
+{% endblock %}

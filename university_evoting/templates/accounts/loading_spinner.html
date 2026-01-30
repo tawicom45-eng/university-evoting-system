@@ -1,0 +1,815 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Loading - University eVoting System{% endblock %}
+
+{% block hero %}
+<style>
+    * {
+        --primary: #0f172a;
+        --accent: #10b981;
+        --secondary: #0891b2;
+        --error: #ef4444;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --info: #3b82f6;
+        --text-primary: #1e293b;
+        --text-secondary: #64748b;
+        --light-bg: #f8fafc;
+        --border: #e2e8f0;
+        --white: #ffffff;
+    }
+
+    .loading-container {
+        width: 100%;
+        min-height: 80vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    }
+
+    .loading-content {
+        text-align: center;
+        max-width: 600px;
+        animation: fadeIn 0.6s ease;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes spin {
+        from {
+            transform: rotate(0deg);
+        }
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    @keyframes pulse {
+        0%, 100% {
+            opacity: 1;
+        }
+        50% {
+            opacity: 0.5;
+        }
+    }
+
+    @keyframes bounce {
+        0%, 100% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(-20px);
+        }
+    }
+
+    @keyframes scaleUp {
+        0% {
+            transform: scale(0);
+        }
+        50% {
+            transform: scale(1.1);
+        }
+        100% {
+            transform: scale(1);
+        }
+    }
+
+    /* Primary Spinner */
+    .spinner {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 2rem;
+        position: relative;
+    }
+
+    .spinner-circle {
+        width: 100%;
+        height: 100%;
+        border: 4px solid var(--border);
+        border-top-color: var(--accent);
+        border-right-color: var(--secondary);
+        border-bottom-color: var(--accent);
+        border-left-color: var(--secondary);
+        border-radius: 50%;
+        animation: spin 1.5s linear infinite;
+    }
+
+    /* Dots Spinner */
+    .dots-spinner {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+        margin-bottom: 2rem;
+    }
+
+    .dot {
+        width: 12px;
+        height: 12px;
+        background: var(--accent);
+        border-radius: 50%;
+        animation: bounce 1.4s infinite;
+    }
+
+    .dot:nth-child(1) {
+        animation-delay: 0s;
+    }
+
+    .dot:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+
+    .dot:nth-child(3) {
+        animation-delay: 0.4s;
+    }
+
+    /* Loading Text */
+    .loading-title {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 1rem;
+        letter-spacing: -0.5px;
+    }
+
+    .loading-subtitle {
+        font-size: 1rem;
+        color: var(--text-secondary);
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .loading-message {
+        font-size: 0.95rem;
+        color: var(--text-secondary);
+        margin-bottom: 2rem;
+        line-height: 1.6;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 0.5rem 1rem;
+        background: var(--light-bg);
+        border-radius: 24px;
+        border: 1px solid var(--border);
+        color: var(--accent);
+        font-weight: 600;
+        font-size: 0.85rem;
+        margin-bottom: 1.5rem;
+        animation: scaleUp 0.6s ease;
+    }
+
+    /* Progress Bar */
+    .progress-container {
+        width: 100%;
+        height: 6px;
+        background: var(--border);
+        border-radius: 3px;
+        overflow: hidden;
+        margin: 2rem 0;
+    }
+
+    .progress-bar {
+        height: 100%;
+        background: linear-gradient(90deg, var(--accent), var(--secondary));
+        border-radius: 3px;
+        animation: indeterminate 2s infinite;
+    }
+
+    @keyframes indeterminate {
+        0% {
+            transform: translateX(-100%);
+            width: 30%;
+        }
+        50% {
+            width: 60%;
+        }
+        100% {
+            transform: translateX(400%);
+            width: 30%;
+        }
+    }
+
+    /* Status Steps */
+    .status-steps {
+        text-align: left;
+        background: var(--white);
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin: 2rem 0;
+        border: 1px solid var(--border);
+    }
+
+    .status-step {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .status-step:last-child {
+        margin-bottom: 0;
+    }
+
+    .step-icon {
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        flex-shrink: 0;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--white);
+        margin-top: 2px;
+    }
+
+    .step-icon.pending {
+        background: var(--border);
+        color: var(--text-secondary);
+    }
+
+    .step-icon.active {
+        background: var(--accent);
+        animation: pulse 1.5s infinite;
+    }
+
+    .step-icon.completed {
+        background: var(--success);
+    }
+
+    .step-content h4 {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--primary);
+        margin: 0 0 0.25rem 0;
+    }
+
+    .step-content p {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        margin: 0;
+    }
+
+    /* Quick Links */
+    .quick-links-section {
+        margin-top: 2.5rem;
+        padding-top: 2rem;
+        border-top: 1px solid var(--border);
+    }
+
+    .quick-links-title {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 1rem;
+    }
+
+    .quick-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        justify-content: center;
+    }
+
+    .quick-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.25rem;
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--text-primary);
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .quick-link:hover {
+        border-color: var(--accent);
+        background: var(--light-bg);
+        color: var(--accent);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.1);
+    }
+
+    .quick-link i {
+        font-size: 1rem;
+    }
+
+    /* Timeout Message */
+    .timeout-message {
+        display: none;
+        background: #fef3c7;
+        border: 1px solid #fcd34d;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-top: 2rem;
+        color: #92400e;
+        font-size: 0.9rem;
+        animation: fadeIn 0.6s ease;
+    }
+
+    .timeout-message.show {
+        display: block;
+    }
+
+    .timeout-message i {
+        margin-right: 0.5rem;
+    }
+
+    /* Error State */
+    .error-state {
+        display: none;
+        text-align: center;
+    }
+
+    .error-state.show {
+        display: block;
+    }
+
+    .error-icon {
+        font-size: 4rem;
+        color: var(--error);
+        margin-bottom: 1rem;
+        animation: fadeIn 0.6s ease;
+    }
+
+    .error-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--error);
+        margin-bottom: 0.5rem;
+    }
+
+    .error-message {
+        color: var(--text-secondary);
+        margin-bottom: 1.5rem;
+    }
+
+    .error-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .error-btn {
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        border: none;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .error-btn-primary {
+        background: var(--accent);
+        color: var(--white);
+    }
+
+    .error-btn-primary:hover {
+        background: #059669;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .error-btn-secondary {
+        background: var(--border);
+        color: var(--primary);
+    }
+
+    .error-btn-secondary:hover {
+        background: #cbd5e1;
+        transform: translateY(-2px);
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+        .loading-container {
+            min-height: 60vh;
+            padding: 1.5rem;
+        }
+
+        .loading-title {
+            font-size: 1.5rem;
+        }
+
+        .quick-links {
+            flex-direction: column;
+        }
+
+        .quick-link {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+        }
+    }
+
+    /* Accessibility */
+    @media (prefers-reduced-motion: reduce) {
+        * {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+</style>
+
+<div class="loading-container">
+    <div class="loading-content">
+        <!-- Status Badge -->
+        <div class="status-badge" id="statusBadge">
+            <i class="fas fa-circle-notch"></i> Processing
+        </div>
+
+        <!-- Spinner Animation -->
+        <div class="spinner" id="primarySpinner">
+            <div class="spinner-circle"></div>
+        </div>
+
+        <!-- Loading Text -->
+        <h1 class="loading-title" id="loadingTitle">Loading...</h1>
+        <div class="loading-subtitle" id="loadingSubtitle">
+            <i class="fas fa-hourglass-half"></i> Please wait
+        </div>
+        <p class="loading-message" id="loadingMessage">
+            We're preparing your content. This usually takes a few seconds.
+        </p>
+
+        <!-- Progress Bar -->
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <!-- Status Steps -->
+        <div class="status-steps" id="statusSteps">
+            <div class="status-step">
+                <div class="step-icon active" id="step1">✓</div>
+                <div class="step-content">
+                    <h4>Initializing</h4>
+                    <p>Setting up your session</p>
+                </div>
+            </div>
+            <div class="status-step">
+                <div class="step-icon pending" id="step2">2</div>
+                <div class="step-content">
+                    <h4>Loading Data</h4>
+                    <p>Fetching elections and results</p>
+                </div>
+            </div>
+            <div class="status-step">
+                <div class="step-icon pending" id="step3">3</div>
+                <div class="step-content">
+                    <h4>Finalizing</h4>
+                    <p>Redirecting to your destination</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Timeout Warning -->
+        <div class="timeout-message" id="timeoutMessage">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span>This is taking longer than expected. <a href="javascript:location.reload()" style="text-decoration: underline; font-weight: 600;">Retry</a> or check your connection.</span>
+        </div>
+
+        <!-- Error State -->
+        <div class="error-state" id="errorState">
+            <div class="error-icon">
+                <i class="fas fa-exclamation-circle"></i>
+            </div>
+            <h2 class="error-title" id="errorTitle">Loading Failed</h2>
+            <p class="error-message" id="errorMessage">
+                Something went wrong while loading your content. Please try again.
+            </p>
+            <div class="error-actions">
+                <button class="error-btn error-btn-primary" onclick="window.location.reload()">
+                    <i class="fas fa-redo"></i> Retry
+                </button>
+                <a href="{% url 'dashboard' %}" class="error-btn error-btn-secondary">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+            </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="quick-links-section">
+            <div class="quick-links-title">Quick Navigation</div>
+            <div class="quick-links">
+                <a href="{% url 'dashboard' %}" class="quick-link" title="Return to dashboard">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+                <a href="{% url 'election-list' %}" class="quick-link" title="View all elections">
+                    <i class="fas fa-list"></i> Elections
+                </a>
+                <a href="{% url 'live-results' %}" class="quick-link" title="View live results">
+                    <i class="fas fa-chart-bar"></i> Live Results
+                </a>
+                <a href="{% url 'help-center' %}" class="quick-link" title="Get help">
+                    <i class="fas fa-question-circle"></i> Help
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    /**
+     * Loading Spinner Page Controller
+     * Handles loading states, timeouts, and error management
+     */
+    class LoadingSpinner {
+        constructor() {
+            this.config = {
+                defaultTimeout: 15000, // 15 seconds
+                warningTimeout: 10000, // 10 seconds
+                stepDuration: 3000, // 3 seconds per step
+                redirectDelay: 500, // 500ms delay before redirect
+            };
+
+            this.state = {
+                isLoading: true,
+                hasError: false,
+                currentStep: 1,
+                startTime: Date.now(),
+                timeoutId: null,
+                warningTimeoutId: null,
+            };
+
+            this.elements = {
+                primarySpinner: document.getElementById('primarySpinner'),
+                statusBadge: document.getElementById('statusBadge'),
+                loadingTitle: document.getElementById('loadingTitle'),
+                loadingSubtitle: document.getElementById('loadingSubtitle'),
+                loadingMessage: document.getElementById('loadingMessage'),
+                progressBar: document.getElementById('progressBar'),
+                statusSteps: document.getElementById('statusSteps'),
+                timeoutMessage: document.getElementById('timeoutMessage'),
+                errorState: document.getElementById('errorState'),
+            };
+
+            this.messages = {
+                steps: [
+                    { title: 'Initializing', message: 'Setting up your session...' },
+                    { title: 'Loading Data', message: 'Fetching elections and results...' },
+                    { title: 'Finalizing', message: 'Preparing to redirect...' },
+                    { title: 'Complete', message: 'Redirecting now...' },
+                ],
+            };
+
+            this.init();
+        }
+
+        /**
+         * Initialize the loading spinner
+         */
+        init() {
+            this.setupTimeouts();
+            this.startStepAnimation();
+            this.setupExitAnimation();
+        }
+
+        /**
+         * Setup timeout handlers
+         */
+        setupTimeouts() {
+            // Show warning after 10 seconds
+            this.state.warningTimeoutId = setTimeout(() => {
+                this.showTimeoutWarning();
+            }, this.config.warningTimeout);
+
+            // Force redirect or error after 15 seconds
+            this.state.timeoutId = setTimeout(() => {
+                this.handleTimeout();
+            }, this.config.defaultTimeout);
+        }
+
+        /**
+         * Start step-by-step animation
+         */
+        startStepAnimation() {
+            let step = 1;
+            const animateStep = () => {
+                if (step <= 3 && !this.state.hasError) {
+                    this.updateStep(step);
+                    step++;
+                    setTimeout(animateStep, this.config.stepDuration);
+                }
+            };
+
+            animateStep();
+        }
+
+        /**
+         * Update current step
+         */
+        updateStep(stepNumber) {
+            const stepEl = document.getElementById(`step${stepNumber}`);
+            if (!stepEl) return;
+
+            // Update previous step to completed
+            if (stepNumber > 1) {
+                const prevStep = document.getElementById(`step${stepNumber - 1}`);
+                if (prevStep) {
+                    prevStep.className = 'step-icon completed';
+                    prevStep.textContent = '✓';
+                }
+            }
+
+            // Activate current step
+            stepEl.className = 'step-icon active';
+            stepEl.textContent = stepNumber;
+
+            // Update text
+            const message = this.messages.steps[stepNumber - 1];
+            if (message) {
+                this.elements.loadingTitle.textContent = message.title;
+                this.elements.loadingMessage.textContent = message.message;
+            }
+
+            this.state.currentStep = stepNumber;
+        }
+
+        /**
+         * Show timeout warning
+         */
+        showTimeoutWarning() {
+            if (this.elements.timeoutMessage) {
+                this.elements.timeoutMessage.classList.add('show');
+            }
+        }
+
+        /**
+         * Handle timeout (redirect or show error)
+         */
+        handleTimeout() {
+            clearTimeout(this.state.timeoutId);
+            clearTimeout(this.state.warningTimeoutId);
+
+            // Try to redirect to dashboard if available
+            const redirectUrl = '/accounts/profile/';
+            if (redirectUrl && redirectUrl !== '') {
+                this.redirectWithFade(redirectUrl);
+            } else {
+                this.showError(
+                    'Loading Timeout',
+                    'The page took too long to load. Please try again.',
+                    'timeout'
+                );
+            }
+        }
+
+        /**
+         * Show error state
+         */
+        showError(title, message, type = 'error') {
+            this.state.hasError = true;
+            clearTimeout(this.state.timeoutId);
+            clearTimeout(this.state.warningTimeoutId);
+
+            // Hide loading elements
+            if (this.elements.primarySpinner) {
+                this.elements.primarySpinner.style.display = 'none';
+            }
+            if (this.elements.statusSteps) {
+                this.elements.statusSteps.style.display = 'none';
+            }
+            if (this.elements.timeoutMessage) {
+                this.elements.timeoutMessage.classList.remove('show');
+            }
+
+            // Show error state
+            if (this.elements.errorState) {
+                document.getElementById('errorTitle').textContent = title;
+                document.getElementById('errorMessage').textContent = message;
+                this.elements.errorState.classList.add('show');
+            }
+
+            console.error(`Loading Error [${type}]:`, title, message);
+        }
+
+        /**
+         * Redirect with fade animation
+         */
+        redirectWithFade(url) {
+            const container = document.querySelector('.loading-container');
+            if (container) {
+                container.style.opacity = '0';
+                container.style.transition = 'opacity 0.5s ease';
+            }
+
+            setTimeout(() => {
+                window.location.href = url;
+            }, this.config.redirectDelay);
+        }
+
+        /**
+         * Setup exit animation when page is about to unload
+         */
+        setupExitAnimation() {
+            window.addEventListener('beforeunload', () => {
+                const container = document.querySelector('.loading-container');
+                if (container && this.state.isLoading) {
+                    container.style.opacity = '0';
+                }
+            });
+        }
+
+        /**
+         * Get loading duration in seconds
+         */
+        getLoadingDuration() {
+            return Math.round((Date.now() - this.state.startTime) / 1000);
+        }
+
+        /**
+         * Log loading metrics
+         */
+        logMetrics() {
+            console.log(
+                `%cLoading Complete%c\nDuration: ${this.getLoadingDuration()}s\nSteps: ${this.state.currentStep}`,
+                'color: #10b981; font-weight: bold; font-size: 1.2em;',
+                'color: #64748b; font-size: 0.9em;'
+            );
+        }
+    }
+
+    /**
+     * Initialize loading spinner on page load
+     */
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+            new LoadingSpinner();
+        });
+    } else {
+        new LoadingSpinner();
+    }
+
+    /**
+     * Optional: Handle specific loading scenarios
+     * Customize the redirectUrl based on query parameters if needed
+     */
+    function getRedirectUrl() {
+        const params = new URLSearchParams(window.location.search);
+        const redirect = params.get('redirect');
+
+        // Whitelist of allowed redirect URLs
+        const allowedUrls = {
+            'dashboard': '/accounts/profile/',
+            'elections': '{% url "election-list" %}',
+            'results': '{% url "live-results" %}',
+            'voting': '{% url "voting" %}',
+        };
+
+        return redirect && allowedUrls[redirect] ? allowedUrls[redirect] : allowedUrls['dashboard'];
+    }
+
+    /**
+     * Detect connection issues
+     */
+    window.addEventListener('offline', () => {
+        const spinner = document.querySelector('.loading-spinner-instance');
+        if (spinner && spinner.showError) {
+            spinner.showError(
+                'Connection Lost',
+                'Check your internet connection and try again.',
+                'offline'
+            );
+        }
+    });
+
+    window.addEventListener('online', () => {
+        if (document.readyState === 'loading') {
+            console.log('Connection restored. Continuing...');
+        }
+    });
+</script>
+
+{% endblock %}

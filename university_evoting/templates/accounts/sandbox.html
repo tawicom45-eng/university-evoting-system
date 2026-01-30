@@ -1,0 +1,89 @@
+{% extends 'accounts/univote_base_modern.html' %}
+{% load static %}
+
+{% block title %}Sandbox - University eVoting{% endblock %}
+
+{% block extra_css %}
+<style>
+:root { --primary:#0ea34a; --accent:#009d4d; --bg:#f5f7fa; --text:#0f172a; --muted:#64748b; --border:#e2e8f0; --shadow:0 10px 24px rgba(0,0,0,0.08); }
+body { background:var(--bg); color:var(--text); font-family:'Segoe UI',Tahoma,sans-serif; }
+.wrap { max-width:1000px; margin:0 auto; padding:28px 18px 40px; }
+.hero { background:#fff; border:1px solid var(--border); border-radius:14px; padding:22px; box-shadow:var(--shadow); margin-bottom:16px; }
+.hero h1 { margin:0 0 6px; }
+.hero p { margin:0; color:var(--muted); }
+.card { background:#fff; border:1px solid var(--border); border-radius:14px; box-shadow:var(--shadow); padding:16px; margin-bottom:12px; }
+.field { margin-bottom:10px; display:flex; flex-direction:column; gap:6px; }
+.input, .select, textarea { padding:10px; border:1px solid var(--border); border-radius:10px; font-family:inherit; }
+.btn { border:none; border-radius:10px; padding:10px 12px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:8px; }
+.btn-primary { background: linear-gradient(135deg, var(--primary), var(--accent)); color:#fff; }
+.btn-secondary { background:#e2e8f0; color:var(--text); }
+.log { background:#0f172a; color:#e5e7eb; border-radius:12px; padding:12px; min-height:180px; font-family:monospace; overflow:auto; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="wrap" data-page="sandbox">
+  <div class="hero">
+    <h1>API Sandbox</h1>
+    <p>Test endpoints, generate mock elections, and seed test data.</p>
+  </div>
+
+  <div class="card">
+    <div class="field">
+      <label>Endpoint URL</label>
+      <input id="endpoint" class="input" value="/api/accounts/sandbox/test-endpoint/">
+    </div>
+    <div class="field">
+      <label>Payload (JSON)</label>
+      <textarea id="payload" rows="4">{}</textarea>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn btn-primary" id="sendBtn"><i class="fas fa-paper-plane"></i> Send</button>
+      <button class="btn btn-secondary" id="genElectionBtn"><i class="fas fa-bolt"></i> Generate Election</button>
+      <button class="btn btn-secondary" id="genDataBtn"><i class="fas fa-database"></i> Generate Test Data</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0;">Response</h3>
+    <div class="log" id="logBox">No requests yet.</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+class SandboxPage {
+  constructor() {
+    this.csrf = this.getCsrf();
+    this.logBox = document.getElementById('logBox');
+    document.getElementById('sendBtn').onclick = () => this.callCustom();
+    document.getElementById('genElectionBtn').onclick = () => this.call('/api/accounts/sandbox/generate-election/');
+    document.getElementById('genDataBtn').onclick = () => this.call('/api/accounts/sandbox/generate-test-data/');
+  }
+  getCsrf() { return (document.cookie.split(';').find(c=>c.trim().startsWith('csrftoken='))||'').split('=')[1]||''; }
+  payload() {
+    try { return JSON.parse(document.getElementById('payload').value || '{}'); }
+    catch(e) { this.log('Invalid JSON payload'); return {}; }
+  }
+  async callCustom() { await this.call(document.getElementById('endpoint').value); }
+  async call(url) {
+    this.log(`POST ${url}`);
+    try {
+      const res = await fetch(url, {
+        method:'POST',
+        headers:{'Content-Type':'application/json','X-CSRFToken':this.csrf},
+        credentials:'same-origin',
+        body: JSON.stringify(this.payload())
+      });
+      const data = await res.json().catch(()=>({}));
+      this.log(JSON.stringify({status: res.status, body: data}, null, 2));
+    } catch(e) {
+      this.log(`Error: ${e.message}`);
+    }
+  }
+  log(msg) { this.logBox.textContent = msg; }
+}
+document.addEventListener('DOMContentLoaded', ()=> new SandboxPage());
+</script>
+{% endblock %}

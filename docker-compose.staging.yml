@@ -1,0 +1,187 @@
+version: '3.9'
+
+services:
+  # PostgreSQL Database
+  db:
+    image: postgres:15-alpine
+    container_name: evoting_postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-evoting_db}
+      POSTGRES_USER: ${POSTGRES_USER:-evoting}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-secure_password_change_me}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=en_US.UTF-8"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+    networks:
+      - evoting_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-evoting}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # Redis Cache & Message Broker
+  redis:
+    image: redis:7-alpine
+    container_name: evoting_redis
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:-redis_password_change_me}
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6380:6379"
+    networks:
+      - evoting_network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # Django Application
+  web:
+    build:
+      context: ./university_evoting
+      dockerfile: Dockerfile
+    container_name: evoting_web
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py collectstatic --noinput --clear &&
+             gunicorn evoting_system.wsgi:application --bind 0.0.0.0:8000 --workers 4 --timeout 120"
+    environment:
+      DEBUG: "False"
+      ALLOWED_HOSTS: "${ALLOWED_HOSTS:-localhost,127.0.0.1}"
+      SECRET_KEY: "${SECRET_KEY:-change-me-in-production}"
+      
+      # Database
+      POSTGRES_DB: "${POSTGRES_DB:-evoting}"
+      POSTGRES_USER: "${POSTGRES_USER:-evoting}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-secure_password_change_me}"
+      POSTGRES_HOST: "db"
+      POSTGRES_PORT: "5432"
+      
+      # Redis
+      REDIS_URL: "redis://:${REDIS_PASSWORD:-redis_password_change_me}@redis:6379/0"
+      
+      # Email
+      EMAIL_HOST: "${EMAIL_HOST:-smtp.gmail.com}"
+      EMAIL_PORT: "${EMAIL_PORT:-587}"
+      EMAIL_HOST_USER: "${EMAIL_HOST_USER:-noreply@university.edu}"
+      EMAIL_HOST_PASSWORD: "${EMAIL_HOST_PASSWORD:-default_password}"
+      EMAIL_USE_TLS: "True"
+      DEFAULT_FROM_EMAIL: "${DEFAULT_FROM_EMAIL:-noreply@university.edu}"
+      
+      # Security
+      SECURE_SSL_REDIRECT: "${SECURE_SSL_REDIRECT:-False}"
+      SESSION_COOKIE_SECURE: "${SESSION_COOKIE_SECURE:-False}"
+      CSRF_COOKIE_SECURE: "${CSRF_COOKIE_SECURE:-False}"
+      SECURE_HSTS_SECONDS: "${SECURE_HSTS_SECONDS:-0}"
+      SECURE_HSTS_INCLUDE_SUBDOMAINS: "${SECURE_HSTS_INCLUDE_SUBDOMAINS:-False}"
+      
+      # Site Configuration
+      SITE_URL: "${SITE_URL:-https://evoting.university.edu}"
+      ORGANIZATION_NAME: "University Elections"
+      
+      # Celery
+      CELERY_BROKER_URL: "redis://:${REDIS_PASSWORD:-redis_password_change_me}@redis:6379/0"
+      CELERY_RESULT_BACKEND: "redis://:${REDIS_PASSWORD:-redis_password_change_me}@redis:6379/1"
+    
+    volumes:
+      - ./university_evoting:/app
+      - static_volume:/app/staticfiles
+      - media_volume:/app/media
+    ports:
+      - "8000:8000"
+    networks:
+      - evoting_network
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Celery Worker for Async Tasks
+  celery_worker:
+    build:
+      context: ./university_evoting
+      dockerfile: Dockerfile
+    container_name: evoting_celery
+    command: celery -A evoting_system worker -l info --concurrency=4
+    environment:
+      DEBUG: "False"
+      POSTGRES_DB: "${POSTGRES_DB:-evoting_db}"
+      POSTGRES_USER: "${POSTGRES_USER:-evoting}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-secure_password_change_me}"
+      POSTGRES_HOST: "db"
+      POSTGRES_PORT: "5432"
+      REDIS_URL: "redis://:${REDIS_PASSWORD:-redis_password_change_me}@redis:6379/0"
+      CELERY_BROKER_URL: "redis://:${REDIS_PASSWORD:-redis_password_change_me}@redis:6379/0"
+      CELERY_RESULT_BACKEND: "redis://:${REDIS_PASSWORD:-redis_password_change_me}@redis:6379/1"
+    volumes:
+      - ./university_evoting:/app
+    networks:
+      - evoting_network
+    depends_on:
+      - db
+      - redis
+    restart: unless-stopped
+
+  # Celery Beat for Scheduled Tasks
+  celery_beat:
+    build:
+      context: ./university_evoting
+      dockerfile: Dockerfile
+    container_name: evoting_celery_beat
+    command: celery -A evoting_system beat -l info --scheduler django_celery_beat.schedulers:DatabaseScheduler
+    environment:
+      DEBUG: "False"
+      POSTGRES_DB: "${POSTGRES_DB:-evoting_db}"
+      POSTGRES_USER: "${POSTGRES_USER:-evoting}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-secure_password_change_me}"
+      POSTGRES_HOST: "db"
+      POSTGRES_PORT: "5432"
+      REDIS_URL: "redis://:${REDIS_PASSWORD:-redis_password_change_me}@redis:6379/0"
+      CELERY_BROKER_URL: "redis://:${REDIS_PASSWORD:-redis_password_change_me}@redis:6379/0"
+      CELERY_RESULT_BACKEND: "redis://:${REDIS_PASSWORD:-redis_password_change_me}@redis:6379/1"
+    volumes:
+      - ./university_evoting:/app
+    networks:
+      - evoting_network
+    depends_on:
+      - db
+      - redis
+    restart: unless-stopped
+
+  # Nginx Reverse Proxy
+  nginx:
+    image: nginx:alpine
+    container_name: evoting_nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - static_volume:/app/staticfiles:ro
+      - media_volume:/app/media:ro
+    networks:
+      - evoting_network
+    depends_on:
+      - web
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  static_volume:
+    driver: local
+  media_volume:
+    driver: local
+
+networks:
+  evoting_network:
+    driver: bridge

@@ -1,0 +1,58 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<title>Submit Poster — University eVoting</title>
+	<link rel="stylesheet" href="/static/accounts/css/base.css" />
+	<style>
+		body{background:#f6f9f7;font-family:Inter,system-ui,Arial,Helvetica,sans-serif;color:#0f172a}
+		.container{max-width:980px;margin:40px auto;padding:24px;background:white;border-radius:12px;box-shadow:0 8px 30px rgba(2,6,23,.06)}
+		.form-input{width:100%;padding:10px;border:1px solid #e6eae6;border-radius:8px}
+		label{display:block;margin-bottom:6px;color:#065f46;font-weight:600}
+		.btn{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;text-decoration:none;font-weight:600}
+		.btn-primary{background:linear-gradient(90deg,#10b981,#059669);color:white;border:0}
+		.btn-outline{background:transparent;border:1px solid rgba(16,185,129,.12);color:#065f46}
+	</style>
+</head>
+<body>
+	<main>
+		<section class="poster-submit" data-page="posters-submit">
+			<div class="container">
+				<h2 style="color:#064e3b">Submit Your Campaign Poster</h2>
+				<p style="color:#374151">Create a visually appealing poster for your candidacy. Use high-resolution images for best results.</p>
+
+				<form method="post" enctype="multipart/form-data" id="posterForm">
+					{% csrf_token %}
+					<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:18px">
+						<div style="flex:1;min-width:260px">
+							<label>Title</label>
+							<input name="title" class="form-input" placeholder="Poster title" required />
+						</div>
+						<div style="flex:1;min-width:260px">
+							<label>Candidate Name</label>
+							<input name="candidate_name" class="form-input" placeholder="Your name" required />
+						</div>
+					</div>
+
+					<div style="margin-top:12px">
+						<label>Poster Image (PNG/JPG)</label>
+						<input type="file" name="photo" accept="image/*" required />
+					</div>
+
+					<div style="margin-top:12px">
+						<label>Description (optional)</label>
+						<textarea name="description" rows="4" class="form-input" placeholder="Short description"></textarea>
+					</div>
+
+					<div style="margin-top:18px;display:flex;gap:12px">
+						<button type="submit" class="btn btn-primary">Upload Poster</button>
+						<a href="/posters/" class="btn btn-outline">Cancel</a>
+					</div>
+				</form>
+			</div>
+		</section>
+	</main>
+</body>
+</html>

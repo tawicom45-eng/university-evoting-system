@@ -1,0 +1,1000 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Debate Schedule - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+
+    .content-wrapper {
+        animation: fadeIn 0.6s ease-out;
+    }
+
+    .breadcrumb-nav {
+        margin-bottom: 20px;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .breadcrumb-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #0891b2;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        padding: 8px 16px;
+        background: rgba(8, 145, 178, 0.1);
+        border-radius: 6px;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(8, 145, 178, 0.2);
+    }
+
+    .breadcrumb-link:hover {
+        background: rgba(8, 145, 178, 0.15);
+        border-color: #0891b2;
+        transform: translateX(-2px);
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 40px;
+        background: linear-gradient(135deg, rgba(8, 145, 178, 0.1) 0%, rgba(16, 185, 129, 0.1) 100%);
+        padding: 40px 30px;
+        border-radius: 16px;
+        border: 1px solid rgba(8, 145, 178, 0.2);
+    }
+
+    .page-title {
+        font-size: 40px;
+        font-weight: 800;
+        background: linear-gradient(135deg, #0891b2 0%, #10b981 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+    }
+
+    .page-subtitle {
+        font-size: 16px;
+        color: #64748b;
+        margin: 12px 0 0 0;
+        font-weight: 500;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 16px;
+        margin-bottom: 32px;
+        animation: slideUp 0.6s ease-out 0.1s both;
+    }
+
+    .stat-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 22px;
+        text-align: center;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #0891b2 0%, #10b981 100%);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 12px 24px rgba(8, 145, 178, 0.15);
+        border-color: #0891b2;
+    }
+
+    .stat-value {
+        font-size: 32px;
+        font-weight: 700;
+        color: #0891b2;
+        margin-bottom: 6px;
+    }
+
+    .stat-label {
+        font-size: 12px;
+        color: #64748b;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+    }
+
+    .search-filter-section {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 32px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .search-filter-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr;
+        gap: 14px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .form-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #0f172a;
+    }
+
+    .form-control {
+        padding: 10px 14px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 13px;
+        font-family: inherit;
+        transition: all 0.3s ease;
+        background: white;
+        color: #0f172a;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #0891b2;
+        box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.1);
+    }
+
+    .tabs-container {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 24px;
+        border-bottom: 2px solid #e2e8f0;
+        overflow-x: auto;
+    }
+
+    .tab-button {
+        padding: 12px 20px;
+        background: transparent;
+        border: none;
+        font-weight: 600;
+        font-size: 14px;
+        color: #64748b;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border-bottom: 3px solid transparent;
+        margin-bottom: -2px;
+        white-space: nowrap;
+    }
+
+    .tab-button.active {
+        color: #0891b2;
+        border-bottom-color: #0891b2;
+    }
+
+    .tab-button:hover {
+        color: #0f172a;
+    }
+
+    .debates-container {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 32px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .debate-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 18px;
+        padding: 20px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        margin-bottom: 16px;
+        transition: all 0.3s ease;
+    }
+
+    .debate-item:hover {
+        background: white;
+        border-color: #0891b2;
+        box-shadow: 0 4px 12px rgba(8, 145, 178, 0.1);
+    }
+
+    .debate-icon {
+        font-size: 32px;
+        color: #0891b2;
+        width: 50px;
+        height: 50px;
+        background: rgba(8, 145, 178, 0.1);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .debate-content {
+        flex: 1;
+    }
+
+    .debate-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0 0 6px 0;
+    }
+
+    .debate-meta {
+        font-size: 13px;
+        color: #64748b;
+        margin: 0;
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    .debate-meta-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .debate-meta-item i {
+        color: #0891b2;
+    }
+
+    .debate-candidates {
+        font-size: 12px;
+        color: #0f172a;
+        margin-top: 8px;
+        font-weight: 500;
+    }
+
+    .debate-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        white-space: nowrap;
+    }
+
+    .status-upcoming {
+        background: #dbeafe;
+        color: #0c4a6e;
+    }
+
+    .status-live {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .status-past {
+        background: #f3e8ff;
+        color: #6b21a8;
+    }
+
+    .btn {
+        padding: 10px 18px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        border: none;
+        font-family: inherit;
+    }
+
+    .btn i {
+        font-size: 13px;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #0891b2 0%, #10b981 100%);
+        color: white;
+        border: 1px solid #0891b2;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(8, 145, 178, 0.3);
+    }
+
+    .btn-secondary {
+        background: white;
+        color: #0891b2;
+        border: 1px solid #0891b2;
+    }
+
+    .btn-secondary:hover {
+        background: rgba(8, 145, 178, 0.05);
+    }
+
+    .btn-sm {
+        padding: 8px 12px;
+        font-size: 11px;
+    }
+
+    .no-data {
+        text-align: center;
+        padding: 60px 20px;
+        color: #64748b;
+    }
+
+    .no-data i {
+        font-size: 48px;
+        color: #cbd5e1;
+        margin-bottom: 16px;
+        display: block;
+    }
+
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        animation: fadeIn 0.3s ease;
+    }
+
+    .modal.show {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-content {
+        background: white;
+        border-radius: 12px;
+        padding: 32px;
+        max-width: 600px;
+        width: 90%;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        animation: slideUp 0.3s ease;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+
+    .modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 20px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .modal-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0;
+    }
+
+    .modal-close {
+        background: transparent;
+        border: none;
+        font-size: 20px;
+        color: #94a3b8;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .modal-close:hover {
+        color: #0f172a;
+    }
+
+    .modal-body {
+        margin-bottom: 24px;
+    }
+
+    .modal-detail {
+        margin-bottom: 16px;
+    }
+
+    .modal-detail-label {
+        font-size: 12px;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 4px;
+    }
+
+    .modal-detail-value {
+        font-size: 14px;
+        color: #0f172a;
+    }
+
+    .modal-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 16px 24px;
+        background: #10b981;
+        color: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        z-index: 10000;
+        animation: slideIn 0.3s ease;
+        font-weight: 600;
+        max-width: 400px;
+    }
+
+    .notification.error {
+        background: #ef4444;
+    }
+
+    .notification.info {
+        background: #0891b2;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateX(400px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @media (max-width: 1024px) {
+        .search-filter-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .page-title {
+            font-size: 28px;
+        }
+
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .debate-item {
+            flex-direction: column;
+        }
+
+        .debate-actions {
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        .modal-actions {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .page-title {
+            font-size: 24px;
+            gap: 8px;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .page-header {
+            padding: 24px 16px;
+        }
+
+        .debates-container,
+        .search-filter-section {
+            padding: 16px;
+        }
+
+        .debate-meta {
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .modal-content {
+            padding: 20px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block hero %}
+<div class="page-container" data-page="debate_schedule">
+    <div class="content-wrapper">
+        <!-- Breadcrumb Navigation -->
+        <div class="breadcrumb-nav">
+            <a href="/" class="breadcrumb-link">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+        </div>
+
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">
+                <i class="fas fa-comments"></i> Debate Schedule
+            </h1>
+            <p class="page-subtitle">Discover upcoming debates, forums, and candidate discussions</p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="totalDebates">0</div>
+                <div class="stat-label">Total Debates</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="upcomingDebates">0</div>
+                <div class="stat-label">Upcoming</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="pastDebates">0</div>
+                <div class="stat-label">Past</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="registeredDebates">0</div>
+                <div class="stat-label">Registered</div>
+            </div>
+        </div>
+
+        <!-- Search & Filter Section -->
+        <div class="search-filter-section">
+            <div class="search-filter-grid">
+                <div class="form-group">
+                    <label class="form-label">Search Debates</label>
+                    <input type="text" class="form-control" id="searchInput" placeholder="Search by topic or candidate..." onkeyup="filterDebates()">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <select class="form-control" id="categoryFilter" onchange="filterDebates()">
+                        <option value="">All Categories</option>
+                        <option value="presidential">Presidential</option>
+                        <option value="parliamentary">Parliamentary</option>
+                        <option value="student_council">Student Council</option>
+                        <option value="referendum">Referendum</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Sort By</label>
+                    <select class="form-control" id="sortFilter" onchange="filterDebates()">
+                        <option value="date_asc">Date (Earliest First)</option>
+                        <option value="date_desc">Date (Latest First)</option>
+                        <option value="candidates">Most Candidates</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs Section -->
+        <div class="tabs-container">
+            <button class="tab-button active" data-tab="all" onclick="switchTab('all')">
+                <i class="fas fa-list"></i> All Debates
+            </button>
+            <button class="tab-button" data-tab="upcoming" onclick="switchTab('upcoming')">
+                <i class="fas fa-clock"></i> Upcoming
+            </button>
+            <button class="tab-button" data-tab="past" onclick="switchTab('past')">
+                <i class="fas fa-history"></i> Past Debates
+            </button>
+            <button class="tab-button" data-tab="registered" onclick="switchTab('registered')">
+                <i class="fas fa-check-circle"></i> My Registrations
+            </button>
+        </div>
+
+        <!-- Debates List -->
+        <div class="debates-container">
+            <div id="debatesContent"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Debate Details Modal -->
+<div class="modal" id="detailsModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title" id="modalTitle">Debate Details</h3>
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="modal-detail">
+                <div class="modal-detail-label">Topic</div>
+                <div class="modal-detail-value" id="modalTopic"></div>
+            </div>
+            <div class="modal-detail">
+                <div class="modal-detail-label">Date & Time</div>
+                <div class="modal-detail-value" id="modalDateTime"></div>
+            </div>
+            <div class="modal-detail">
+                <div class="modal-detail-label">Duration</div>
+                <div class="modal-detail-value" id="modalDuration"></div>
+            </div>
+            <div class="modal-detail">
+                <div class="modal-detail-label">Venue</div>
+                <div class="modal-detail-value" id="modalVenue"></div>
+            </div>
+            <div class="modal-detail">
+                <div class="modal-detail-label">Participants</div>
+                <div class="modal-detail-value" id="modalParticipants"></div>
+            </div>
+            <div class="modal-detail">
+                <div class="modal-detail-label">Description</div>
+                <div class="modal-detail-value" id="modalDescription"></div>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeModal()">
+                <i class="fas fa-times"></i> Close
+            </button>
+            <button class="btn btn-primary" id="registerBtn" onclick="registerForDebate()">
+                <i class="fas fa-check"></i> Register
+            </button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block content %}{% endblock %}
+
+{% block pagination %}{% endblock %}
+
+<script>
+    // ===== CONFIGURATION =====
+    const API_BASE_URL = '/api/debates';
+    const REGISTERED_KEY = 'registered_debates';
+
+    // ===== CSRF TOKEN HELPER =====
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    const csrftoken = getCookie('csrftoken');
+
+    // ===== NOTIFICATION SYSTEM =====
+    function showNotification(message, type = 'success') {
+        const notification = document.createElement('div');
+        notification.className = `notification ${type}`;
+        notification.innerHTML = `
+            <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+            ${message}
+        `;
+        document.body.appendChild(notification);
+
+        setTimeout(() => {
+            notification.remove();
+        }, 5000);
+    }
+
+    // ===== MOCK DATA =====
+    const mockDebates = [
+        {
+            id: 'DEB-001',
+            topic: 'Campus Infrastructure Development',
+            category: 'student_council',
+            date: '2026-02-05',
+            time: '14:00',
+            duration: '90 mins',
+            venue: 'University Hall - Auditorium',
+            candidates: ['Alice Johnson', 'Bob Smith'],
+            status: 'upcoming',
+            description: 'Comprehensive discussion on campus infrastructure plans and student facility improvements.',
+            attendees: 245
+        },
+        {
+            id: 'DEB-002',
+            topic: 'Economic Policy & Student Welfare',
+            category: 'presidential',
+            date: '2026-02-08',
+            time: '16:30',
+            duration: '120 mins',
+            venue: 'Convention Center - Hall A',
+            candidates: ['Prof. Michael Chen', 'Dr. Sarah Williams'],
+            status: 'upcoming',
+            description: 'Election debate focusing on economic policies and student welfare programs.',
+            attendees: 512
+        },
+        {
+            id: 'DEB-003',
+            topic: 'Environmental Sustainability Initiative',
+            category: 'referendum',
+            date: '2026-02-03',
+            time: '10:00',
+            duration: '60 mins',
+            venue: 'Science Building - Main Hall',
+            candidates: ['Green Initiative Team'],
+            status: 'upcoming',
+            description: 'Public forum on environmental sustainability and green campus initiatives.',
+            attendees: 178
+        },
+        {
+            id: 'DEB-004',
+            topic: 'Parliamentary Representation Strategy',
+            category: 'parliamentary',
+            date: '2026-01-28',
+            time: '15:00',
+            duration: '90 mins',
+            venue: 'Council Chamber',
+            candidates: ['Emma Davis', 'James Wilson'],
+            status: 'past',
+            description: 'Discussion on parliamentary representation and legislative priorities.',
+            attendees: 320
+        },
+        {
+            id: 'DEB-005',
+            topic: 'Student Rights & Advocacy',
+            category: 'student_council',
+            date: '2026-01-15',
+            time: '13:00',
+            duration: '75 mins',
+            venue: 'Student Union Building',
+            candidates: ['Chris Martinez', 'Lisa Anderson'],
+            status: 'past',
+            description: 'Debate on student rights, advocacy programs, and grievance redressal.',
+            attendees: 287
+        }
+    ];
+
+    // ===== FILTER DEBATES =====
+    function filterDebates() {
+        const search = document.getElementById('searchInput').value.toLowerCase();
+        const category = document.getElementById('categoryFilter').value;
+        const sort = document.getElementById('sortFilter').value;
+
+        let filtered = mockDebates.filter(debate => {
+            const matchSearch = debate.topic.toLowerCase().includes(search) || 
+                              debate.candidates.some(c => c.toLowerCase().includes(search));
+            const matchCategory = !category || debate.category === category;
+            return matchSearch && matchCategory;
+        });
+
+        if (sort === 'date_asc') {
+            filtered.sort((a, b) => new Date(a.date) - new Date(b.date));
+        } else if (sort === 'date_desc') {
+            filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
+        } else if (sort === 'candidates') {
+            filtered.sort((a, b) => b.candidates.length - a.candidates.length);
+        }
+
+        renderDebates(filtered);
+    }
+
+    // ===== RENDER DEBATES =====
+    function renderDebates(debates) {
+        const container = document.getElementById('debatesContent');
+        
+        if (debates.length === 0) {
+            container.innerHTML = `
+                <div class="no-data">
+                    <i class="fas fa-inbox"></i>
+                    <p>No debates found. Try adjusting your filters.</p>
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = debates.map(debate => {
+            const registered = isRegistered(debate.id);
+            return `
+                <div class="debate-item">
+                    <div class="debate-icon">
+                        <i class="fas fa-${debate.status === 'upcoming' ? 'hourglass-start' : 'check'}"></i>
+                    </div>
+                    <div class="debate-content">
+                        <p class="debate-title">${debate.topic}</p>
+                        <p class="debate-meta">
+                            <span class="debate-meta-item"><i class="fas fa-calendar"></i> ${new Date(debate.date).toLocaleDateString()}</span>
+                            <span class="debate-meta-item"><i class="fas fa-clock"></i> ${debate.time}</span>
+                            <span class="debate-meta-item"><i class="fas fa-map-marker-alt"></i> ${debate.venue}</span>
+                        </p>
+                        <p class="debate-candidates"><strong>Participants:</strong> ${debate.candidates.join(', ')}</p>
+                    </div>
+                    <div class="debate-actions">
+                        <span class="status-badge status-${debate.status}">${debate.status === 'upcoming' ? 'Upcoming' : 'Past'}</span>
+                        <button class="btn btn-sm ${registered ? 'btn-secondary' : 'btn-primary'}" onclick="viewDebateDetails('${debate.id}', ${!registered})">
+                            <i class="fas fa-${registered ? 'check' : 'info-circle'}"></i> ${registered ? 'Registered' : 'Details'}
+                        </button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // ===== LOAD DEBATES BY TAB =====
+    function loadDebatesByTab(tab) {
+        let filtered = mockDebates;
+
+        if (tab === 'upcoming') {
+            filtered = mockDebates.filter(d => d.status === 'upcoming');
+        } else if (tab === 'past') {
+            filtered = mockDebates.filter(d => d.status === 'past');
+        } else if (tab === 'registered') {
+            const registered = JSON.parse(localStorage.getItem(REGISTERED_KEY) || '[]');
+            filtered = mockDebates.filter(d => registered.includes(d.id));
+        }
+
+        renderDebates(filtered);
+    }
+
+    // ===== SWITCH TABS =====
+    function switchTab(tabName) {
+        document.querySelectorAll('.tab-button').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+        loadDebatesByTab(tabName);
+        document.getElementById('searchInput').value = '';
+        document.getElementById('categoryFilter').value = '';
+    }
+
+    // ===== VIEW DEBATE DETAILS =====
+    function viewDebateDetails(debateId, canRegister) {
+        const debate = mockDebates.find(d => d.id === debateId);
+        if (!debate) return;
+
+        document.getElementById('modalTitle').textContent = debate.topic;
+        document.getElementById('modalTopic').textContent = debate.category.replace(/_/g, ' ').toUpperCase();
+        document.getElementById('modalDateTime').textContent = `${new Date(debate.date).toLocaleDateString()} at ${debate.time}`;
+        document.getElementById('modalDuration').textContent = debate.duration;
+        document.getElementById('modalVenue').textContent = debate.venue;
+        document.getElementById('modalParticipants').textContent = `${debate.candidates.join(', ')} (${debate.attendees} expected attendees)`;
+        document.getElementById('modalDescription').textContent = debate.description;
+
+        const registerBtn = document.getElementById('registerBtn');
+        registerBtn.style.display = canRegister ? 'flex' : 'none';
+        
+        window.currentDebateId = debateId;
+        document.getElementById('detailsModal').classList.add('show');
+    }
+
+    // ===== REGISTER FOR DEBATE =====
+    async function registerForDebate() {
+        const debateId = window.currentDebateId;
+        
+        try {
+            const response = await fetch(`${API_BASE_URL}/${debateId}/register`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken
+                },
+                body: JSON.stringify({ debateId: debateId })
+            });
+
+            if (response.ok) {
+                const registered = JSON.parse(localStorage.getItem(REGISTERED_KEY) || '[]');
+                if (!registered.includes(debateId)) {
+                    registered.push(debateId);
+                    localStorage.setItem(REGISTERED_KEY, JSON.stringify(registered));
+                }
+
+                showNotification('Successfully registered for debate!', 'success');
+                closeModal();
+                updateStats();
+                loadDebatesByTab('all');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            showNotification('Error registering for debate', 'error');
+        }
+    }
+
+    // ===== CHECK IF REGISTERED =====
+    function isRegistered(debateId) {
+        const registered = JSON.parse(localStorage.getItem(REGISTERED_KEY) || '[]');
+        return registered.includes(debateId);
+    }
+
+    // ===== UPDATE STATS =====
+    function updateStats() {
+        const registered = JSON.parse(localStorage.getItem(REGISTERED_KEY) || '[]');
+        const upcoming = mockDebates.filter(d => d.status === 'upcoming').length;
+        const past = mockDebates.filter(d => d.status === 'past').length;
+
+        document.getElementById('totalDebates').textContent = mockDebates.length;
+        document.getElementById('upcomingDebates').textContent = upcoming;
+        document.getElementById('pastDebates').textContent = past;
+        document.getElementById('registeredDebates').textContent = registered.length;
+    }
+
+    // ===== MODAL FUNCTIONS =====
+    function closeModal() {
+        document.getElementById('detailsModal').classList.remove('show');
+    }
+
+    // ===== INITIALIZATION =====
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Debate Schedule Page Initialized');
+        
+        updateStats();
+        loadDebatesByTab('all');
+
+        document.getElementById('detailsModal').addEventListener('click', function(event) {
+            if (event.target === this) {
+                closeModal();
+            }
+        });
+
+        window.debateAPI = {
+            viewDebateDetails: viewDebateDetails,
+            registerForDebate: registerForDebate,
+            switchTab: switchTab,
+            filterDebates: filterDebates,
+            updateStats: updateStats
+        };
+    });
+</script>

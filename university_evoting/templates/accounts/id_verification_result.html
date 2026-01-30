@@ -1,0 +1,533 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}ID Verification Result - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary-green: #00b359;
+        --secondary-green: #009d4d;
+        --light-green: #e6f7f0;
+        --very-light-green: #f0faf6;
+        --danger-red: #dc2626;
+        --light-red: #fee2e2;
+        --background: #f5f7fa;
+        --text: #1e293b;
+        --text-light: #64748b;
+        --border-color: #e2e8f0;
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: var(--background);
+        color: var(--text);
+    }
+
+    @keyframes slideInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes checkmark {
+        0% { transform: scale(0) rotate(-45deg); opacity: 0; }
+        50% { transform: scale(1.2); }
+        100% { transform: scale(1) rotate(0); opacity: 1; }
+    }
+
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+        20%, 40%, 60%, 80% { transform: translateX(5px); }
+    }
+
+    .container {
+        max-width: 700px;
+        margin: 0 auto;
+        padding: 40px 20px;
+    }
+
+    .result-card {
+        background: white;
+        border-radius: 12px;
+        padding: 40px;
+        box-shadow: var(--shadow);
+        text-align: center;
+        animation: slideInUp 0.6s ease-out;
+    }
+
+    .result-card.approved {
+        border-top: 4px solid var(--primary-green);
+        background: linear-gradient(135deg, #ffffff 0%, var(--very-light-green) 100%);
+    }
+
+    .result-card.rejected {
+        border-top: 4px solid var(--danger-red);
+        background: linear-gradient(135deg, #ffffff 0%, var(--light-red) 100%);
+    }
+
+    .result-icon {
+        font-size: 4em;
+        margin-bottom: 20px;
+        animation: checkmark 0.8s ease-out;
+    }
+
+    .result-icon.approved {
+        color: var(--primary-green);
+    }
+
+    .result-icon.rejected {
+        color: var(--danger-red);
+        animation: shake 0.6s ease-out;
+    }
+
+    .result-title {
+        font-size: 1.8em;
+        font-weight: 700;
+        margin-bottom: 12px;
+        color: var(--text);
+    }
+
+    .result-message {
+        font-size: 0.95em;
+        color: var(--text-light);
+        line-height: 1.6;
+        margin-bottom: 30px;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 0.85em;
+        font-weight: 600;
+        margin-bottom: 20px;
+    }
+
+    .status-badge.approved {
+        background: var(--light-green);
+        color: var(--secondary-green);
+    }
+
+    .status-badge.rejected {
+        background: var(--light-red);
+        color: var(--danger-red);
+    }
+
+    .details-section {
+        background: var(--very-light-green);
+        border-radius: 8px;
+        padding: 20px;
+        margin: 25px 0;
+        border-left: 4px solid var(--primary-green);
+        text-align: left;
+    }
+
+    .details-section.rejected {
+        background: var(--light-red);
+        border-left-color: var(--danger-red);
+    }
+
+    .detail-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        font-size: 0.9em;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .detail-item:last-child {
+        border-bottom: none;
+    }
+
+    .detail-label {
+        font-weight: 600;
+        color: var(--text);
+    }
+
+    .detail-value {
+        color: var(--text-light);
+        text-align: right;
+    }
+
+    .detail-value.highlight {
+        color: var(--primary-green);
+        font-weight: 600;
+    }
+
+    .detail-value.alert {
+        color: var(--danger-red);
+        font-weight: 600;
+    }
+
+    .next-steps {
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        margin-top: 25px;
+        border: 2px solid var(--border-color);
+    }
+
+    .steps-title {
+        font-weight: 700;
+        color: var(--primary-green);
+        margin-bottom: 15px;
+        text-align: left;
+        font-size: 0.95em;
+    }
+
+    .next-steps.rejected .steps-title {
+        color: var(--danger-red);
+    }
+
+    .step {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 12px;
+        text-align: left;
+        font-size: 0.9em;
+    }
+
+    .step:last-child {
+        margin-bottom: 0;
+    }
+
+    .step-number {
+        min-width: 28px;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: var(--light-green);
+        color: var(--primary-green);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.85em;
+    }
+
+    .step-number.rejected {
+        background: var(--light-red);
+        color: var(--danger-red);
+    }
+
+    .step-content {
+        flex: 1;
+        padding-top: 2px;
+    }
+
+    .step-title {
+        font-weight: 600;
+        color: var(--text);
+        margin-bottom: 2px;
+    }
+
+    .step-description {
+        color: var(--text-light);
+        font-size: 0.85em;
+    }
+
+    .button-group {
+        display: flex;
+        gap: 12px;
+        margin-top: 25px;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        flex: 1;
+        min-width: 120px;
+        padding: 12px 20px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.95em;
+        font-weight: 600;
+        transition: var(--transition);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        text-decoration: none;
+    }
+
+    .btn-primary {
+        background: var(--primary-green);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: var(--secondary-green);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 179, 89, 0.3);
+    }
+
+    .btn-secondary {
+        background: white;
+        color: var(--primary-green);
+        border: 2px solid var(--primary-green);
+    }
+
+    .btn-secondary:hover {
+        background: var(--light-green);
+        transform: translateY(-2px);
+    }
+
+    .btn-danger {
+        background: white;
+        color: var(--danger-red);
+        border: 2px solid var(--danger-red);
+    }
+
+    .btn-danger:hover {
+        background: var(--light-red);
+        transform: translateY(-2px);
+    }
+
+    .info-card {
+        background: var(--very-light-green);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 15px;
+        margin-top: 20px;
+        font-size: 0.85em;
+        line-height: 1.6;
+        color: var(--text-light);
+    }
+
+    .info-card strong {
+        color: var(--primary-green);
+    }
+
+    @media (max-width: 600px) {
+        .container {
+            padding: 20px 15px;
+        }
+
+        .result-card {
+            padding: 25px;
+        }
+
+        .result-icon {
+            font-size: 3em;
+        }
+
+        .result-title {
+            font-size: 1.4em;
+        }
+
+        .button-group {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block hero %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ID Verification Result</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container" data-page="id_verification_result">
+
+        {% if is_approved %}
+        <div class="result-card approved">
+            <div class="result-icon approved">✓</div>
+            <div class="status-badge approved">
+                <i class="fas fa-check-circle"></i> APPROVED
+            </div>
+            <h1 class="result-title">ID Verified Successfully!</h1>
+            <p class="result-message">
+                Your Kenyan government ID has been verified and approved. 
+                Your identity is now confirmed in the system.
+            </p>
+
+            {% if details %}
+            <div class="details-section">
+                <div class="detail-item">
+                    <span class="detail-label">Status:</span>
+                    <span class="detail-value highlight">Verified</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Document Type:</span>
+                    <span class="detail-value">Kenyan National ID</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Verification Score:</span>
+                    <span class="detail-value highlight">{% widthratio details.confidence_score 1 100 %}%</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Authenticity:</span>
+                    <span class="detail-value highlight">{{ details.security_features.authenticity_status }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Verified At:</span>
+                    <span class="detail-value">{{ upload.verified_at|date:"M d, Y H:i" }}</span>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="next-steps">
+                <div class="steps-title">
+                    <i class="fas fa-list-check"></i> What Happens Next
+                </div>
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <div class="step-title">Identity Confirmed</div>
+                        <div class="step-description">Your identity has been verified in the system</div>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <div class="step-title">Access Restored</div>
+                        <div class="step-description">You can now use all system features without restrictions</div>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <div class="step-title">Proceed to Voting</div>
+                        <div class="step-description">Return to the main page and proceed with voting</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <a href="/accounts/voting-home/" class="btn btn-primary" style="text-decoration: none;">
+                    <i class="fas fa-home"></i> Go to Dashboard
+                </a>
+                <a href="/accounts/verify-identity/" class="btn btn-secondary" style="text-decoration: none;">
+                    <i class="fas fa-arrow-left"></i> Go Back
+                </a>
+            </div>
+
+            <div class="info-card">
+                <strong>✓ Secure Storage:</strong> Your ID image is encrypted and stored securely. 
+                You can request deletion anytime from your account settings.
+            </div>
+        </div>
+
+        {% else %}
+        <div class="result-card rejected">
+            <div class="result-icon rejected">✕</div>
+            <div class="status-badge rejected">
+                <i class="fas fa-times-circle"></i> REJECTED
+            </div>
+            <h1 class="result-title">ID Verification Failed</h1>
+            <p class="result-message">
+                Your document could not be verified as a Kenyan government ID. 
+                Please review the requirements and try again with a clearer image.
+            </p>
+
+            {% if details %}
+            <div class="details-section rejected">
+                <div class="detail-item">
+                    <span class="detail-label">Status:</span>
+                    <span class="detail-value alert">Not Verified</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Rejection Reason:</span>
+                    <span class="detail-value alert">{{ details.summary }}</span>
+                </div>
+                {% if details.errors %}
+                <div class="detail-item">
+                    <span class="detail-label">Details:</span>
+                    <span class="detail-value" style="text-align: right; display: block;">
+                        {% for error in details.errors %}
+                            <div>• {{ error }}</div>
+                        {% endfor %}
+                    </span>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <div class="next-steps rejected">
+                <div class="steps-title">
+                    <i class="fas fa-exclamation-triangle"></i> Why was my ID rejected?
+                </div>
+                <div class="step">
+                    <div class="step-number rejected">1</div>
+                    <div class="step-content">
+                        <div class="step-title">Not a Kenyan ID</div>
+                        <div class="step-description">Only Kenyan national ID cards are accepted. Non-Kenyan documents are automatically rejected.</div>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number rejected">2</div>
+                    <div class="step-content">
+                        <div class="step-title">Unclear Image</div>
+                        <div class="step-description">The image quality was too low. Please ensure good lighting and that all details are visible.</div>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number rejected">3</div>
+                    <div class="step-content">
+                        <div class="step-title">Security Features Not Detected</div>
+                        <div class="step-description">The security features of a Kenyan ID could not be detected. Try taking a clearer photo.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <a href="/accounts/upload-government-id/" class="btn btn-danger" style="text-decoration: none;">
+                    <i class="fas fa-redo"></i> Try Again
+                </a>
+                <a href="/accounts/verify-identity/" class="btn btn-secondary" style="text-decoration: none;">
+                    <i class="fas fa-arrow-left"></i> Use Other Method
+                </a>
+            </div>
+
+            <div class="info-card">
+                <strong>⚠️ Important:</strong> Only clear photos of valid Kenyan national ID cards will be approved. 
+                If you continue to have issues, please use an alternative verification method or contact support.
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const page = document.querySelector('[data-page]');
+            if (page) {
+                const status = page.querySelector('.result-card').classList.contains('approved') ? 'approved' : 'rejected';
+                console.log('ID Verification Result:', status);
+                
+                // Log analytics
+                const payload = {
+                    action: 'id_verification_result_viewed',
+                    status: status,
+                    timestamp: new Date().toISOString()
+                };
+                
+                if (navigator.sendBeacon) {
+                    navigator.sendBeacon('/api/accounts/analytics/', JSON.stringify(payload));
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+{% endblock %}
+
+{% block content %}{% endblock %}
+{% block pagination %}{% endblock %}

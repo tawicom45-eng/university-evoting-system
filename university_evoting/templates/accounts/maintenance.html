@@ -1,0 +1,780 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}System Maintenance - University eVoting System{% endblock %}
+
+{% block hero %}
+<style>
+    * {
+        --primary: #0f172a;
+        --accent: #10b981;
+        --secondary: #0891b2;
+        --warning: #f59e0b;
+        --error: #ef4444;
+        --success: #10b981;
+        --text-primary: #1e293b;
+        --text-secondary: #64748b;
+        --light-bg: #f8fafc;
+        --border: #e2e8f0;
+        --white: #ffffff;
+    }
+
+    .maintenance-container {
+        width: 100%;
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 3rem 1rem;
+        animation: fadeIn 0.6s ease;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.6; }
+    }
+
+    .maintenance-card {
+        background: var(--white);
+        border-radius: 16px;
+        padding: 3rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        text-align: center;
+        animation: slideDown 0.6s ease;
+    }
+
+    .maintenance-icon {
+        width: 100px;
+        height: 100px;
+        margin: 0 auto 2rem;
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--white);
+        font-size: 50px;
+        animation: spin 3s linear infinite;
+        box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+    }
+
+    .maintenance-title {
+        font-size: 2.2rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 1rem;
+        animation: slideDown 0.6s ease 0.2s both;
+    }
+
+    .maintenance-status {
+        display: inline-block;
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(217, 119, 6, 0.1));
+        border: 1px solid rgba(245, 158, 11, 0.3);
+        color: #92400e;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        animation: slideDown 0.6s ease 0.3s both;
+    }
+
+    .maintenance-description {
+        font-size: 1.1rem;
+        color: var(--text-secondary);
+        margin-bottom: 2.5rem;
+        line-height: 1.7;
+        animation: slideDown 0.6s ease 0.4s both;
+    }
+
+    /* Countdown Section */
+    .countdown-section {
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.08), rgba(217, 119, 6, 0.08));
+        border: 1px solid rgba(245, 158, 11, 0.2);
+        border-radius: 12px;
+        padding: 2rem;
+        margin: 2rem 0;
+        animation: slideDown 0.6s ease 0.5s both;
+    }
+
+    .countdown-label {
+        font-size: 0.95rem;
+        color: var(--text-secondary);
+        font-weight: 600;
+        margin-bottom: 1rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .countdown-timer {
+        font-size: 3.5rem;
+        font-weight: 700;
+        color: var(--warning);
+        font-family: 'Courier New', monospace;
+        letter-spacing: 0.1em;
+        animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    /* Maintenance Info Grid */
+    .maintenance-info {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin: 2.5rem 0;
+        animation: slideDown 0.6s ease 0.6s both;
+    }
+
+    .info-card {
+        background: var(--light-bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1.5rem;
+        text-align: left;
+        transition: all 0.3s ease;
+    }
+
+    .info-card:hover {
+        border-color: var(--warning);
+        transform: translateY(-4px);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    .info-card-icon {
+        width: 40px;
+        height: 40px;
+        background: rgba(245, 158, 11, 0.1);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--warning);
+        font-size: 1.2rem;
+        margin-bottom: 1rem;
+    }
+
+    .info-card-label {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    .info-card-value {
+        font-size: 1.1rem;
+        color: var(--primary);
+        font-weight: 600;
+        word-break: break-word;
+    }
+
+    /* Activities Section */
+    .maintenance-activities {
+        background: var(--light-bg);
+        border-radius: 12px;
+        padding: 2rem;
+        margin: 2.5rem 0;
+        animation: slideDown 0.6s ease 0.7s both;
+    }
+
+    .activities-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .activities-title i {
+        color: var(--warning);
+    }
+
+    .activity-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .activity-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        padding: 1rem 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .activity-item:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .activity-check {
+        width: 24px;
+        height: 24px;
+        background: rgba(245, 158, 11, 0.2);
+        border: 2px solid var(--warning);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--warning);
+        font-size: 0.75rem;
+        font-weight: 700;
+        flex-shrink: 0;
+        margin-top: 2px;
+    }
+
+    .activity-item.completed .activity-check {
+        background: var(--warning);
+        color: var(--white);
+    }
+
+    .activity-content {
+        flex: 1;
+    }
+
+    .activity-title {
+        font-weight: 600;
+        color: var(--primary);
+        margin-bottom: 0.25rem;
+    }
+
+    .activity-description {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+    }
+
+    /* Status Banner */
+    .status-banner {
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(217, 119, 6, 0.1));
+        border-left: 4px solid var(--warning);
+        padding: 1.5rem;
+        border-radius: 8px;
+        margin: 2rem 0;
+        animation: slideDown 0.6s ease 0.8s both;
+    }
+
+    .status-banner-title {
+        font-weight: 700;
+        color: #92400e;
+        margin-bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .status-banner-content {
+        color: #78350f;
+        font-size: 0.95rem;
+        line-height: 1.6;
+    }
+
+    /* Action Buttons */
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin: 2.5rem 0;
+        animation: slideDown 0.6s ease 0.9s both;
+    }
+
+    .btn {
+        padding: 12px 28px;
+        border-radius: 10px;
+        border: none;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        text-decoration: none;
+    }
+
+    .btn-check {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        color: var(--white);
+    }
+
+    .btn-check:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(245, 158, 11, 0.3);
+    }
+
+    .btn-support {
+        background: var(--light-bg);
+        color: var(--primary);
+        border: 1px solid var(--border);
+    }
+
+    .btn-support:hover {
+        border-color: var(--warning);
+        background: rgba(245, 158, 11, 0.05);
+        transform: translateY(-3px);
+    }
+
+    .btn i {
+        font-size: 1.1rem;
+    }
+
+    /* Quick Links */
+    .quick-links {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-top: 2.5rem;
+        padding-top: 2rem;
+        border-top: 1px solid var(--border);
+        animation: slideDown 0.6s ease 1s both;
+    }
+
+    .quick-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.5rem;
+        background: var(--light-bg);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        color: var(--text-primary);
+        text-decoration: none;
+        font-size: 0.95rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    .quick-link:hover {
+        border-color: var(--warning);
+        background: rgba(245, 158, 11, 0.05);
+        color: var(--warning);
+        transform: translateY(-2px);
+    }
+
+    /* Footer Note */
+    .footer-note {
+        text-align: center;
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        margin-top: 2rem;
+        animation: slideDown 0.6s ease 1.1s both;
+    }
+
+    .footer-note i {
+        color: var(--warning);
+        margin-right: 0.5rem;
+    }
+
+    @media (max-width: 768px) {
+        .maintenance-container {
+            padding: 2rem 1rem;
+        }
+
+        .maintenance-card {
+            padding: 2rem 1.5rem;
+        }
+
+        .maintenance-title {
+            font-size: 1.75rem;
+        }
+
+        .maintenance-icon {
+            width: 80px;
+            height: 80px;
+            font-size: 40px;
+        }
+
+        .countdown-timer {
+            font-size: 2.5rem;
+        }
+
+        .maintenance-info {
+            grid-template-columns: 1fr;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .btn {
+            justify-content: center;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        * {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+</style>
+
+<div class="maintenance-container">
+    <div class="maintenance-card">
+        <!-- Icon -->
+        <div class="maintenance-icon">
+            <i class="fas fa-cog"></i>
+        </div>
+
+        <!-- Title -->
+        <h1 class="maintenance-title">System Maintenance</h1>
+        
+        <!-- Status Badge -->
+        <div class="maintenance-status">
+            <i class="fas fa-wrench"></i> Scheduled Maintenance in Progress
+        </div>
+
+        <!-- Description -->
+        <p class="maintenance-description">
+            The University eVoting System is currently undergoing scheduled maintenance. 
+            We're performing critical updates to enhance security and performance. Thank you for your patience!
+        </p>
+
+        <!-- Countdown Section -->
+        <div class="countdown-section">
+            <div class="countdown-label">
+                <i class="fas fa-hourglass-half"></i> Estimated Time to Completion
+            </div>
+            <div class="countdown-timer" id="countdownTimer">--:--:--</div>
+            <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 1rem;">
+                <span id="countdownMessage">Calculating...</span>
+            </div>
+        </div>
+
+        <!-- Maintenance Info Grid -->
+        <div class="maintenance-info">
+            <div class="info-card">
+                <div class="info-card-icon">
+                    <i class="fas fa-calendar"></i>
+                </div>
+                <div class="info-card-label">Start Time</div>
+                <div class="info-card-value" id="startTime">
+                    {{ start_time|date:"M d, Y H:i"|default:"Loading..." }}
+                </div>
+            </div>
+            <div class="info-card">
+                <div class="info-card-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="info-card-label">Expected End</div>
+                <div class="info-card-value" id="endTime">
+                    {{ end_time|date:"M d, Y H:i"|default:"Loading..." }}
+                </div>
+            </div>
+            <div class="info-card">
+                <div class="info-card-icon">
+                    <i class="fas fa-info-circle"></i>
+                </div>
+                <div class="info-card-label">Reason</div>
+                <div class="info-card-value" id="reason">
+                    {{ maintenance_reason|default:"System upgrades" }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Maintenance Activities -->
+        <div class="maintenance-activities">
+            <div class="activities-title">
+                <i class="fas fa-tasks"></i> Maintenance Tasks
+            </div>
+            <ul class="activity-list">
+                <li class="activity-item completed">
+                    <div class="activity-check">✓</div>
+                    <div class="activity-content">
+                        <div class="activity-title">Pre-maintenance Backups</div>
+                        <div class="activity-description">All data safely backed up and verified</div>
+                    </div>
+                </li>
+                <li class="activity-item completed">
+                    <div class="activity-check">✓</div>
+                    <div class="activity-content">
+                        <div class="activity-title">Security Updates</div>
+                        <div class="activity-description">Critical patches applied successfully</div>
+                    </div>
+                </li>
+                <li class="activity-item">
+                    <div class="activity-check">●</div>
+                    <div class="activity-content">
+                        <div class="activity-title">Infrastructure Upgrades</div>
+                        <div class="activity-description">Currently in progress - optimizing system performance</div>
+                    </div>
+                </li>
+                <li class="activity-item">
+                    <div class="activity-check">◯</div>
+                    <div class="activity-content">
+                        <div class="activity-title">Comprehensive Testing</div>
+                        <div class="activity-description">Final verification and system validation pending</div>
+                    </div>
+                </li>
+                <li class="activity-item">
+                    <div class="activity-check">◯</div>
+                    <div class="activity-content">
+                        <div class="activity-title">System Restoration</div>
+                        <div class="activity-description">Bringing system back online pending</div>
+                    </div>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Status Banner -->
+        <div class="status-banner">
+            <div class="status-banner-title">
+                <i class="fas fa-lightbulb"></i> What We're Doing
+            </div>
+            <div class="status-banner-content">
+                We're performing critical security updates, upgrading infrastructure, optimizing database performance, 
+                and running comprehensive testing to ensure your voting experience remains secure and reliable.
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <button class="btn btn-check" onclick="maintenanceController.refreshPage()">
+                <i class="fas fa-redo"></i> Check Again
+            </button>
+            <a href="mailto:support@university.edu" class="btn btn-support">
+                <i class="fas fa-envelope"></i> Contact Support
+            </a>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="quick-links">
+            <a href="{% url 'home' %}" class="quick-link" title="Go to home page">
+                <i class="fas fa-home"></i> Home
+            </a>
+            <a href="{% url 'help-center' %}" class="quick-link" title="Get help">
+                <i class="fas fa-question-circle"></i> Help
+            </a>
+            <a href="{% url 'terms' %}" class="quick-link" title="View terms">
+                <i class="fas fa-file-alt"></i> Terms
+            </a>
+            <a href="{% url 'accounts:privacy_policy' %}" class="quick-link" title="View privacy policy">
+                <i class="fas fa-lock"></i> Privacy
+            </a>
+        </div>
+
+        <!-- Footer Note -->
+        <div class="footer-note">
+            <i class="fas fa-info-circle"></i>
+            We appreciate your patience while we improve the system. Check back soon!
+        </div>
+    </div>
+</div>
+
+<script>
+    /**
+     * Maintenance Page Controller
+     * Handles countdown timer and status updates
+     */
+    class MaintenanceController {
+        constructor() {
+            this.config = {
+                endTime: new Date("{{ end_time|date:'c' }}").getTime(),
+                refreshInterval: 1000, // 1 second
+                pageRefreshInterval: 60000, // 60 seconds
+            };
+
+            this.elements = {
+                countdownTimer: document.getElementById('countdownTimer'),
+                countdownMessage: document.getElementById('countdownMessage'),
+            };
+
+            this.state = {
+                countdownInterval: null,
+                pageRefreshTimeout: null,
+                maintenanceComplete: false,
+            };
+
+            this.init();
+        }
+
+        /**
+         * Initialize controller
+         */
+        init() {
+            this.startCountdown();
+            this.setupAutoRefresh();
+            console.log('MaintenanceController initialized');
+        }
+
+        /**
+         * Start countdown timer
+         */
+        startCountdown() {
+            this.updateCountdown();
+            this.state.countdownInterval = setInterval(() => {
+                this.updateCountdown();
+            }, this.config.refreshInterval);
+        }
+
+        /**
+         * Update countdown display
+         */
+        updateCountdown() {
+            const now = new Date().getTime();
+            const remaining = this.config.endTime - now;
+
+            if (remaining <= 0) {
+                this.handleMaintenanceComplete();
+                return;
+            }
+
+            const hours = Math.floor(remaining / (1000 * 60 * 60));
+            const minutes = Math.floor((remaining % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((remaining % (1000 * 60)) / 1000);
+
+            const timeString = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            this.elements.countdownTimer.textContent = timeString;
+
+            // Update message
+            if (hours > 0) {
+                this.elements.countdownMessage.textContent = `About ${hours} hour${hours > 1 ? 's' : ''} remaining`;
+            } else if (minutes > 0) {
+                this.elements.countdownMessage.textContent = `About ${minutes} minute${minutes > 1 ? 's' : ''} remaining`;
+            } else {
+                this.elements.countdownMessage.textContent = `${seconds} second${seconds > 1 ? 's' : ''} remaining`;
+            }
+        }
+
+        /**
+         * Handle maintenance completion
+         */
+        handleMaintenanceComplete() {
+            clearInterval(this.state.countdownInterval);
+            this.state.maintenanceComplete = true;
+
+            this.elements.countdownTimer.textContent = '00:00:00';
+            this.elements.countdownMessage.textContent = 'System coming online now...';
+
+            // Optional: Auto-redirect to dashboard
+            setTimeout(() => {
+                window.location.href = '/accounts/profile/';
+            }, 3000);
+        }
+
+        /**
+         * Setup auto-refresh of page every 60 seconds
+         */
+        setupAutoRefresh() {
+            this.state.pageRefreshTimeout = setInterval(() => {
+                // Silently check if maintenance is complete by fetching API
+                this.checkMaintenanceStatus();
+            }, this.config.pageRefreshInterval);
+        }
+
+        /**
+         * Check maintenance status via API
+         */
+        async checkMaintenanceStatus() {
+            try {
+                const response = await fetch('/api/maintenance-status/', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.is_complete) {
+                        this.handleMaintenanceComplete();
+                    }
+                }
+            } catch (error) {
+                console.log('Maintenance status check error (expected during maintenance):', error.message);
+            }
+        }
+
+        /**
+         * Manual page refresh
+         */
+        refreshPage() {
+            window.location.reload();
+        }
+
+        /**
+         * Cleanup on page unload
+         */
+        cleanup() {
+            if (this.state.countdownInterval) {
+                clearInterval(this.state.countdownInterval);
+            }
+            if (this.state.pageRefreshTimeout) {
+                clearInterval(this.state.pageRefreshTimeout);
+            }
+        }
+
+        /**
+         * Get controller metrics
+         */
+        getMetrics() {
+            return {
+                maintenanceComplete: this.state.maintenanceComplete,
+                timeRemaining: this.config.endTime - new Date().getTime(),
+            };
+        }
+    }
+
+    /**
+     * Initialize maintenance controller
+     */
+    let maintenanceController;
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+            maintenanceController = new MaintenanceController();
+        });
+    } else {
+        maintenanceController = new MaintenanceController();
+    }
+
+    /**
+     * Cleanup on page unload
+     */
+    window.addEventListener('beforeunload', () => {
+        if (maintenanceController) {
+            maintenanceController.cleanup();
+        }
+    });
+
+    /**
+     * Detect when user returns to tab
+     */
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && maintenanceController) {
+            // Optionally trigger a status check when user returns
+            console.log('User returned to maintenance page');
+        }
+    });
+</script>
+
+{% endblock %}
+{% block content %}{% endblock %}

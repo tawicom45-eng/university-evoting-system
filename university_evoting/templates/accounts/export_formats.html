@@ -1,0 +1,1116 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Export Formats - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #0f172a;
+        --accent: #10b981;
+        --secondary: #0891b2;
+        --light: #f8fafc;
+        --border: #e2e8f0;
+        --text: #1e293b;
+        --text-light: #64748b;
+        --shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+        --warning: #f59e0b;
+        --danger: #ef4444;
+        --success: #10b981;
+        --transition: all 0.3s ease;
+    }
+    
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    
+    body {
+        background: linear-gradient(135deg, var(--light) 0%, #e4edf5 100%);
+        min-height: 100vh;
+        padding: 20px;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    }
+    
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    .page-header {
+        background: white;
+        padding: 40px;
+        border-radius: 16px;
+        box-shadow: var(--shadow);
+        margin-bottom: 30px;
+        animation: slideDown 0.5s ease-out;
+    }
+    
+    .page-header h1 {
+        font-size: 32px;
+        color: var(--primary);
+        margin-bottom: 10px;
+    }
+    
+    .page-header p {
+        color: var(--text-light);
+        font-size: 16px;
+    }
+    
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .export-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        margin-bottom: 40px;
+    }
+    
+    .export-section {
+        background: white;
+        border-radius: 16px;
+        padding: 30px;
+        box-shadow: var(--shadow);
+        animation: slideUp 0.5s ease-out;
+    }
+    
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .section-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .section-title i {
+        font-size: 24px;
+        color: var(--accent);
+    }
+    
+    .format-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+        gap: 12px;
+    }
+    
+    .format-option {
+        padding: 15px;
+        border: 2px solid var(--border);
+        border-radius: 8px;
+        text-align: center;
+        cursor: pointer;
+        transition: var(--transition);
+        background: var(--light);
+    }
+    
+    .format-option:hover {
+        border-color: var(--accent);
+        background: rgba(16, 185, 129, 0.05);
+        transform: translateY(-2px);
+    }
+    
+    .format-option.active {
+        border-color: var(--accent);
+        background: rgba(16, 185, 129, 0.1);
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+    }
+    
+    .format-icon {
+        font-size: 28px;
+        margin-bottom: 8px;
+    }
+    
+    .format-name {
+        font-weight: 600;
+        font-size: 13px;
+        color: var(--primary);
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-label {
+        display: block;
+        font-weight: 600;
+        color: var(--primary);
+        margin-bottom: 10px;
+        font-size: 14px;
+    }
+    
+    .form-input,
+    .form-select {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid var(--border);
+        border-radius: 8px;
+        font-size: 14px;
+        background: var(--light);
+        color: var(--primary);
+        transition: var(--transition);
+    }
+    
+    .form-input:hover,
+    .form-select:hover {
+        border-color: var(--secondary);
+    }
+    
+    .form-input:focus,
+    .form-select:focus {
+        outline: none;
+        border-color: var(--accent);
+        background: white;
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+    }
+    
+    .checkbox-group {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+    
+    .checkbox-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .checkbox-item input {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+    }
+    
+    .checkbox-item label {
+        cursor: pointer;
+        color: var(--text);
+        font-size: 14px;
+    }
+    
+    .preview-box {
+        background: var(--light);
+        border: 2px solid var(--border);
+        border-radius: 8px;
+        padding: 15px;
+        margin-top: 15px;
+        max-height: 250px;
+        overflow-y: auto;
+    }
+    
+    .preview-content {
+        font-family: 'Courier New', monospace;
+        font-size: 12px;
+        color: var(--text-light);
+        white-space: pre-wrap;
+        word-break: break-word;
+    }
+    
+    .button-group {
+        display: flex;
+        gap: 10px;
+        margin-top: 25px;
+    }
+    
+    .btn {
+        flex: 1;
+        padding: 12px 20px;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: var(--transition);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+    
+    .btn-primary {
+        background: var(--accent);
+        color: white;
+    }
+    
+    .btn-primary:hover {
+        background: #059669;
+        transform: translateY(-2px);
+    }
+    
+    .btn-primary:disabled {
+        background: #d1d5db;
+        cursor: not-allowed;
+        transform: none;
+    }
+    
+    .btn-secondary {
+        background: white;
+        color: var(--accent);
+        border: 2px solid var(--border);
+    }
+    
+    .btn-secondary:hover {
+        background: var(--light);
+        border-color: var(--accent);
+    }
+    
+    .btn-secondary:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+    
+    .alert {
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        display: none;
+        animation: slideDown 0.3s ease-out;
+    }
+    
+    .alert.show {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    
+    .alert-success {
+        background: rgba(16, 185, 129, 0.1);
+        border: 1px solid var(--success);
+        color: #047857;
+    }
+    
+    .alert-error {
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid var(--danger);
+        color: #991b1b;
+    }
+    
+    .alert-info {
+        background: rgba(8, 145, 178, 0.1);
+        border: 1px solid var(--secondary);
+        color: #0c4a6e;
+    }
+    
+    .alert-icon {
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+    
+    .loading {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 3px solid rgba(16, 185, 129, 0.2);
+        border-top: 3px solid var(--accent);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    
+    .progress-container {
+        margin-top: 20px;
+        display: none;
+    }
+    
+    .progress-container.show {
+        display: block;
+    }
+    
+    .progress-bar {
+        width: 100%;
+        height: 8px;
+        background: var(--border);
+        border-radius: 4px;
+        overflow: hidden;
+    }
+    
+    .progress-fill {
+        height: 100%;
+        background: var(--accent);
+        width: 0%;
+        transition: width 0.3s ease;
+    }
+    
+    .progress-text {
+        font-size: 12px;
+        color: var(--text-light);
+        margin-top: 8px;
+        text-align: center;
+    }
+    
+    .recent-exports {
+        background: white;
+        border-radius: 16px;
+        padding: 30px;
+        box-shadow: var(--shadow);
+    }
+    
+    .exports-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .exports-table th {
+        background: var(--light);
+        padding: 12px;
+        text-align: left;
+        font-weight: 600;
+        color: var(--primary);
+        border-bottom: 2px solid var(--border);
+    }
+    
+    .exports-table td {
+        padding: 12px;
+        border-bottom: 1px solid var(--border);
+        color: var(--text);
+    }
+    
+    .exports-table tr:hover {
+        background: var(--light);
+    }
+    
+    .status-badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    
+    .status-success {
+        background: rgba(16, 185, 129, 0.1);
+        color: #047857;
+    }
+    
+    .status-pending {
+        background: rgba(245, 158, 11, 0.1);
+        color: #92400e;
+    }
+    
+    .download-link {
+        color: var(--accent);
+        text-decoration: none;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+    }
+    
+    .download-link:hover {
+        text-decoration: underline;
+    }
+    
+    .divider {
+        display: flex;
+        align-items: center;
+        margin: 25px 0;
+        color: var(--text-light);
+        font-size: 13px;
+    }
+    
+    .divider::before,
+    .divider::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+    }
+    
+    .divider span {
+        padding: 0 10px;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: var(--text-light);
+    }
+    
+    .empty-state i {
+        font-size: 48px;
+        margin-bottom: 15px;
+        opacity: 0.5;
+    }
+    
+    @media (max-width: 768px) {
+        .export-container {
+            grid-template-columns: 1fr;
+        }
+        
+        .format-grid {
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+        }
+        
+        .page-header {
+            padding: 25px;
+        }
+        
+        .page-header h1 {
+            font-size: 24px;
+        }
+        
+        .button-group {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container" data-page="export_formats">
+    <!-- Header -->
+    <div class="page-header">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
+            <div>
+                <h1>Export Election Data</h1>
+                <p>Download election results, voter information, and system reports in multiple formats</p>
+            </div>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end;">
+                <a href="{% url 'accounts:faq' %}" style="padding: 8px 16px; background: white; border: 2px solid var(--border); border-radius: 8px; color: var(--secondary); text-decoration: none; font-weight: 600; font-size: 13px; white-space: nowrap;">
+                    <i class="fas fa-question-circle"></i> FAQ
+                </a>
+                <a href="{% url 'accounts:account_settings' %}" style="padding: 8px 16px; background: white; border: 2px solid var(--border); border-radius: 8px; color: var(--secondary); text-decoration: none; font-weight: 600; font-size: 13px; white-space: nowrap;">
+                    <i class="fas fa-cog"></i> Settings
+                </a>
+                <a href="{% url 'dashboard:dashboard' %}" style="padding: 8px 16px; background: white; border: 2px solid var(--border); border-radius: 8px; color: var(--secondary); text-decoration: none; font-weight: 600; font-size: 13px; white-space: nowrap;">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Alerts -->
+    <div id="successAlert" class="alert alert-success">
+        <div class="alert-icon">✓</div>
+        <div id="successMessage"></div>
+    </div>
+    
+    <div id="errorAlert" class="alert alert-error">
+        <div class="alert-icon">✕</div>
+        <div id="errorMessage"></div>
+    </div>
+    
+    <div id="infoAlert" class="alert alert-info">
+        <div class="alert-icon">ℹ</div>
+        <div id="infoMessage"></div>
+    </div>
+    
+    <!-- Export Sections -->
+    <div class="export-container">
+        <!-- Format Selection -->
+        <div class="export-section">
+            <div class="section-title">
+                <i class="fas fa-file-export"></i> Export Format
+            </div>
+            
+            <div class="format-grid" id="formatGrid">
+                <div class="format-option active" data-format="csv">
+                    <div class="format-icon">📄</div>
+                    <div class="format-name">CSV</div>
+                </div>
+                <div class="format-option" data-format="excel">
+                    <div class="format-icon">📊</div>
+                    <div class="format-name">Excel</div>
+                </div>
+                <div class="format-option" data-format="pdf">
+                    <div class="format-icon">📕</div>
+                    <div class="format-name">PDF</div>
+                </div>
+                <div class="format-option" data-format="json">
+                    <div class="format-icon">{ }</div>
+                    <div class="format-name">JSON</div>
+                </div>
+                <div class="format-option" data-format="xml">
+                    <div class="format-icon">< ></div>
+                    <div class="format-name">XML</div>
+                </div>
+            </div>
+            
+            <div class="divider"><span>or</span></div>
+            
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-info-circle"></i> Format Details
+                </label>
+                <div id="formatInfo" style="font-size: 14px; color: var(--text-light); line-height: 1.6;">
+                    Select a format to see details
+                </div>
+            </div>
+        </div>
+        
+        <!-- Data Selection -->
+        <div class="export-section">
+            <div class="section-title">
+                <i class="fas fa-database"></i> Select Data
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Data Type</label>
+                <select class="form-select" id="dataType">
+                    <option value="elections">Election Results</option>
+                    <option value="voters">Voter Information</option>
+                    <option value="candidates">Candidate Information</option>
+                    <option value="statistics">System Statistics</option>
+                    <option value="audit_log">Audit Log</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Time Range</label>
+                <select class="form-select" id="timeRange">
+                    <option value="all">All Time</option>
+                    <option value="today">Today</option>
+                    <option value="week">Last 7 Days</option>
+                    <option value="month">Last 30 Days</option>
+                    <option value="custom">Custom Range</option>
+                </select>
+            </div>
+            
+            <div class="form-group" id="customDateGroup" style="display: none;">
+                <label class="form-label">Date Range</label>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <input type="date" class="form-input" id="startDate" placeholder="Start Date">
+                    <input type="date" class="form-input" id="endDate" placeholder="End Date">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Include:</label>
+                <div class="checkbox-group">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="includeHeaders" checked>
+                        <label for="includeHeaders">Column Headers</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="includeMetadata">
+                        <label for="includeMetadata">Metadata</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="includeTimestamp" checked>
+                        <label for="includeTimestamp">Export Timestamp</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="button-group">
+                <button type="button" class="btn btn-secondary" id="previewBtn">
+                    <i class="fas fa-eye"></i> Preview
+                </button>
+                <button type="button" class="btn btn-primary" id="exportBtn">
+                    <i class="fas fa-download"></i> Export
+                </button>
+            </div>
+            
+            <!-- Progress -->
+            <div class="progress-container" id="progressContainer">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-text" id="progressText">Preparing export...</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Preview -->
+    <div class="export-section" id="previewSection" style="display: none;">
+        <div class="section-title">
+            <i class="fas fa-search"></i> Preview
+        </div>
+        <div class="preview-box">
+            <div class="preview-content" id="previewContent">No preview available</div>
+        </div>
+        <button type="button" class="btn btn-secondary" onclick="document.getElementById('previewSection').style.display='none';" style="width: 100%; margin-top: 15px;">
+            <i class="fas fa-times"></i> Close Preview
+        </button>
+    </div>
+    
+    <!-- Recent Exports -->
+    <div class="recent-exports">
+        <div class="section-title" style="margin-bottom: 20px;">
+            <i class="fas fa-history"></i> Recent Exports
+        </div>
+        
+        <table class="exports-table" id="exportsTable">
+            <thead>
+                <tr>
+                    <th>File Name</th>
+                    <th>Format</th>
+                    <th>Size</th>
+                    <th>Created</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="exportsBody">
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 40px;">
+                        <div class="empty-state">
+                            <i class="fas fa-file-circle-question"></i>
+                            <p style="margin-top: 10px;">No exports yet</p>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // ============ Configuration ============
+    const EXPORT_API = '{{ api_export|default:"/api/exports/" }}';
+    const PREVIEW_API = '{{ api_preview|default:"/api/exports/preview/" }}';
+    const CSRF_TOKEN = getCookie('csrftoken');
+    
+    let selectedFormat = 'csv';
+    let recentExports = [];
+    
+    // ============ Utility Functions ============
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    
+    function showAlert(type, message) {
+        const alertTypes = {
+            'success': { element: 'successAlert', messageId: 'successMessage' },
+            'error': { element: 'errorAlert', messageId: 'errorMessage' },
+            'info': { element: 'infoAlert', messageId: 'infoMessage' }
+        };
+        
+        const config = alertTypes[type];
+        if (!config) return;
+        
+        // Hide all alerts
+        Object.values(alertTypes).forEach(cfg => {
+            document.getElementById(cfg.element).classList.remove('show');
+        });
+        
+        // Show selected alert
+        const alertEl = document.getElementById(config.element);
+        const messageEl = document.getElementById(config.messageId);
+        messageEl.textContent = message;
+        alertEl.classList.add('show');
+        
+        // Auto-hide
+        if (type !== 'error') {
+            setTimeout(() => alertEl.classList.remove('show'), 5000);
+        }
+    }
+    
+    // ============ Format Information ============
+    const formatInfo = {
+        csv: {
+            icon: '📄',
+            description: 'Comma-separated values. Universal format, opens in Excel/Sheets.',
+            pros: ['Wide compatibility', 'Small file size', 'Easy to process'],
+            cons: ['Limited formatting', 'No formulas']
+        },
+        excel: {
+            icon: '📊',
+            description: 'Microsoft Excel format. Best for analysis and reports.',
+            pros: ['Full formatting', 'Formulas supported', 'Professional look'],
+            cons: ['Larger file size', 'Requires Excel/compatible software']
+        },
+        pdf: {
+            icon: '📕',
+            description: 'Portable Document Format. Best for distribution and printing.',
+            pros: ['Universal viewer', 'Preserves formatting', 'Secure'],
+            cons: ['Fixed layout', 'Hard to edit']
+        },
+        json: {
+            icon: '{ }',
+            description: 'JavaScript Object Notation. Best for APIs and integrations.',
+            pros: ['Structured data', 'API ready', 'Easy to parse'],
+            cons: ['Large file size', 'Requires JSON parser']
+        },
+        xml: {
+            icon: '< >',
+            description: 'Extensible Markup Language. Best for complex data structures.',
+            pros: ['Hierarchical', 'Self-describing', 'Extensible'],
+            cons: ['Verbose', 'Larger file size']
+        }
+    };
+    
+    // ============ Format Selection ============
+    document.querySelectorAll('.format-option').forEach(option => {
+        option.addEventListener('click', function() {
+            // Remove active from all
+            document.querySelectorAll('.format-option').forEach(o => o.classList.remove('active'));
+            // Add active to clicked
+            this.classList.add('active');
+            selectedFormat = this.dataset.format;
+            
+            // Update format info
+            const info = formatInfo[selectedFormat];
+            document.getElementById('formatInfo').innerHTML = `
+                <strong>${info.description}</strong>
+                <div style="margin-top: 10px;">
+                    <strong>Pros:</strong>
+                    <ul style="margin-left: 20px; margin-top: 5px;">
+                        ${info.pros.map(p => `<li>${p}</li>`).join('')}
+                    </ul>
+                </div>
+                <div style="margin-top: 10px;">
+                    <strong>Cons:</strong>
+                    <ul style="margin-left: 20px; margin-top: 5px;">
+                        ${info.cons.map(c => `<li>${c}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+        });
+    });
+    
+    // ============ Time Range Handling ============
+    document.getElementById('timeRange').addEventListener('change', function() {
+        const customGroup = document.getElementById('customDateGroup');
+        if (this.value === 'custom') {
+            customGroup.style.display = 'block';
+        } else {
+            customGroup.style.display = 'none';
+        }
+    });
+    
+    // ============ Preview Function ============
+    document.getElementById('previewBtn').addEventListener('click', async function() {
+        const dataType = document.getElementById('dataType').value;
+        const timeRange = document.getElementById('timeRange').value;
+        
+        this.disabled = true;
+        this.innerHTML = '<span class="loading"></span> Loading...';
+        
+        try {
+            const response = await fetch(PREVIEW_API, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': CSRF_TOKEN
+                },
+                credentials: 'same-origin',
+                body: JSON.stringify({
+                    format: selectedFormat,
+                    data_type: dataType,
+                    time_range: timeRange,
+                    include_headers: document.getElementById('includeHeaders').checked,
+                    include_metadata: document.getElementById('includeMetadata').checked,
+                    include_timestamp: document.getElementById('includeTimestamp').checked
+                })
+            });
+            
+            const data = await response.json();
+            
+            if (response.ok) {
+                document.getElementById('previewContent').textContent = data.preview;
+                document.getElementById('previewSection').style.display = 'block';
+                showAlert('info', 'Preview loaded');
+            } else {
+                showAlert('error', data.detail || 'Failed to load preview');
+            }
+        } catch (error) {
+            console.error('Preview error:', error);
+            showAlert('error', 'Network error. Please try again.');
+        } finally {
+            this.disabled = false;
+            this.innerHTML = '<i class="fas fa-eye"></i> Preview';
+        }
+    });
+    
+    // ============ Export Function ============
+    document.getElementById('exportBtn').addEventListener('click', async function() {
+        const dataType = document.getElementById('dataType').value;
+        const timeRange = document.getElementById('timeRange').value;
+        
+        // Validate selections
+        if (!selectedFormat || !dataType) {
+            showAlert('error', 'Please select format and data type');
+            return;
+        }
+        
+        this.disabled = true;
+        const originalHTML = this.innerHTML;
+        this.innerHTML = '<span class="loading"></span> Exporting...';
+        
+        // Show progress
+        const progressContainer = document.getElementById('progressContainer');
+        progressContainer.classList.add('show');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+        
+        // Simulate progress
+        let progress = 0;
+        const progressInterval = setInterval(() => {
+            progress += Math.random() * 30;
+            if (progress > 90) progress = 90;
+            progressFill.style.width = progress + '%';
+            progressText.textContent = `Processing... ${Math.round(progress)}%`;
+        }, 300);
+        
+        try {
+            const response = await fetch(EXPORT_API, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': CSRF_TOKEN
+                },
+                credentials: 'same-origin',
+                body: JSON.stringify({
+                    format: selectedFormat,
+                    data_type: dataType,
+                    time_range: timeRange,
+                    include_headers: document.getElementById('includeHeaders').checked,
+                    include_metadata: document.getElementById('includeMetadata').checked,
+                    include_timestamp: document.getElementById('includeTimestamp').checked
+                })
+            });
+            
+            const data = await response.json();
+            clearInterval(progressInterval);
+            progressFill.style.width = '100%';
+            progressText.textContent = 'Export complete!';
+            
+            if (response.ok) {
+                // Trigger download
+                const link = document.createElement('a');
+                link.href = data.download_url;
+                link.download = data.filename;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                // Add to recent exports
+                addRecentExport({
+                    filename: data.filename,
+                    format: selectedFormat,
+                    size: data.size,
+                    created: new Date().toLocaleString(),
+                    status: 'Completed',
+                    url: data.download_url
+                });
+                
+                showAlert('success', `Export completed! File: ${data.filename}`);
+                
+                // Hide progress after 2 seconds
+                setTimeout(() => {
+                    progressContainer.classList.remove('show');
+                }, 2000);
+            } else {
+                showAlert('error', data.detail || 'Export failed');
+            }
+        } catch (error) {
+            console.error('Export error:', error);
+            clearInterval(progressInterval);
+            showAlert('error', 'Network error. Please try again.');
+        } finally {
+            this.disabled = false;
+            this.innerHTML = originalHTML;
+        }
+    });
+    
+    // ============ Recent Exports Management ============
+    function addRecentExport(exportData) {
+        recentExports.unshift(exportData);
+        if (recentExports.length > 10) {
+            recentExports.pop();
+        }
+        updateExportsTable();
+    }
+    
+    function updateExportsTable() {
+        const tbody = document.getElementById('exportsBody');
+        
+        if (recentExports.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 40px;">
+                        <div class="empty-state">
+                            <i class="fas fa-file-circle-question"></i>
+                            <p style="margin-top: 10px;">No exports yet</p>
+                        </div>
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+        
+        tbody.innerHTML = recentExports.map(exp => `
+            <tr>
+                <td><i class="fas fa-file"></i> ${exp.filename}</td>
+                <td><strong>${exp.format.toUpperCase()}</strong></td>
+                <td>${exp.size || 'N/A'}</td>
+                <td style="font-size: 13px; color: var(--text-light);">${exp.created}</td>
+                <td>
+                    <span class="status-badge status-success">${exp.status}</span>
+                </td>
+                <td>
+                    <a href="${exp.url}" class="download-link" download>
+                        <i class="fas fa-download"></i> Download
+                    </a>
+                </td>
+            </tr>
+        `).join('');
+    }
+    
+    // ============ Initialization ============
+    window.addEventListener('DOMContentLoaded', () => {
+        // Set initial format info
+        const info = formatInfo['csv'];
+        document.getElementById('formatInfo').innerHTML = `
+            <strong>${info.description}</strong>
+            <div style="margin-top: 10px;">
+                <strong>Pros:</strong>
+                <ul style="margin-left: 20px; margin-top: 5px;">
+                    ${info.pros.map(p => `<li>${p}</li>`).join('')}
+                </ul>
+            </div>
+            <div style="margin-top: 10px;">
+                <strong>Cons:</strong>
+                <ul style="margin-left: 20px; margin-top: 5px;">
+                    ${info.cons.map(c => `<li>${c}</li>`).join('')}
+                </ul>
+            </div>
+        `;
+        
+        showAlert('info', 'Select format and data to export');
+    });
+    
+    // ============ Keyboard Shortcuts ============
+    document.addEventListener('keydown', function(e) {
+        // Ctrl+E to export
+        if (e.key === 'e' && e.ctrlKey) {
+            e.preventDefault();
+            document.getElementById('exportBtn').click();
+        }
+        
+        // Ctrl+P for preview
+        if (e.key === 'p' && e.ctrlKey) {
+            e.preventDefault();
+            document.getElementById('previewBtn').click();
+        }
+    });
+    
+    // ============ Navigation Links ============
+    document.addEventListener('DOMContentLoaded', () => {
+        // Support links tracking
+        const supportLinks = document.querySelectorAll('a[href*="faq"], a[href*="settings"], a[href*="dashboard"]');
+        supportLinks.forEach(link => {
+            link.addEventListener('click', function() {
+                const target = this.getAttribute('href');
+                console.log('Navigation link clicked:', target);
+            });
+        });
+    });
+</script>
+
+<!-- Support Section -->
+<div style="background: white; padding: 40px; border-radius: 16px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08); margin-top: 30px; animation: slideUp 0.5s ease-out 0.2s both;">
+    <h2 style="color: #0f172a; margin-bottom: 20px; font-size: 20px;">
+        <i class="fas fa-question-circle" style="color: #10b981; margin-right: 10px;"></i>
+        Export Help & Support
+    </h2>
+    
+    <p style="color: #64748b; margin-bottom: 25px; font-size: 15px;">
+        Need assistance with exporting data? Find answers and support options below.
+    </p>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+        <div style="padding: 20px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(8, 145, 178, 0.1)); border-radius: 12px; border: 1px solid #e2e8f0;">
+            <div style="font-size: 24px; margin-bottom: 10px;">
+                <i class="fas fa-book"></i>
+            </div>
+            <h3 style="font-size: 14px; color: #0f172a; margin-bottom: 8px; font-weight: 600;">Format Guide</h3>
+            <p style="font-size: 13px; color: #64748b; margin-bottom: 12px;">Learn about each export format</p>
+            <a href="{% url 'accounts:faq' %}" style="color: #0891b2; font-size: 13px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
+                <i class="fas fa-arrow-right"></i> Read Guide
+            </a>
+        </div>
+        
+        <div style="padding: 20px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(8, 145, 178, 0.1)); border-radius: 12px; border: 1px solid #e2e8f0;">
+            <div style="font-size: 24px; margin-bottom: 10px;">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <h3 style="font-size: 14px; color: #0f172a; margin-bottom: 8px; font-weight: 600;">Data Security</h3>
+            <p style="font-size: 13px; color: #64748b; margin-bottom: 12px;">How your data is protected</p>
+            <a href="{% url 'accounts:faq' %}" style="color: #0891b2; font-size: 13px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
+                <i class="fas fa-arrow-right"></i> Learn More
+            </a>
+        </div>
+        
+        <div style="padding: 20px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(8, 145, 178, 0.1)); border-radius: 12px; border: 1px solid #e2e8f0;">
+            <div style="font-size: 24px; margin-bottom: 10px;">
+                <i class="fas fa-envelope"></i>
+            </div>
+            <h3 style="font-size: 14px; color: #0f172a; margin-bottom: 8px; font-weight: 600;">Email Support</h3>
+            <p style="font-size: 13px; color: #64748b; margin-bottom: 12px;">Contact our support team</p>
+            <a href="mailto:support@evoting.edu" style="color: #0891b2; font-size: 13px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
+                <i class="fas fa-arrow-right"></i> support@evoting.edu
+            </a>
+        </div>
+        
+        <div style="padding: 20px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(8, 145, 178, 0.1)); border-radius: 12px; border: 1px solid #e2e8f0;">
+            <div style="font-size: 24px; margin-bottom: 10px;">
+                <i class="fas fa-cog"></i>
+            </div>
+            <h3 style="font-size: 14px; color: #0f172a; margin-bottom: 8px; font-weight: 600;">Settings</h3>
+            <p style="font-size: 13px; color: #64748b; margin-bottom: 12px;">Manage your preferences</p>
+            <a href="{% url 'accounts:account_settings' %}" style="color: #0891b2; font-size: 13px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
+                <i class="fas fa-arrow-right"></i> Go to Settings
+            </a>
+        </div>
+        
+        <div style="padding: 20px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(8, 145, 178, 0.1)); border-radius: 12px; border: 1px solid #e2e8f0;">
+            <div style="font-size: 24px; margin-bottom: 10px;">
+                <i class="fas fa-home"></i>
+            </div>
+            <h3 style="font-size: 14px; color: #0f172a; margin-bottom: 8px; font-weight: 600;">Dashboard</h3>
+            <p style="font-size: 13px; color: #64748b; margin-bottom: 12px;">Return to main dashboard</p>
+            <a href="{% url 'dashboard:dashboard' %}" style="color: #0891b2; font-size: 13px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
+                <i class="fas fa-arrow-right"></i> Go to Dashboard
+            </a>
+        </div>
+        
+        <div style="padding: 20px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(8, 145, 178, 0.1)); border-radius: 12px; border: 1px solid #e2e8f0;">
+            <div style="font-size: 24px; margin-bottom: 10px;">
+                <i class="fas fa-sync"></i>
+            </div>
+            <h3 style="font-size: 14px; color: #0f172a; margin-bottom: 8px; font-weight: 600;">System Status</h3>
+            <p style="font-size: 13px; color: #64748b; margin-bottom: 12px;">Check system health</p>
+            <a href="https://status.evoting.edu" target="_blank" style="color: #0891b2; font-size: 13px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
+                <i class="fas fa-arrow-right"></i> View Status
+            </a>
+        </div>
+    </div>
+</div>
+</div>

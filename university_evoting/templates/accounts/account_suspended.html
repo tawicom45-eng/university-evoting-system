@@ -1,0 +1,365 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Account Suspended - Account Status{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #0f172a;
+        --accent: #10b981;
+        --light-bg: #f8fafc;
+        --border: #e2e8f0;
+        --text-primary: #1e293b;
+        --text-secondary: #64748b;
+        --white: #ffffff;
+        --success-green: #10b981;
+        --error-red: #ef4444;
+        --warning-yellow: #f59e0b;
+    }
+    
+    .suspension-container {
+        background: var(--light-bg);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .floating-shapes {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+    }
+    
+    .shape {
+        position: absolute;
+        border-radius: 50%;
+        opacity: 0;
+    }
+    
+    .shape-1 { width: 300px; height: 300px; background: var(--error-red); top: 10%; right: 5%; opacity: 0; animation: float 12s infinite; }
+    .shape-2 { width: 200px; height: 200px; background: var(--warning-yellow); bottom: 15%; left: 8%; opacity: 0; animation: float 10s infinite reverse; }
+    
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-30px); } }
+    
+    .content-wrapper {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 60px 20px;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .header-section {
+        background: var(--white);
+        border-radius: 12px;
+        padding: 40px;
+        margin-bottom: 30px;
+        text-align: center;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        border-top: 4px solid var(--error-red);
+    }
+    
+    .header-section h1 {
+        color: var(--error-red);
+        font-size: 36px;
+        margin: 0 0 15px;
+    }
+    
+    .header-section p {
+        color: var(--text-secondary);
+        margin: 0;
+        font-size: 16px;
+        line-height: 1.6;
+    }
+    
+    .content-section {
+        background: var(--white);
+        border-radius: 12px;
+        padding: 40px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        margin-bottom: 25px;
+        border: 1px solid var(--border);
+    }
+    
+    .section-title {
+        color: var(--primary);
+        font-size: 22px;
+        margin: 0 0 20px;
+        font-weight: 700;
+    }
+    
+    .section-content {
+        color: var(--text-secondary);
+        line-height: 1.8;
+    }
+    
+    .section-content p {
+        margin: 0 0 15px;
+    }
+    
+    .section-content ul,
+    .section-content ol {
+        margin: 15px 0;
+        padding-left: 25px;
+    }
+    
+    .section-content li {
+        margin: 8px 0;
+    }
+    
+    .suspension-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin: 20px 0;
+    }
+    
+    .suspension-card {
+        background: var(--white);
+        padding: 20px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        border-left: 4px solid var(--error-red);
+        transition: all 0.3s ease;
+    }
+    
+    .suspension-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(239, 68, 68, 0.1);
+    }
+    
+    .card-title {
+        color: var(--primary);
+        font-weight: 700;
+        margin: 0 0 8px;
+        font-size: 15px;
+    }
+    
+    .card-text {
+        color: var(--text-secondary);
+        font-size: 13px;
+        margin: 0;
+        line-height: 1.5;
+    }
+    
+    .alert-box {
+        background: rgba(245, 158, 11, 0.05);
+        border: 2px solid var(--warning-yellow);
+        border-radius: 12px;
+        padding: 25px;
+        margin: 20px 0;
+    }
+    
+    .alert-box h4 {
+        color: #92400e;
+        margin: 0 0 10px;
+        font-size: 16px;
+    }
+    
+    .alert-box p {
+        color: #92400e;
+        margin: 5px 0;
+        font-size: 14px;
+    }
+    
+    .info-box {
+        background: rgba(16, 185, 129, 0.05);
+        border: 2px solid var(--accent);
+        border-radius: 12px;
+        padding: 25px;
+        margin: 20px 0;
+    }
+    
+    .info-box h4 {
+        color: var(--primary);
+        margin: 0 0 10px;
+        font-size: 16px;
+    }
+    
+    .info-box p {
+        color: var(--text-secondary);
+        margin: 5px 0;
+        font-size: 14px;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        margin-top: 25px;
+        justify-content: center;
+    }
+    
+    .btn {
+        padding: 12px 30px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+        font-size: 15px;
+    }
+    
+    .btn-primary {
+        background: var(--accent);
+        color: white;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+    }
+    
+    .btn-secondary {
+        background: var(--white);
+        color: var(--accent);
+        border: 2px solid var(--accent);
+    }
+    
+    .btn-secondary:hover {
+        background: var(--light-bg);
+        transform: translateY(-3px);
+    }
+    
+    @media (max-width: 768px) {
+        .header-section {
+            padding: 30px 20px;
+        }
+        
+        .header-section h1 {
+            font-size: 24px;
+        }
+        
+        .content-section {
+            padding: 25px;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+        
+        .btn {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="suspension-container">
+    <div class="floating-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+    </div>
+    
+    <div class="content-wrapper">
+        <div class="header-section">
+            <h1><i class="fas fa-ban"></i> Account Suspended</h1>
+            <p>
+                Your voting account has been suspended. Please review the information below to understand why and what steps you can take.
+            </p>
+        </div>
+        
+        <div class="alert-box">
+            <h4><i class="fas fa-exclamation-triangle"></i> Account Status</h4>
+            <p>
+                Your account is currently suspended and access to voting features is temporarily restricted. This action was taken to protect your account and ensure system integrity.
+            </p>
+        </div>
+        
+        <div class="content-section">
+            <h2 class="section-title">Possible Reasons for Suspension</h2>
+            <div class="section-content">
+                <p>Accounts may be suspended for the following reasons:</p>
+                <ul>
+                    <li><strong>Security concerns:</strong> Suspicious activity or potential unauthorized access detected</li>
+                    <li><strong>Verification issues:</strong> Failed to complete email or phone verification</li>
+                    <li><strong>Policy violation:</strong> Violation of the voting system terms of service</li>
+                    <li><strong>Multiple failed attempts:</strong> Too many unsuccessful login attempts</li>
+                    <li><strong>Account compromise:</strong> Evidence of account being compromised or misused</li>
+                    <li><strong>Administrative action:</strong> Suspension initiated by system administrators for investigative purposes</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="content-section">
+            <h2 class="section-title">What You Can Do</h2>
+            <div class="suspension-grid">
+                <div class="suspension-card">
+                    <p class="card-title"><i class="fas fa-envelope"></i> Contact Support</p>
+                    <p class="card-text">Reach out to our support team to understand the reason for suspension and discuss appeal options.</p>
+                </div>
+                <div class="suspension-card">
+                    <p class="card-title"><i class="fas fa-lock"></i> Secure Your Account</p>
+                    <p class="card-text">If you suspect unauthorized access, review your security settings and update your password immediately.</p>
+                </div>
+                <div class="suspension-card">
+                    <p class="card-title"><i class="fas fa-check-circle"></i> Verify Information</p>
+                    <p class="card-text">Ensure all account information, email address, and phone number are current and accurate.</p>
+                </div>
+                <div class="suspension-card">
+                    <p class="card-title"><i class="fas fa-file-alt"></i> File an Appeal</p>
+                    <p class="card-text">If you believe the suspension is in error, submit an appeal with supporting documentation.</p>
+                </div>
+                <div class="suspension-card">
+                    <p class="card-title"><i class="fas fa-question-circle"></i> Review Policies</p>
+                    <p class="card-text">Familiarize yourself with the voting system terms of service and conduct policies.</p>
+                </div>
+                <div class="suspension-card">
+                    <p class="card-title"><i class="fas fa-phone"></i> Call Support</p>
+                    <p class="card-text">Speak directly with a support representative for immediate assistance with your case.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="info-box">
+            <h4><i class="fas fa-info-circle"></i> Appeal Process</h4>
+            <p>
+                If you believe your account suspension is in error, you have the right to appeal. Our support team will review your case within 24-48 business hours. To submit an appeal, please contact the account support team with details about why you believe the suspension should be lifted.
+            </p>
+        </div>
+        
+        <div class="content-section">
+            <h2 class="section-title">Frequently Asked Questions</h2>
+            <div class="section-content">
+                <p><strong>How long will my account be suspended?</strong></p>
+                <p>Suspension duration depends on the reason. Some suspensions are automatically lifted after verification, while others require administrative review or successful appeal.</p>
+                
+                <p><strong>Can I vote while suspended?</strong></p>
+                <p>No, voting functionality is disabled during suspension. Once your account is reactivated, you'll have full access to participate in future elections.</p>
+                
+                <p><strong>What if I need immediate assistance?</strong></p>
+                <p>Call our 24/7 support line or visit the support office in person. Emergency cases are prioritized and resolved as quickly as possible.</p>
+            </div>
+        </div>
+        
+        <div class="content-section">
+            <h2 class="section-title">Account Support</h2>
+            <div class="section-content">
+                <p>Need immediate help with your suspended account? Contact our support team:</p>
+            </div>
+            <div class="info-box">
+                <h4><i class="fas fa-headset"></i> Account Support Team</h4>
+                <p><strong>Email:</strong> support@university.edu</p>
+                <p><strong>Phone:</strong> (555) 123-4567 (24/7 Support Available)</p>
+                <p><strong>Office:</strong> Student Services Building, Room 210</p>
+                <p style="font-size: 12px; margin-top: 15px;"><strong>Response time:</strong> Immediate for urgent cases</p>
+            </div>
+            
+            <div class="action-buttons">
+                <a href="{% url 'account_help' %}" class="btn btn-primary">
+                    <i class="fas fa-life-ring"></i> Get Help
+                </a>
+                <a href="{% url 'help' %}" class="btn btn-secondary">
+                    <i class="fas fa-book"></i> View Policies
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block hero %}{% endblock %}
+
+{% block pagination %}{% endblock %}

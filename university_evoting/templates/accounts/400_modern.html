@@ -1,0 +1,32 @@
+{% extends 'accounts/univote_base_modern.html' %}
+{% block title %}Bad Request (400){% endblock %}
+
+{% block extra_css %}
+<style>
+body { background:#0f172a; color:#e2e8f0; font-family:'Segoe UI',Tahoma,Arial,sans-serif; }
+.wrap { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:32px; }
+.card { background:#111827; border:1px solid #1f2937; border-radius:16px; padding:36px; max-width:760px; width:100%; box-shadow:0 18px 45px rgba(0,0,0,0.35); text-align:center; }
+.icon { font-size:46px; color:#f97316; margin-bottom:14px; }
+.title { font-size:30px; font-weight:800; margin-bottom:8px; color:#f8fafc; }
+.subtitle { color:#94a3b8; margin-bottom:22px; }
+.actions { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+.btn { border:none; border-radius:12px; padding:12px 18px; font-weight:700; cursor:pointer; transition:all .2s ease; }
+.primary { background:#10b981; color:#0b1526; }
+.secondary { background:#1f2937; color:#e2e8f0; border:1px solid #374151; }
+.btn:hover { transform: translateY(-1px); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="wrap">
+  <div class="card">
+    <div class="icon"><i class="fas fa-exclamation-circle"></i></div>
+    <div class="title">Bad Request (400)</div>
+    <div class="subtitle">Your request could not be processed. Please check and try again.</div>
+    <div class="actions">
+      <button class="btn primary" onclick="window.location.href='{% url 'accounts:voting-home' %}'">Back to Dashboard</button>
+      <button class="btn secondary" onclick="window.history.back()">Go Back</button>
+    </div>
+  </div>
+</div>
+{% endblock %}

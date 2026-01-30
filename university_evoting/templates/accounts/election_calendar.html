@@ -1,0 +1,1096 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Election Calendar - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+
+    .content-wrapper {
+        animation: fadeIn 0.6s ease-out;
+    }
+
+    .breadcrumb-nav {
+        margin-bottom: 20px;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .breadcrumb-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #0891b2;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        padding: 8px 16px;
+        background: rgba(8, 145, 178, 0.1);
+        border-radius: 6px;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(8, 145, 178, 0.2);
+    }
+
+    .breadcrumb-link:hover {
+        background: rgba(8, 145, 178, 0.15);
+        border-color: #0891b2;
+        transform: translateX(-2px);
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 40px;
+        background: linear-gradient(135deg, rgba(8, 145, 178, 0.1) 0%, rgba(16, 185, 129, 0.1) 100%);
+        padding: 40px 30px;
+        border-radius: 16px;
+        border: 1px solid rgba(8, 145, 178, 0.2);
+    }
+
+    .page-title {
+        font-size: 40px;
+        font-weight: 800;
+        background: linear-gradient(135deg, #0891b2 0%, #10b981 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+    }
+
+    .page-subtitle {
+        font-size: 16px;
+        color: #64748b;
+        margin: 12px 0 0 0;
+        font-weight: 500;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 16px;
+        margin-bottom: 32px;
+        animation: slideUp 0.6s ease-out 0.1s both;
+    }
+
+    .stat-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 22px;
+        text-align: center;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #0891b2 0%, #10b981 100%);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 12px 24px rgba(8, 145, 178, 0.15);
+        border-color: #0891b2;
+    }
+
+    .stat-value {
+        font-size: 32px;
+        font-weight: 700;
+        color: #0891b2;
+        margin-bottom: 6px;
+    }
+
+    .stat-label {
+        font-size: 12px;
+        color: #64748b;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+    }
+
+    .search-filter-section {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 32px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .search-filter-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr;
+        gap: 14px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .form-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #0f172a;
+    }
+
+    .form-control {
+        padding: 10px 14px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 13px;
+        font-family: inherit;
+        transition: all 0.3s ease;
+        background: white;
+        color: #0f172a;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #0891b2;
+        box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.1);
+    }
+
+    .tabs-container {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 24px;
+        border-bottom: 2px solid #e2e8f0;
+        overflow-x: auto;
+    }
+
+    .tab-button {
+        padding: 12px 20px;
+        background: transparent;
+        border: none;
+        font-weight: 600;
+        font-size: 14px;
+        color: #64748b;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border-bottom: 3px solid transparent;
+        margin-bottom: -2px;
+        white-space: nowrap;
+    }
+
+    .tab-button.active {
+        color: #0891b2;
+        border-bottom-color: #0891b2;
+    }
+
+    .tab-button:hover {
+        color: #0f172a;
+    }
+
+    .events-container {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 32px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .event-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 18px;
+        padding: 20px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        margin-bottom: 16px;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .event-item::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: linear-gradient(180deg, #0891b2 0%, #10b981 100%);
+    }
+
+    .event-item:hover {
+        background: white;
+        border-color: #0891b2;
+        box-shadow: 0 4px 12px rgba(8, 145, 178, 0.1);
+    }
+
+    .event-icon {
+        font-size: 32px;
+        color: #0891b2;
+        width: 50px;
+        height: 50px;
+        background: rgba(8, 145, 178, 0.1);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .event-content {
+        flex: 1;
+    }
+
+    .event-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0 0 6px 0;
+    }
+
+    .event-meta {
+        font-size: 13px;
+        color: #64748b;
+        margin: 0;
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    .event-meta-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .event-meta-item i {
+        color: #0891b2;
+    }
+
+    .event-description {
+        font-size: 12px;
+        color: #0f172a;
+        margin-top: 8px;
+        font-weight: 500;
+    }
+
+    .event-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .phase-badge {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        white-space: nowrap;
+    }
+
+    .phase-registration {
+        background: #dbeafe;
+        color: #0c4a6e;
+    }
+
+    .phase-nomination {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .phase-campaigning {
+        background: #fce7f3;
+        color: #831843;
+    }
+
+    .phase-voting {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .phase-results {
+        background: #e0e7ff;
+        color: #3730a3;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        white-space: nowrap;
+    }
+
+    .status-upcoming {
+        background: #dbeafe;
+        color: #0c4a6e;
+    }
+
+    .status-ongoing {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .status-past {
+        background: #f3e8ff;
+        color: #6b21a8;
+    }
+
+    .btn {
+        padding: 10px 18px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        border: none;
+        font-family: inherit;
+    }
+
+    .btn i {
+        font-size: 13px;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #0891b2 0%, #10b981 100%);
+        color: white;
+        border: 1px solid #0891b2;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(8, 145, 178, 0.3);
+    }
+
+    .btn-secondary {
+        background: white;
+        color: #0891b2;
+        border: 1px solid #0891b2;
+    }
+
+    .btn-secondary:hover {
+        background: rgba(8, 145, 178, 0.05);
+    }
+
+    .btn-sm {
+        padding: 8px 12px;
+        font-size: 11px;
+    }
+
+    .no-data {
+        text-align: center;
+        padding: 60px 20px;
+        color: #64748b;
+    }
+
+    .no-data i {
+        font-size: 48px;
+        color: #cbd5e1;
+        margin-bottom: 16px;
+        display: block;
+    }
+
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        animation: fadeIn 0.3s ease;
+    }
+
+    .modal.show {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-content {
+        background: white;
+        border-radius: 12px;
+        padding: 32px;
+        max-width: 600px;
+        width: 90%;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        animation: slideUp 0.3s ease;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+
+    .modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 20px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .modal-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0;
+    }
+
+    .modal-close {
+        background: transparent;
+        border: none;
+        font-size: 20px;
+        color: #94a3b8;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .modal-close:hover {
+        color: #0f172a;
+    }
+
+    .modal-body {
+        margin-bottom: 24px;
+    }
+
+    .modal-detail {
+        margin-bottom: 16px;
+    }
+
+    .modal-detail-label {
+        font-size: 12px;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 4px;
+    }
+
+    .modal-detail-value {
+        font-size: 14px;
+        color: #0f172a;
+    }
+
+    .modal-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 16px 24px;
+        background: #10b981;
+        color: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        z-index: 10000;
+        animation: slideIn 0.3s ease;
+        font-weight: 600;
+        max-width: 400px;
+    }
+
+    .notification.error {
+        background: #ef4444;
+    }
+
+    .notification.info {
+        background: #0891b2;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateX(400px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @media (max-width: 1024px) {
+        .search-filter-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .page-title {
+            font-size: 28px;
+        }
+
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .event-item {
+            flex-direction: column;
+        }
+
+        .event-actions {
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        .modal-actions {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .page-title {
+            font-size: 24px;
+            gap: 8px;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .page-header {
+            padding: 24px 16px;
+        }
+
+        .events-container,
+        .search-filter-section {
+            padding: 16px;
+        }
+
+        .event-meta {
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .modal-content {
+            padding: 20px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block hero %}
+<div class="page-container" data-page="election_calendar">
+    <div class="content-wrapper">
+        <!-- Breadcrumb Navigation -->
+        <div class="breadcrumb-nav">
+            <a href="/" class="breadcrumb-link">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+        </div>
+
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">
+                <i class="fas fa-calendar-alt"></i> Election Calendar
+            </h1>
+            <p class="page-subtitle">Important dates, key milestones, and election phases</p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="totalEvents">0</div>
+                <div class="stat-label">Total Events</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="upcomingCount">0</div>
+                <div class="stat-label">Upcoming</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="ongoingCount">0</div>
+                <div class="stat-label">Ongoing</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="daysRemaining">0</div>
+                <div class="stat-label">Days to Voting</div>
+            </div>
+        </div>
+
+        <!-- Search & Filter Section -->
+        <div class="search-filter-section">
+            <div class="search-filter-grid">
+                <div class="form-group">
+                    <label class="form-label">Search Events</label>
+                    <input type="text" class="form-control" id="searchInput" placeholder="Search by event name or phase..." onkeyup="filterEvents()">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Phase</label>
+                    <select class="form-control" id="phaseFilter" onchange="filterEvents()">
+                        <option value="">All Phases</option>
+                        <option value="registration">Registration</option>
+                        <option value="nomination">Nomination</option>
+                        <option value="campaigning">Campaigning</option>
+                        <option value="voting">Voting</option>
+                        <option value="results">Results</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Status</label>
+                    <select class="form-control" id="statusFilter" onchange="filterEvents()">
+                        <option value="">All Status</option>
+                        <option value="upcoming">Upcoming</option>
+                        <option value="ongoing">Ongoing</option>
+                        <option value="past">Past</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs Section -->
+        <div class="tabs-container">
+            <button class="tab-button active" data-tab="all" onclick="switchTab('all')">
+                <i class="fas fa-list"></i> All Events
+            </button>
+            <button class="tab-button" data-tab="upcoming" onclick="switchTab('upcoming')">
+                <i class="fas fa-clock"></i> Upcoming
+            </button>
+            <button class="tab-button" data-tab="ongoing" onclick="switchTab('ongoing')">
+                <i class="fas fa-play-circle"></i> Ongoing
+            </button>
+            <button class="tab-button" data-tab="past" onclick="switchTab('past')">
+                <i class="fas fa-check"></i> Past
+            </button>
+            <button class="tab-button" data-tab="voting" onclick="switchTab('voting')">
+                <i class="fas fa-vote-yea"></i> Voting Phase
+            </button>
+        </div>
+
+        <!-- Events List -->
+        <div class="events-container">
+            <div id="eventsContent"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Event Details Modal -->
+<div class="modal" id="detailsModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title" id="modalTitle">Event Details</h3>
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="modal-detail">
+                <div class="modal-detail-label">Event</div>
+                <div class="modal-detail-value" id="modalEventName"></div>
+            </div>
+            <div class="modal-detail">
+                <div class="modal-detail-label">Phase</div>
+                <div class="modal-detail-value" id="modalPhase"></div>
+            </div>
+            <div class="modal-detail">
+                <div class="modal-detail-label">Start Date</div>
+                <div class="modal-detail-value" id="modalStartDate"></div>
+            </div>
+            <div class="modal-detail">
+                <div class="modal-detail-label">End Date</div>
+                <div class="modal-detail-value" id="modalEndDate"></div>
+            </div>
+            <div class="modal-detail">
+                <div class="modal-detail-label">Status</div>
+                <div class="modal-detail-value" id="modalStatus"></div>
+            </div>
+            <div class="modal-detail">
+                <div class="modal-detail-label">Description</div>
+                <div class="modal-detail-value" id="modalDescription"></div>
+            </div>
+            <div class="modal-detail">
+                <div class="modal-detail-label">Action Items</div>
+                <div class="modal-detail-value" id="modalActions"></div>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeModal()">
+                <i class="fas fa-times"></i> Close
+            </button>
+            <button class="btn btn-primary" onclick="remindLater()">
+                <i class="fas fa-bell"></i> Remind Me
+            </button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block content %}{% endblock %}
+
+{% block pagination %}{% endblock %}
+
+<script>
+    // ===== CONFIGURATION =====
+    const API_BASE_URL = '/api/election-calendar';
+
+    // ===== CSRF TOKEN HELPER =====
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    const csrftoken = getCookie('csrftoken');
+
+    // ===== NOTIFICATION SYSTEM =====
+    function showNotification(message, type = 'success') {
+        const notification = document.createElement('div');
+        notification.className = `notification ${type}`;
+        notification.innerHTML = `
+            <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+            ${message}
+        `;
+        document.body.appendChild(notification);
+
+        setTimeout(() => {
+            notification.remove();
+        }, 5000);
+    }
+
+    // ===== DATA SOURCE =====
+    const mockEvents = [
+        {
+            id: 'EVT-001',
+            name: 'Voter Registration Opens',
+            phase: 'registration',
+            startDate: '2026-01-20',
+            endDate: '2026-02-15',
+            status: 'ongoing',
+            description: 'Registration period for eligible voters to register for the elections',
+            actions: 'Complete your voter registration if you haven\'t already',
+            icon: 'fas fa-user-plus'
+        },
+        {
+            id: 'EVT-002',
+            name: 'Candidate Nomination Period',
+            phase: 'nomination',
+            startDate: '2026-02-16',
+            endDate: '2026-02-28',
+            status: 'upcoming',
+            description: 'Period for interested candidates to submit their nominations',
+            actions: 'Submit nomination forms with required documents and signatures',
+            icon: 'fas fa-file-contract'
+        },
+        {
+            id: 'EVT-003',
+            name: 'Candidate Approval & Verification',
+            phase: 'nomination',
+            startDate: '2026-03-01',
+            endDate: '2026-03-10',
+            status: 'upcoming',
+            description: 'Election committee reviews and approves candidate nominations',
+            actions: 'Committee members review submissions and verify candidate eligibility',
+            icon: 'fas fa-check-double'
+        },
+        {
+            id: 'EVT-004',
+            name: 'Campaign Period Begins',
+            phase: 'campaigning',
+            startDate: '2026-03-11',
+            endDate: '2026-03-20',
+            status: 'upcoming',
+            description: 'Approved candidates begin their campaign activities and debates',
+            actions: 'Attend candidate debates and review campaign platforms',
+            icon: 'fas fa-megaphone'
+        },
+        {
+            id: 'EVT-005',
+            name: 'Candidate Debates & Forums',
+            phase: 'campaigning',
+            startDate: '2026-03-11',
+            endDate: '2026-03-19',
+            status: 'upcoming',
+            description: 'Series of public debates and candidate forums',
+            actions: 'Watch debates and submit questions to candidates',
+            icon: 'fas fa-comments'
+        },
+        {
+            id: 'EVT-006',
+            name: 'Voting Day - Presidential Election',
+            phase: 'voting',
+            startDate: '2026-03-21',
+            endDate: '2026-03-21',
+            status: 'upcoming',
+            description: 'Official voting day for presidential election',
+            actions: 'Cast your vote at designated polling stations from 8 AM to 4 PM',
+            icon: 'fas fa-vote-yea'
+        },
+        {
+            id: 'EVT-007',
+            name: 'Results Certification',
+            phase: 'results',
+            startDate: '2026-03-22',
+            endDate: '2026-03-25',
+            status: 'upcoming',
+            description: 'Results tabulation and official certification',
+            actions: 'Monitor results announcements and official certifications',
+            icon: 'fas fa-clipboard-check'
+        },
+        {
+            id: 'EVT-008',
+            name: 'Final Results Announcement',
+            phase: 'results',
+            startDate: '2026-03-26',
+            endDate: '2026-03-26',
+            status: 'upcoming',
+            description: 'Official announcement of election results',
+            actions: 'Witness the official results announcement ceremony',
+            icon: 'fas fa-trophy'
+        }
+    ];
+
+    let currentFilter = 'all';
+
+    // ===== FILTER EVENTS =====
+    function filterEvents() {
+        const search = document.getElementById('searchInput').value.toLowerCase();
+        const phase = document.getElementById('phaseFilter').value;
+        const status = document.getElementById('statusFilter').value;
+
+        let filtered = mockEvents.filter(event => {
+            const matchSearch = event.name.toLowerCase().includes(search) || 
+                              event.description.toLowerCase().includes(search);
+            const matchPhase = !phase || event.phase === phase;
+            const matchStatus = !status || event.status === status;
+            return matchSearch && matchPhase && matchStatus;
+        });
+
+        renderEvents(filtered);
+    }
+
+    // ===== RENDER EVENTS =====
+    function renderEvents(events) {
+        const container = document.getElementById('eventsContent');
+        
+        if (events.length === 0) {
+            container.innerHTML = `
+                <div class="no-data">
+                    <i class="fas fa-inbox"></i>
+                    <p>No events found. Try adjusting your filters.</p>
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = events.map(event => {
+            const phaseClass = `phase-${event.phase}`;
+            const statusClass = `status-${event.status}`;
+            const phaseLabel = event.phase.charAt(0).toUpperCase() + event.phase.slice(1);
+            const statusLabel = event.status.charAt(0).toUpperCase() + event.status.slice(1);
+            const today = new Date('2026-01-26');
+            const startDate = new Date(event.startDate);
+            const daysAway = Math.ceil((startDate - today) / (1000 * 60 * 60 * 24));
+            
+            return `
+                <div class="event-item">
+                    <div class="event-icon">
+                        <i class="${event.icon}"></i>
+                    </div>
+                    <div class="event-content">
+                        <p class="event-title">${event.name}</p>
+                        <p class="event-meta">
+                            <span class="event-meta-item"><i class="fas fa-calendar"></i> ${new Date(event.startDate).toLocaleDateString()}</span>
+                            <span class="event-meta-item"><i class="fas fa-hourglass-end"></i> ${new Date(event.endDate).toLocaleDateString()}</span>
+                        </p>
+                        <p class="event-description">${event.description}</p>
+                    </div>
+                    <div class="event-actions">
+                        <span class="phase-badge ${phaseClass}">${phaseLabel}</span>
+                        <span class="status-badge ${statusClass}">${statusLabel}</span>
+                        <button class="btn btn-sm btn-primary" onclick="viewEventDetails('${event.id}')">
+                            <i class="fas fa-eye"></i> Details
+                        </button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // ===== LOAD EVENTS BY TAB =====
+    function loadEventsByTab(tab) {
+        let filtered = mockEvents;
+
+        if (tab === 'upcoming') {
+            filtered = mockEvents.filter(e => e.status === 'upcoming');
+        } else if (tab === 'ongoing') {
+            filtered = mockEvents.filter(e => e.status === 'ongoing');
+        } else if (tab === 'past') {
+            filtered = mockEvents.filter(e => e.status === 'past');
+        } else if (tab === 'voting') {
+            filtered = mockEvents.filter(e => e.phase === 'voting');
+        }
+
+        renderEvents(filtered);
+    }
+
+    // ===== SWITCH TABS =====
+    function switchTab(tabName) {
+        currentFilter = tabName;
+        document.querySelectorAll('.tab-button').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+        loadEventsByTab(tabName);
+        document.getElementById('searchInput').value = '';
+        document.getElementById('phaseFilter').value = '';
+        document.getElementById('statusFilter').value = '';
+    }
+
+    // ===== VIEW EVENT DETAILS =====
+    function viewEventDetails(eventId) {
+        const event = mockEvents.find(e => e.id === eventId);
+        if (!event) return;
+
+        document.getElementById('modalTitle').textContent = event.name;
+        document.getElementById('modalEventName').textContent = event.name;
+        document.getElementById('modalPhase').textContent = event.phase.toUpperCase();
+        document.getElementById('modalStartDate').textContent = new Date(event.startDate).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        document.getElementById('modalEndDate').textContent = new Date(event.endDate).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        document.getElementById('modalStatus').textContent = event.status.toUpperCase();
+        document.getElementById('modalDescription').textContent = event.description;
+        document.getElementById('modalActions').textContent = event.actions;
+
+        window.currentEventId = eventId;
+        document.getElementById('detailsModal').classList.add('show');
+    }
+
+    // ===== REMIND LATER =====
+    async function remindLater() {
+        const eventId = window.currentEventId;
+        
+        try {
+            const response = await fetch(`${API_BASE_URL}/${eventId}/remind`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken
+                },
+                body: JSON.stringify({ eventId: eventId, remindAt: new Date().toISOString() })
+            });
+
+            if (response.ok) {
+                showNotification('Reminder set! You\'ll be notified before this event.', 'success');
+                closeModal();
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            showNotification('Error setting reminder', 'error');
+        }
+    }
+
+    async function loadEventsFromApi() {
+        try {
+            const res = await fetch('/api/elections/', { credentials: 'same-origin' });
+            if (!res.ok) throw new Error('fetch_failed');
+            const data = await res.json();
+            const events = (data.elections || []).map((e, idx) => ({
+                id: e.id || `e-${idx}`,
+                name: e.title || e.name || 'Election',
+                phase: e.status || 'upcoming',
+                startDate: e.start_date || e.start_time,
+                endDate: e.end_date || e.end_time,
+                status: e.status || 'upcoming',
+                description: e.description || '',
+                actions: 'You are eligible to vote',
+                icon: 'fas fa-vote-yea'
+            }));
+            if (events.length) {
+                mockEvents.length = 0;
+                mockEvents.push(...events);
+            }
+        } catch (e) {
+            console.warn('Using static calendar events', e.message);
+        }
+    }
+
+    // ===== UPDATE STATS =====
+    function updateStats() {
+        const today = new Date('2026-01-26');
+        const votingDate = new Date('2026-03-21');
+        const upcoming = mockEvents.filter(e => e.status === 'upcoming').length;
+        const ongoing = mockEvents.filter(e => e.status === 'ongoing').length;
+        const daysRemaining = Math.ceil((votingDate - today) / (1000 * 60 * 60 * 24));
+
+        document.getElementById('totalEvents').textContent = mockEvents.length;
+        document.getElementById('upcomingCount').textContent = upcoming;
+        document.getElementById('ongoingCount').textContent = ongoing;
+        document.getElementById('daysRemaining').textContent = daysRemaining;
+    }
+
+    // ===== MODAL FUNCTIONS =====
+    function closeModal() {
+        document.getElementById('detailsModal').classList.remove('show');
+    }
+
+    // ===== INITIALIZATION =====
+    document.addEventListener('DOMContentLoaded', async function() {
+        console.log('Election Calendar Page Initialized');
+        
+        await loadEventsFromApi();
+        updateStats();
+        loadEventsByTab('all');
+
+        document.getElementById('detailsModal').addEventListener('click', function(event) {
+            if (event.target === this) {
+                closeModal();
+            }
+        });
+
+        window.calendarAPI = {
+            viewEventDetails: viewEventDetails,
+            remindLater: remindLater,
+            switchTab: switchTab,
+            filterEvents: filterEvents,
+            updateStats: updateStats
+        };
+    });
+</script>

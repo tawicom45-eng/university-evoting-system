@@ -1,0 +1,338 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Confirm Your Vote - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary-green: #00b359;
+        --secondary-green: #009d4d;
+        --light-green: #e6f7f0;
+        --very-light-green: #f0faf6;
+        --background: #f5f7fa;
+        --text: #1e293b;
+        --text-light: #64748b;
+        --warning: #f59e0b;
+        --success: #10b981;
+        --error: #ef4444;
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--background); color: var(--text); }
+
+    @keyframes slideInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .container { max-width: 600px; margin: 0 auto; padding: 40px 20px; }
+    #notificationContainer { position: fixed; top: 20px; right: 20px; max-width: 400px; z-index: 1000; }
+
+    .confirm-card {
+        background: white; border-radius: 16px; padding: 35px; box-shadow: var(--shadow); text-align: center;
+        animation: slideInUp 0.6s ease-out; border-left: 5px solid var(--primary-green); margin-bottom: 20px;
+    }
+
+    .confirm-icon { font-size: 3em; color: var(--primary-green); margin-bottom: 15px; }
+    .confirm-title { font-size: 1.6em; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+    .confirm-subtitle { font-size: 0.95em; color: var(--text-light); margin-bottom: 20px; }
+
+    .vote-details {
+        background: var(--very-light-green); border-radius: 10px; padding: 18px; margin-bottom: 20px;
+        border-left: 4px solid var(--primary-green);
+    }
+
+    .detail-row {
+        display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--light-green);
+    }
+    .detail-row:last-child { border-bottom: none; }
+    .detail-label { font-weight: 600; color: var(--text); font-size: 0.9em; }
+    .detail-value { color: var(--primary-green); font-weight: 700; }
+
+    .timer-box {
+        background: rgba(245, 158, 11, 0.15); border-radius: 8px; padding: 10px; margin-bottom: 18px;
+        border-left: 3px solid var(--warning); font-size: 0.9em;
+    }
+    .timer-value { font-size: 1.2em; font-weight: 700; color: var(--warning); animation: pulse 1s infinite; }
+
+    .action-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0; }
+
+    .btn {
+        padding: 12px 16px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.9em;
+        transition: var(--transition); display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+
+    .btn-primary { background: var(--primary-green); color: white; }
+    .btn-primary:hover { background: var(--secondary-green); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 179, 89, 0.3); }
+
+    .btn-secondary { background: white; color: var(--primary-green); border: 2px solid var(--primary-green); }
+    .btn-secondary:hover { background: var(--light-green); }
+
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .info-box {
+        background: linear-gradient(135deg, var(--light-green) 0%, var(--very-light-green) 100%);
+        border-left: 4px solid var(--primary-green); border-radius: 8px; padding: 16px; font-size: 0.85em; color: var(--text-light);
+    }
+
+    .notification {
+        padding: 12px 16px; border-radius: 8px; margin-bottom: 12px; display: flex; align-items: center; gap: 10px;
+        animation: slideInUp 0.3s ease-out; font-size: 0.9em;
+    }
+
+    .notification.success { background: rgba(16, 185, 129, 0.15); color: #047857; border-left: 4px solid var(--success); }
+    .notification.error { background: rgba(239, 68, 68, 0.15); color: #991b1b; border-left: 4px solid var(--error); }
+    .notification.warning { background: rgba(245, 158, 11, 0.15); color: #92400e; border-left: 4px solid var(--warning); }
+
+    @media (max-width: 600px) {
+        .container { padding: 25px 15px; }
+        .confirm-card { padding: 25px 18px; }
+        .confirm-title { font-size: 1.3em; }
+        .action-buttons { grid-template-columns: 1fr; }
+        #notificationContainer { right: 10px; left: 10px; max-width: none; }
+    }
+</style>
+{% endblock %}
+
+{% block hero %}
+<div class="container" data-page="vote_confirmation">
+    <div id="notificationContainer"></div>
+
+    <div class="confirm-card">
+        <div class="confirm-icon">✓</div>
+        <h1 class="confirm-title">Confirm Your Vote</h1>
+        <p class="confirm-subtitle">Review your selection before final submission</p>
+
+        <div class="vote-details">
+            <div class="detail-row">
+                <span class="detail-label">Election</span>
+                <span class="detail-value" id="electionName">Loading...</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Candidate</span>
+                <span class="detail-value" id="candidateName">Loading...</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Status</span>
+                <span class="detail-value">Ready to Submit</span>
+            </div>
+        </div>
+
+        <div class="timer-box">
+            <span class="timer-text">Time remaining: </span>
+            <span class="timer-value" id="timerDisplay">5:00</span>
+        </div>
+    </div>
+
+    <div class="action-buttons">
+        <button class="btn btn-secondary" id="goBackBtn" onclick="if(voteConfirmationController) voteConfirmationController.goBack()">
+            <i class="fas fa-arrow-left"></i> Change
+        </button>
+        <button class="btn btn-primary" id="confirmVoteBtn" onclick="if(voteConfirmationController) voteConfirmationController.submitVote()">
+            <i class="fas fa-check"></i> Confirm Vote
+        </button>
+    </div>
+
+    <div class="info-box">
+        <strong><i class="fas fa-lock"></i> Security:</strong> Your vote is private, confidential, and cannot be changed once submitted. This page expires in 5 minutes.
+    </div>
+</div>
+
+<script>
+class VoteConfirmationController {
+    constructor() {
+        this.state = {
+            csrfToken: '',
+            electionId: new URLSearchParams(window.location.search).get('election_id') || '1',
+            candidateId: new URLSearchParams(window.location.search).get('candidate_id'),
+            electionName: 'Loading...',
+            candidateName: 'Loading...',
+            isSubmitting: false,
+            timeRemaining: 300,
+            countdownInterval: null,
+            apiBaseUrl: '/api/accounts'
+        };
+        this.init();
+    }
+
+    init() {
+        this.getCsrfToken();
+        this.loadVoteData();
+        this.startCountdown();
+        this.setupEventListeners();
+        this.trackPageView();
+        console.log('VoteConfirmationController initialized');
+    }
+
+    getCsrfToken() {
+        const token = document.querySelector('input[name="csrfmiddlewaretoken"]')?.value ||
+                     document.cookie.split(';').find(c => c.trim().startsWith('csrftoken='))?.split('=')[1];
+        this.state.csrfToken = token || '';
+    }
+
+    loadVoteData() {
+        const electionName = sessionStorage.getItem('election_name') || 'University Election 2026';
+        const candidateName = sessionStorage.getItem('candidate_name') || 'Loading...';
+        
+        this.state.electionName = electionName;
+        this.state.candidateName = candidateName;
+        
+        document.getElementById('electionName').textContent = electionName;
+        document.getElementById('candidateName').textContent = candidateName;
+    }
+
+    startCountdown() {
+        const updateTimer = () => {
+            const minutes = Math.floor(this.state.timeRemaining / 60);
+            const seconds = this.state.timeRemaining % 60;
+            document.getElementById('timerDisplay').textContent = 
+                `${minutes}:${seconds.toString().padStart(2, '0')}`;
+
+            if (this.state.timeRemaining <= 0) {
+                clearInterval(this.state.countdownInterval);
+                this.showNotification('Page expired. Redirecting...', 'warning');
+                setTimeout(() => window.location.href = '/accounts/election-list/', 1500);
+                return;
+            }
+
+            if (this.state.timeRemaining < 60) {
+                document.getElementById('timerDisplay').style.color = '#ef4444';
+            }
+
+            this.state.timeRemaining--;
+        };
+
+        this.state.countdownInterval = setInterval(updateTimer, 1000);
+        updateTimer();
+    }
+
+    setupEventListeners() {
+        window.addEventListener('beforeunload', (e) => {
+            if (!this.state.isSubmitting && this.state.timeRemaining > 0) {
+                e.preventDefault();
+                e.returnValue = 'Your vote has not been submitted yet!';
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.altKey && e.key === 'c') { e.preventDefault(); this.submitVote(); }
+            if (e.altKey && e.key === 'b') { e.preventDefault(); this.goBack(); }
+        });
+    }
+
+    async submitVote() {
+        if (this.state.isSubmitting) return;
+        
+        if (!confirm(`Confirm your vote for ${this.state.candidateName}?\n\nThis cannot be undone.`)) {
+            this.logUserInteraction('vote_submission_cancelled');
+            return;
+        }
+
+        this.state.isSubmitting = true;
+        const btn = document.getElementById('confirmVoteBtn');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+        btn.disabled = true;
+
+        try {
+            const response = await fetch(`${this.state.apiBaseUrl}/vote/submit/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': this.state.csrfToken
+                },
+                body: JSON.stringify({
+                    election_id: this.state.electionId,
+                    candidate_id: this.state.candidateId,
+                    timestamp: new Date().toISOString()
+                }),
+                credentials: 'same-origin'
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                this.showNotification('✓ Vote submitted successfully!', 'success');
+                this.logUserInteraction('vote_submitted', { election_id: this.state.electionId });
+                clearInterval(this.state.countdownInterval);
+                setTimeout(() => window.location.href = '/accounts/vote-confirmed/', 1500);
+            } else {
+                throw new Error(`Server error: ${response.status}`);
+            }
+        } catch (error) {
+            console.error('Submission error:', error);
+            this.showNotification(`Error: ${error.message}. Please try again.`, 'error');
+            this.logUserInteraction('vote_submission_failed', { error: error.message });
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+            this.state.isSubmitting = false;
+        }
+    }
+
+    goBack() {
+        if (confirm('Return to voting booth to change your selection?')) {
+            clearInterval(this.state.countdownInterval);
+            this.logUserInteraction('went_back_to_voting');
+            window.history.back();
+        }
+    }
+
+    showNotification(message, type = 'info') {
+        const container = document.getElementById('notificationContainer');
+        const notification = document.createElement('div');
+        notification.className = `notification ${type}`;
+        
+        const icons = { success: 'fa-check-circle', error: 'fa-exclamation-circle', warning: 'fa-exclamation-triangle' };
+        notification.innerHTML = `<i class="fas ${icons[type] || 'fa-info-circle'}"></i><span>${message}</span>`;
+
+        container.appendChild(notification);
+
+        if (type !== 'info') {
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                setTimeout(() => notification.remove(), 300);
+            }, 4000);
+        }
+    }
+
+    trackPageView() {
+        this.logUserInteraction('page_view', { page: 'vote_confirmation' });
+    }
+
+    logUserInteraction(action, data = {}) {
+        const payload = {
+            action, page: 'vote_confirmation', timestamp: new Date().toISOString(),
+            user_agent: navigator.userAgent, ...data
+        };
+
+        if (navigator.sendBeacon) {
+            navigator.sendBeacon(`${this.state.apiBaseUrl}/analytics/`, JSON.stringify(payload));
+        } else {
+            fetch(`${this.state.apiBaseUrl}/analytics/`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload), keepalive: true
+            }).catch(() => {});
+        }
+    }
+
+    destroy() {
+        if (this.state.countdownInterval) clearInterval(this.state.countdownInterval);
+    }
+}
+
+let voteConfirmationController;
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+        voteConfirmationController = new VoteConfirmationController();
+    });
+} else {
+    voteConfirmationController = new VoteConfirmationController();
+}
+
+window.voteConfirmationController = voteConfirmationController;
+window.addEventListener('unload', () => voteConfirmationController?.destroy());
+</script>
+{% endblock %}
+
+{% block content %}{% endblock %}
+{% block pagination %}{% endblock %}

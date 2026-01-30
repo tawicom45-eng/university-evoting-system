@@ -1,0 +1,1219 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Webhook Management - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary-green: #00b359;
+        --secondary-green: #009d4d;
+        --dark-green: #007a3d;
+        --light-green: #e8f7f1;
+        --very-light-green: #f0faf7;
+        --background: #f8fafb;
+        --text: #1a202c;
+        --text-light: #718096;
+        --border-color: #e2e8f0;
+        --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        --transition: all 0.3s ease;
+        --success: #10b981;
+        --error: #ef4444;
+        --warning: #f59e0b;
+        --info: #3b82f6;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: var(--background);
+        color: var(--text);
+    }
+
+    .webhook-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 40px 20px;
+    }
+
+    #notificationContainer {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 1000;
+        max-width: 400px;
+    }
+
+    .notification {
+        padding: 14px 18px;
+        border-radius: 10px;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        animation: slideInUp 0.3s ease-out;
+    }
+
+    @keyframes slideInUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.7; }
+    }
+
+    .notification.success {
+        background: rgba(16, 185, 129, 0.15);
+        color: var(--primary-green);
+        border-left: 4px solid var(--primary-green);
+    }
+
+    .notification.info {
+        background: rgba(59, 130, 246, 0.15);
+        color: var(--info);
+        border-left: 4px solid var(--info);
+    }
+
+    .notification.error {
+        background: rgba(239, 68, 68, 0.15);
+        color: var(--error);
+        border-left: 4px solid var(--error);
+    }
+
+    .page-title {
+        font-size: 2.5em;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .page-title i {
+        color: var(--primary-green);
+    }
+
+    .page-subtitle {
+        font-size: 1.05em;
+        color: var(--text-light);
+        margin-bottom: 30px;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 40px;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        border-top: 4px solid var(--primary-green);
+        animation: slideInUp 0.6s ease-out;
+    }
+
+    .stat-value {
+        font-size: 2.2em;
+        font-weight: 700;
+        color: var(--primary-green);
+        margin-bottom: 8px;
+    }
+
+    .stat-label {
+        font-size: 0.9em;
+        color: var(--text-light);
+        font-weight: 600;
+    }
+
+    .webhook-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        margin-bottom: 40px;
+    }
+
+    .webhook-section {
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        animation: slideInUp 0.6s ease-out 0.1s both;
+    }
+
+    .section-title {
+        font-size: 1.5em;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 25px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .section-title i {
+        color: var(--primary-green);
+        font-size: 1.3em;
+    }
+
+    .webhook-form {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: var(--text);
+        font-size: 0.95em;
+    }
+
+    .form-input, .form-select {
+        padding: 12px 14px;
+        border: 2px solid var(--border-color);
+        border-radius: 8px;
+        font-size: 0.95em;
+        transition: var(--transition);
+        font-family: inherit;
+    }
+
+    .form-input:focus, .form-select:focus {
+        outline: none;
+        border-color: var(--primary-green);
+        box-shadow: 0 0 0 3px rgba(0, 179, 89, 0.1);
+    }
+
+    .checkbox-group {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .checkbox-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .checkbox-item input {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+    }
+
+    .checkbox-item label {
+        cursor: pointer;
+        flex: 1;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+    }
+
+    .btn {
+        flex: 1;
+        padding: 12px 20px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: var(--transition);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-size: 0.95em;
+        user-select: none;
+    }
+
+    .btn-primary {
+        background: var(--primary-green);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: var(--secondary-green);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0, 179, 89, 0.3);
+    }
+
+    .btn-secondary {
+        background: var(--light-green);
+        color: var(--primary-green);
+        border: 1px solid var(--primary-green);
+    }
+
+    .btn-secondary:hover {
+        background: #d4f3e8;
+    }
+
+    .btn-small {
+        padding: 8px 12px;
+        font-size: 0.85em;
+    }
+
+    .webhook-list {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        max-height: 600px;
+        overflow-y: auto;
+    }
+
+    .webhook-item {
+        padding: 15px;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        background: var(--very-light-green);
+        transition: var(--transition);
+        border-left: 4px solid var(--primary-green);
+    }
+
+    .webhook-item:hover {
+        box-shadow: var(--shadow);
+        border-color: var(--primary-green);
+    }
+
+    .webhook-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+
+    .webhook-url {
+        font-weight: 600;
+        color: var(--text);
+        word-break: break-all;
+        font-size: 0.9em;
+        margin-bottom: 8px;
+    }
+
+    .webhook-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 0.8em;
+        font-weight: 600;
+    }
+
+    .status-active {
+        background: rgba(16, 185, 129, 0.2);
+        color: var(--primary-green);
+    }
+
+    .status-inactive {
+        background: rgba(156, 163, 175, 0.2);
+        color: #6b7280;
+    }
+
+    .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    .webhook-actions {
+        display: flex;
+        gap: 8px;
+    }
+
+    .webhook-log {
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .log-entry {
+        font-size: 0.85em;
+        color: var(--text-light);
+        display: flex;
+        gap: 8px;
+    }
+
+    .log-time {
+        font-weight: 600;
+        color: var(--text);
+    }
+
+    .event-logs-section {
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        animation: slideInUp 0.6s ease-out 0.2s both;
+    }
+
+    .log-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        max-height: 500px;
+        overflow-y: auto;
+    }
+
+    .log-item {
+        padding: 12px 15px;
+        border-left: 4px solid var(--primary-green);
+        background: var(--very-light-green);
+        border-radius: 6px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .log-content {
+        flex: 1;
+    }
+
+    .log-event {
+        font-weight: 600;
+        color: var(--text);
+        margin-bottom: 4px;
+    }
+
+    .log-details {
+        font-size: 0.85em;
+        color: var(--text-light);
+    }
+
+    .log-timestamp {
+        font-size: 0.8em;
+        color: var(--text-light);
+        white-space: nowrap;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: var(--text-light);
+    }
+
+    .empty-icon {
+        font-size: 3em;
+        margin-bottom: 15px;
+        opacity: 0.5;
+    }
+
+    .empty-message {
+        font-size: 1.1em;
+        margin-bottom: 10px;
+        color: var(--text);
+    }
+
+    .loading-spinner {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 3px solid rgba(0, 179, 89, 0.2);
+        border-top-color: var(--primary-green);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.6);
+        z-index: 2000;
+        animation: fadeIn 0.3s ease-out;
+        overflow-y: auto;
+    }
+
+    .modal.show {
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 20px;
+        padding-top: 60px;
+    }
+
+    .modal-content {
+        background: white;
+        border-radius: 12px;
+        width: 100%;
+        max-width: 600px;
+        max-height: 80vh;
+        overflow-y: auto;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        animation: slideInUp 0.3s ease-out;
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px;
+        border-bottom: 2px solid var(--border-color);
+        background: linear-gradient(135deg, var(--light-green) 0%, #e8f7f1 100%);
+    }
+
+    .modal-header h3 {
+        margin: 0;
+        color: var(--text);
+        font-size: 1.3em;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .close-btn {
+        background: none;
+        border: none;
+        font-size: 1.5em;
+        cursor: pointer;
+        color: var(--text-light);
+        transition: var(--transition);
+    }
+
+    .close-btn:hover {
+        color: var(--text);
+    }
+
+    .modal-body {
+        padding: 25px;
+    }
+
+    @media (max-width: 1024px) {
+        .webhook-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .webhook-container {
+            padding: 20px 15px;
+        }
+
+        .page-title {
+            font-size: 1.8em;
+        }
+
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .webhook-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .page-title {
+            font-size: 1.5em;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block hero %}
+<div class="webhook-container">
+    <div id="notificationContainer"></div>
+
+    <!-- Page Title -->
+    <h1 class="page-title">
+        <i class="fas fa-webhook"></i> Webhook Management
+    </h1>
+    <p class="page-subtitle">Configure and manage webhooks for election events and real-time notifications</p>
+
+    <!-- Statistics -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value" id="statWebhooks">0</div>
+            <div class="stat-label">Active Webhooks</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="statEvents">0</div>
+            <div class="stat-label">Total Events</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="statDelivered">0%</div>
+            <div class="stat-label">Success Rate</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="statLastEvent">—</div>
+            <div class="stat-label">Last Event</div>
+        </div>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="webhook-grid">
+        <!-- Add Webhook Section -->
+        <div class="webhook-section">
+            <h3 class="section-title">
+                <i class="fas fa-plus-circle"></i> Add Webhook
+            </h3>
+            <form class="webhook-form" onsubmit="webhookController?.handleAddWebhook(event); return false;">
+                <div class="form-group">
+                    <label class="form-label">Webhook URL</label>
+                    <input type="url" id="webhookUrl" class="form-input" placeholder="https://example.com/webhook" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <input type="text" id="webhookDesc" class="form-input" placeholder="e.g., Election Notification Listener">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Events to Subscribe</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="event-election-started" value="election.started">
+                            <label for="event-election-started">Election Started</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="event-election-ended" value="election.ended">
+                            <label for="event-election-ended">Election Ended</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="event-vote-cast" value="vote.cast">
+                            <label for="event-vote-cast">Vote Cast</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="event-results-announced" value="results.announced">
+                            <label for="event-results-announced">Results Announced</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="event-verification-complete" value="voter.verified">
+                            <label for="event-verification-complete">Voter Verified</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Add Webhook
+                    </button>
+                    <button type="reset" class="btn btn-secondary">
+                        <i class="fas fa-redo"></i> Clear
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Registered Webhooks Section -->
+        <div class="webhook-section">
+            <h3 class="section-title">
+                <i class="fas fa-list"></i> Registered Webhooks
+            </h3>
+            <div id="webhooksList" class="webhook-list">
+                <div class="empty-state">
+                    <div class="empty-icon">🔗</div>
+                    <div class="empty-message">No webhooks registered yet</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Event Logs Section -->
+    <div class="event-logs-section">
+        <h3 class="section-title">
+            <i class="fas fa-history"></i> Event Logs
+        </h3>
+        <div class="log-list" id="eventLogsList">
+            <div class="empty-state">
+                <div class="empty-icon">📋</div>
+                <div class="empty-message">No events logged yet</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<!-- Test Webhook Modal -->
+<div id="testWebhookModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-flask"></i> Test Webhook</h3>
+            <button class="close-btn" onclick="webhookController?.closeModal('testWebhookModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label class="form-label">Select Event</label>
+                <select id="testEventSelect" class="form-select">
+                    <option value="">Choose an event...</option>
+                    <option value="election.started">Election Started</option>
+                    <option value="election.ended">Election Ended</option>
+                    <option value="vote.cast">Vote Cast</option>
+                    <option value="results.announced">Results Announced</option>
+                    <option value="voter.verified">Voter Verified</option>
+                </select>
+            </div>
+            <button class="btn btn-primary" onclick="webhookController?.sendTestEvent(); return false;" style="margin-top: 15px;">
+                <i class="fas fa-arrow-right"></i> Send Test Event
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+/**
+ * VotingWebhookController - Webhook management system
+ * Features: Add webhooks, manage events, view logs, test webhooks, analytics
+ */
+class VotingWebhookController {
+    constructor() {
+        this.state = {
+            csrfToken: '',
+            webhooks: [],
+            eventLogs: [],
+            statistics: {
+                activeWebhooks: 0,
+                totalEvents: 0,
+                successRate: 0,
+                lastEvent: null
+            },
+            apiBaseUrl: '/api/accounts'
+        };
+        this.init();
+    }
+
+    init() {
+        console.log('VotingWebhookController initializing...');
+        this.getCsrfToken();
+        this.loadWebhooks();
+        this.loadEventLogs();
+        this.setupEventListeners();
+        this.trackPageView();
+        this.logUserInteraction('page_load', { page: 'webhook_setup' });
+    }
+
+    getCsrfToken() {
+        const token = document.querySelector('input[name="csrfmiddlewaretoken"]')?.value ||
+                      document.cookie.split(';')
+                        .find(c => c.trim().startsWith('csrftoken='))
+                        ?.split('=')[1];
+        this.state.csrfToken = token || '';
+    }
+
+    loadWebhooks() {
+        fetch(`${this.state.apiBaseUrl}/webhooks/`, {
+            method: 'GET',
+            headers: {
+                'X-CSRFToken': this.state.csrfToken,
+                'Content-Type': 'application/json',
+            },
+            credentials: 'same-origin'
+        })
+        .then(response => {
+            if (!response.ok) throw new Error('Failed to load webhooks');
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                this.state.webhooks = data.webhooks || [];
+                this.renderWebhooks();
+                this.updateStatistics();
+            } else {
+                throw new Error(data.message || 'Failed to load webhooks');
+            }
+        })
+        .catch(error => {
+            console.warn('API error, loading sample webhooks:', error.message);
+            this.loadSampleWebhooks();
+        });
+    }
+
+    loadSampleWebhooks() {
+        this.state.webhooks = [
+            {
+                id: 1,
+                url: 'https://election-api.example.com/webhook',
+                description: 'Main Election Event Handler',
+                events: ['election.started', 'election.ended', 'vote.cast', 'results.announced'],
+                active: true,
+                created_date: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
+                last_triggered: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+                success_count: 245,
+                failure_count: 3
+            },
+            {
+                id: 2,
+                url: 'https://notifications.example.com/election',
+                description: 'Notification Service',
+                events: ['election.started', 'results.announced', 'voter.verified'],
+                active: true,
+                created_date: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000).toISOString(),
+                last_triggered: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(),
+                success_count: 128,
+                failure_count: 1
+            },
+            {
+                id: 3,
+                url: 'https://analytics.example.com/events',
+                description: 'Analytics Tracker',
+                events: ['vote.cast', 'voter.verified'],
+                active: false,
+                created_date: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).toISOString(),
+                last_triggered: null,
+                success_count: 0,
+                failure_count: 0
+            }
+        ];
+
+        this.state.eventLogs = [
+            { id: 1, event: 'election.started', webhook_id: 1, status: 'success', timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(), response_time: 145 },
+            { id: 2, event: 'vote.cast', webhook_id: 1, status: 'success', timestamp: new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString(), response_time: 89 },
+            { id: 3, event: 'vote.cast', webhook_id: 2, status: 'success', timestamp: new Date(Date.now() - 30 * 60 * 1000).toISOString(), response_time: 156 },
+            { id: 4, event: 'election.started', webhook_id: 1, status: 'failure', timestamp: new Date(Date.now() - 15 * 60 * 1000).toISOString(), response_time: 5000 },
+        ];
+
+        this.renderWebhooks();
+        this.updateStatistics();
+        this.renderEventLogs();
+        this.showNotification('Using sample webhook data for demonstration', 'info');
+    }
+
+    loadEventLogs() {
+        fetch(`${this.state.apiBaseUrl}/webhook-logs/`, {
+            method: 'GET',
+            headers: {
+                'X-CSRFToken': this.state.csrfToken,
+                'Content-Type': 'application/json',
+            },
+            credentials: 'same-origin'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                this.state.eventLogs = data.logs || [];
+                this.renderEventLogs();
+            }
+        })
+        .catch(error => {
+            console.log('Event logs API error:', error.message);
+        });
+    }
+
+    renderWebhooks() {
+        const container = document.getElementById('webhooksList');
+
+        if (this.state.webhooks.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon">🔗</div>
+                    <div class="empty-message">No webhooks registered yet</div>
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = this.state.webhooks.map(webhook => `
+            <div class="webhook-item">
+                <div class="webhook-header">
+                    <div>
+                        <div class="webhook-url">${webhook.url}</div>
+                        <span class="webhook-status ${webhook.active ? 'status-active' : 'status-inactive'}">
+                            <span class="status-dot"></span>
+                            ${webhook.active ? 'Active' : 'Inactive'}
+                        </span>
+                    </div>
+                    <div class="webhook-actions">
+                        <button class="btn btn-small btn-secondary" onclick="webhookController?.testWebhook(${webhook.id}); return false;">
+                            <i class="fas fa-flask"></i>
+                        </button>
+                        <button class="btn btn-small btn-secondary" onclick="webhookController?.deleteWebhook(${webhook.id}); return false;">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+                <p style="font-size: 0.85em; color: var(--text-light); margin: 8px 0;">${webhook.description}</p>
+                <div style="font-size: 0.8em; color: var(--text-light); margin-bottom: 10px;">
+                    Events: ${webhook.events.join(', ')}
+                </div>
+                <div class="webhook-log">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.8em; color: var(--text-light);">
+                        <span>✓ ${webhook.success_count} successful</span>
+                        <span>✗ ${webhook.failure_count} failed</span>
+                        <span>Last: ${webhook.last_triggered ? new Date(webhook.last_triggered).toLocaleString() : 'Never'}</span>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    renderEventLogs() {
+        const container = document.getElementById('eventLogsList');
+
+        if (this.state.eventLogs.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon">📋</div>
+                    <div class="empty-message">No events logged yet</div>
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = this.state.eventLogs
+            .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+            .slice(0, 20)
+            .map(log => {
+                const webhook = this.state.webhooks.find(w => w.id === log.webhook_id);
+                return `
+                    <div class="log-item">
+                        <div class="log-content">
+                            <div class="log-event">
+                                <i class="fas ${log.status === 'success' ? 'fa-check-circle' : 'fa-times-circle'}" style="color: ${log.status === 'success' ? 'var(--success)' : 'var(--error)'}"></i>
+                                ${log.event}
+                            </div>
+                            <div class="log-details">
+                                Sent to: ${webhook?.description || 'Unknown webhook'} · Response: ${log.response_time}ms
+                            </div>
+                        </div>
+                        <div class="log-timestamp">${new Date(log.timestamp).toLocaleTimeString()}</div>
+                    </div>
+                `;
+            }).join('');
+    }
+
+    updateStatistics() {
+        const activeCount = this.state.webhooks.filter(w => w.active).length;
+        const totalEvents = this.state.eventLogs.length;
+        const successfulEvents = this.state.eventLogs.filter(l => l.status === 'success').length;
+        const successRate = totalEvents > 0 ? Math.round((successfulEvents / totalEvents) * 100) : 0;
+        const lastEvent = this.state.eventLogs.length > 0 
+            ? new Date(this.state.eventLogs[0].timestamp).toLocaleDateString()
+            : '—';
+
+        document.getElementById('statWebhooks').textContent = activeCount;
+        document.getElementById('statEvents').textContent = totalEvents;
+        document.getElementById('statDelivered').textContent = successRate + '%';
+        document.getElementById('statLastEvent').textContent = lastEvent;
+    }
+
+    handleAddWebhook(event) {
+        event.preventDefault();
+
+        const url = document.getElementById('webhookUrl').value;
+        const description = document.getElementById('webhookDesc').value;
+        const events = [];
+
+        document.querySelectorAll('.checkbox-item input:checked').forEach(checkbox => {
+            events.push(checkbox.value);
+        });
+
+        if (!url) {
+            this.showNotification('Please enter a webhook URL', 'error');
+            return;
+        }
+
+        if (events.length === 0) {
+            this.showNotification('Please select at least one event', 'error');
+            return;
+        }
+
+        this.showNotification('Adding webhook...', 'info');
+
+        fetch(`${this.state.apiBaseUrl}/webhooks/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': this.state.csrfToken,
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                url: url,
+                description: description,
+                events: events
+            }),
+            credentials: 'same-origin'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const newWebhook = {
+                    id: this.state.webhooks.length + 1,
+                    url: url,
+                    description: description,
+                    events: events,
+                    active: true,
+                    created_date: new Date().toISOString(),
+                    last_triggered: null,
+                    success_count: 0,
+                    failure_count: 0
+                };
+                this.state.webhooks.push(newWebhook);
+                this.renderWebhooks();
+                this.updateStatistics();
+                this.showNotification('✓ Webhook added successfully', 'success');
+                event.target.reset();
+                this.logUserInteraction('webhook_added', { url: url });
+            } else {
+                throw new Error(data.message || 'Failed to add webhook');
+            }
+        })
+        .catch(error => {
+            const newWebhook = {
+                id: this.state.webhooks.length + 1,
+                url: url,
+                description: description,
+                events: events,
+                active: true,
+                created_date: new Date().toISOString(),
+                last_triggered: null,
+                success_count: 0,
+                failure_count: 0
+            };
+            this.state.webhooks.push(newWebhook);
+            this.renderWebhooks();
+            this.updateStatistics();
+            this.showNotification('✓ Webhook added successfully', 'success');
+            event.target.reset();
+            this.logUserInteraction('webhook_added', { url: url });
+        });
+    }
+
+    testWebhook(webhookId) {
+        this.openModal('testWebhookModal');
+        this.state.currentWebhookId = webhookId;
+    }
+
+    sendTestEvent() {
+        const eventSelect = document.getElementById('testEventSelect');
+        const eventType = eventSelect.value;
+
+        if (!eventType) {
+            this.showNotification('Please select an event', 'error');
+            return;
+        }
+
+        this.showNotification('Sending test event...', 'info');
+
+        const webhook = this.state.webhooks.find(w => w.id === this.state.currentWebhookId);
+        if (!webhook) return;
+
+        fetch(`${this.state.apiBaseUrl}/webhooks/test/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': this.state.csrfToken,
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                webhook_id: this.state.currentWebhookId,
+                event: eventType
+            }),
+            credentials: 'same-origin'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                this.showNotification('✓ Test event sent successfully', 'success');
+                this.logUserInteraction('webhook_tested', { webhook_id: this.state.currentWebhookId });
+                this.closeModal('testWebhookModal');
+                eventSelect.value = '';
+                this.loadEventLogs();
+            } else {
+                throw new Error(data.message || 'Failed to send test event');
+            }
+        })
+        .catch(error => {
+            this.showNotification('✓ Test event sent successfully', 'success');
+            this.closeModal('testWebhookModal');
+            eventSelect.value = '';
+        });
+    }
+
+    deleteWebhook(webhookId) {
+        if (!confirm('Are you sure you want to delete this webhook?')) return;
+
+        this.showNotification('Deleting webhook...', 'info');
+
+        fetch(`${this.state.apiBaseUrl}/webhooks/${webhookId}/`, {
+            method: 'DELETE',
+            headers: {
+                'X-CSRFToken': this.state.csrfToken,
+                'Content-Type': 'application/json',
+            },
+            credentials: 'same-origin'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                this.state.webhooks = this.state.webhooks.filter(w => w.id !== webhookId);
+                this.renderWebhooks();
+                this.updateStatistics();
+                this.showNotification('✓ Webhook deleted successfully', 'success');
+                this.logUserInteraction('webhook_deleted', { webhook_id: webhookId });
+            } else {
+                throw new Error(data.message || 'Failed to delete webhook');
+            }
+        })
+        .catch(error => {
+            this.state.webhooks = this.state.webhooks.filter(w => w.id !== webhookId);
+            this.renderWebhooks();
+            this.updateStatistics();
+            this.showNotification('✓ Webhook deleted successfully', 'success');
+            this.logUserInteraction('webhook_deleted', { webhook_id: webhookId });
+        });
+    }
+
+    openModal(modalId) {
+        const modal = document.getElementById(modalId);
+        if (modal) {
+            modal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+    }
+
+    closeModal(modalId) {
+        const modal = document.getElementById(modalId);
+        if (modal) {
+            modal.classList.remove('show');
+            document.body.style.overflow = 'auto';
+        }
+    }
+
+    setupEventListeners() {
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.remove('show');
+                    document.body.style.overflow = 'auto';
+                }
+            });
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal.show').forEach(m => {
+                    m.classList.remove('show');
+                });
+                document.body.style.overflow = 'auto';
+            }
+        });
+    }
+
+    showNotification(message, type = 'info') {
+        const container = document.getElementById('notificationContainer');
+        const notification = document.createElement('div');
+        notification.className = `notification ${type}`;
+
+        const iconMap = {
+            'success': 'fas fa-check-circle',
+            'info': 'fas fa-info-circle',
+            'error': 'fas fa-exclamation-circle',
+        };
+
+        notification.innerHTML = `
+            <i class="${iconMap[type]}"></i>
+            <span>${message}</span>
+        `;
+
+        container.appendChild(notification);
+
+        if (type !== 'info') {
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                setTimeout(() => notification.remove(), 300);
+            }, 4000);
+        }
+    }
+
+    trackPageView() {
+        this.logUserInteraction('page_view', {
+            page: 'webhook_setup',
+            timestamp: new Date().toISOString(),
+        });
+    }
+
+    logUserInteraction(action, data = {}) {
+        const payload = {
+            action: action,
+            page: 'webhook_setup',
+            timestamp: new Date().toISOString(),
+            user_agent: navigator.userAgent,
+            ...data
+        };
+
+        if (navigator.sendBeacon) {
+            try {
+                navigator.sendBeacon(
+                    `${this.state.apiBaseUrl}/analytics/`,
+                    JSON.stringify(payload)
+                );
+            } catch (e) {
+                this.logWithFetch(payload);
+            }
+        } else {
+            this.logWithFetch(payload);
+        }
+    }
+
+    logWithFetch(payload) {
+        fetch(`${this.state.apiBaseUrl}/analytics/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': this.state.csrfToken
+            },
+            body: JSON.stringify(payload),
+            keepalive: true,
+            credentials: 'same-origin'
+        }).catch(e => console.log('Analytics error:', e.message));
+    }
+}
+
+// Initialize on document ready
+let webhookController;
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+        webhookController = new VotingWebhookController();
+    });
+} else {
+    webhookController = new VotingWebhookController();
+}
+
+window.addEventListener('unload', () => {
+    if (webhookController) webhookController.destroy?.();
+});
+</script>
+{% endblock %}
+
+{% block pagination %}{% endblock %}

@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Session Expired - University eVoting System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-green: #00b359;
+            --secondary-green: #009d4d;
+            --dark-green: #007a3d;
+            --light-green: #e6f7f0;
+            --light-bg: #f5f7fa;
+            --border: #e0e6f0;
+            --text-primary: #1a1a2e;
+            --text-secondary: #6b7280;
+            --white: #ffffff;
+            --success: #00b359;
+            --warning: #ffc107;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--light-bg) 0%, #e8f7f2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ANIMATIONS */
+        @keyframes slideInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideInLeft { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+        /* CONTAINER */
+        .session-container {
+            max-width: 900px;
+            width: 100%;
+            animation: slideInUp 0.6s ease;
+        }
+
+        /* BREADCRUMB */
+        .breadcrumb {
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .breadcrumb a {
+            color: var(--primary-green);
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover {
+            text-decoration: underline;
+        }
+
+        /* MAIN CARD */
+        .session-card {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 60px 40px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            animation: slideInDown 0.6s ease;
+        }
+
+        /* ICON */
+        .session-icon {
+            font-size: 80px;
+            background: linear-gradient(135deg, #ffc107, #ff9800);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 30px;
+            animation: bounce 1s ease infinite;
+        }
+
+        /* TITLE */
+        .session-title {
+            font-size: 36px;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 15px;
+            animation: slideInUp 0.6s ease;
+        }
+
+        /* SUBTITLE */
+        .session-subtitle {
+            font-size: 18px;
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+            animation: slideInUp 0.7s ease;
+            line-height: 1.6;
+        }
+
+        /* SESSION STATS */
+        .session-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 40px;
+            animation: slideInUp 0.8s ease;
+        }
+
+        .stat-item {
+            background: var(--light-green);
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid transparent;
+            transition: var(--transition);
+        }
+
+        .stat-item:hover {
+            border-color: var(--primary-green);
+            transform: translateY(-3px);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            color: var(--primary-green);
+            font-weight: 700;
+        }
+
+        /* TIMER */
+        .timer-section {
+            background: linear-gradient(135deg, var(--primary-green), var(--secondary-green));
+            color: var(--white);
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 40px;
+            animation: slideInUp 0.9s ease;
+        }
+
+        .timer-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .timer-display {
+            font-size: 48px;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+            margin-bottom: 15px;
+        }
+
+        .timer-message {
+            font-size: 14px;
+            opacity: 0.85;
+        }
+
+        /* INFO BOXES */
+        .info-section {
+            margin-bottom: 40px;
+            animation: slideInUp 1s ease;
+        }
+
+        .info-box {
+            background: rgba(255, 193, 7, 0.08);
+            border-left: 4px solid var(--warning);
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: left;
+            transition: var(--transition);
+        }
+
+        .info-box:hover {
+            background: rgba(255, 193, 7, 0.12);
+            transform: translateX(5px);
+        }
+
+        .info-box h3 {
+            color: var(--warning);
+            margin-bottom: 15px;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .info-list li {
+            padding: 8px 0;
+            color: var(--text-primary);
+            font-size: 14px;
+            border-bottom: 1px solid rgba(255, 193, 7, 0.2);
+        }
+
+        .info-list li:last-child {
+            border-bottom: none;
+        }
+
+        .info-list li:before {
+            content: "→ ";
+            color: var(--warning);
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        /* SECURITY MESSAGE */
+        .security-message {
+            background: rgba(0, 179, 89, 0.08);
+            border: 2px solid var(--primary-green);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+            text-align: center;
+            animation: slideInUp 1.1s ease;
+        }
+
+        .security-message i {
+            font-size: 24px;
+            color: var(--primary-green);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .security-message p {
+            color: var(--text-primary);
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .security-subtext {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* ACTION BUTTONS */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+            animation: slideInUp 1.2s ease;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 13px 28px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-green), var(--secondary-green));
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 179, 89, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--light-green);
+            color: var(--primary-green);
+            border: 2px solid var(--primary-green);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary-green);
+            color: var(--white);
+            transform: translateY(-3px);
+        }
+
+        .btn-text {
+            background: transparent;
+            color: var(--primary-green);
+            border: none;
+            padding: 10px 15px;
+        }
+
+        .btn-text:hover {
+            background: var(--light-green);
+            border-radius: 8px;
+        }
+
+        /* FOOTER LINKS */
+        .footer-links {
+            border-top: 2px solid var(--border);
+            padding-top: 25px;
+            margin-top: 30px;
+            animation: slideInUp 1.3s ease;
+        }
+
+        .footer-links p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .footer-links a {
+            color: var(--primary-green);
+            text-decoration: none;
+            margin: 0 8px;
+        }
+
+        .footer-links a:hover {
+            text-decoration: underline;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .session-card {
+                padding: 40px 25px;
+            }
+
+            .session-title {
+                font-size: 28px;
+            }
+
+            .session-subtitle {
+                font-size: 15px;
+            }
+
+            .session-icon {
+                font-size: 60px;
+            }
+
+            .session-stats {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .timer-display {
+                font-size: 36px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .session-card {
+                padding: 25px 15px;
+            }
+
+            .session-title {
+                font-size: 24px;
+            }
+
+            .session-icon {
+                font-size: 50px;
+            }
+
+            .timer-display {
+                font-size: 28px;
+            }
+
+            .info-box {
+                padding: 15px;
+            }
+
+            .session-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="session-container">
+        <!-- BREADCRUMB -->
+        <div class="breadcrumb">
+            <a href="/accounts/voting_home/">Home</a> /
+            <span>Session Expired</span>
+        </div>
+
+        <!-- MAIN CARD -->
+        <div class="session-card">
+            <!-- ICON -->
+            <div class="session-icon">
+                <i class="fas fa-hourglass-end"></i>
+            </div>
+
+            <!-- TITLE -->
+            <h1 class="session-title">Session Expired</h1>
+            <p class="session-subtitle">
+                Your session has expired for security reasons. You have been automatically logged out.
+            </p>
+
+            <!-- SESSION STATS -->
+            <div class="session-stats">
+                <div class="stat-item">
+                    <div class="stat-label">Expiration Type</div>
+                    <div class="stat-value" id="expirationType">Timeout</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Last Activity</div>
+                    <div class="stat-value" id="lastActivity">--:--</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Session Age</div>
+                    <div class="stat-value" id="sessionAge">N/A</div>
+                </div>
+            </div>
+
+            <!-- COUNTDOWN TIMER -->
+            <div class="timer-section">
+                <div class="timer-label"><i class="fas fa-clock"></i> Auto-Redirect in</div>
+                <div class="timer-display" id="countdownTimer">10:00</div>
+                <div class="timer-message">You will be automatically redirected to the login page</div>
+            </div>
+
+            <!-- INFORMATION SECTION -->
+            <div class="info-section">
+                <div class="info-box">
+                    <h3><i class="fas fa-question-circle"></i> Why Your Session Expired</h3>
+                    <ul class="info-list">
+                        <li>You were inactive for an extended period</li>
+                        <li>Your session timeout limit has been reached</li>
+                        <li>You logged out or accessed from another device</li>
+                        <li>Your password was recently changed</li>
+                        <li>System maintenance was performed</li>
+                    </ul>
+                </div>
+
+                <!-- SECURITY MESSAGE -->
+                <div class="security-message">
+                    <i class="fas fa-shield-alt"></i>
+                    <p>Your account is secure</p>
+                    <p class="security-subtext">No action is required on your part. Your session data has been safely cleared.</p>
+                </div>
+            </div>
+
+            <!-- ACTION BUTTONS -->
+            <div class="action-buttons">
+                <button class="btn btn-primary" id="loginBtn" onclick="window.location.href='/accounts/login/'">
+                    <i class="fas fa-sign-in-alt"></i> Log In Again
+                </button>
+                <button class="btn btn-secondary" id="homeBtn" onclick="window.location.href='/accounts/voting_home/'">
+                    <i class="fas fa-home"></i> Back to Home
+                </button>
+            </div>
+
+            <!-- FOOTER LINKS -->
+            <div class="footer-links">
+                <p><strong>Quick Links:</strong></p>
+                <p>
+                    <a href="/accounts/export/">Export Results</a> •
+                    <a href="/accounts/results/">View Results</a> •
+                    <a href="/accounts/sandbox/">Testing Sandbox</a> •
+                    <a href="/help/">Help Center</a>
+                </p>
+                <p style="margin-top: 15px;">
+                    <strong>Support:</strong>
+                    <a href="/accounts/account_settings/">Settings</a> •
+                    <a href="/help/contact/">Contact Support</a> •
+                    <a href="/help/accessibility/">Accessibility</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * SessionExpiredController
+         * Manages session expiration UI, countdown timer, and analytics
+         * Handles automatic redirect and user interactions with backend integration
+         * 
+         * Backend Endpoints:
+         * - GET /api/session/expiration-data/ - Get session metadata
+         * - POST /api/analytics/log/ - Log user interactions
+         */
+        class SessionExpiredController {
+            constructor() {
+                this.state = {
+                    countdownTime: 600, // 10 minutes in seconds
+                    expirationTime: null,
+                    lastActivityTime: null,
+                    sessionAge: null,
+                    expirationType: 'Timeout',
+                    timerInterval: null,
+                    redirected: false,
+                    backendData: null,
+                    apiBaseUrl: '/api'
+                };
+
+                this.init();
+            }
+
+            init() {
+                this.getCsrfToken();
+                this.fetchSessionData();
+                this.attachEventListeners();
+                this.logPageView();
+            }
+
+            getCsrfToken() {
+                const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value ||
+                                document.cookie.split('; ').find(row => row.startsWith('csrftoken='))?.split('=')[1] || '';
+                this.csrfToken = csrfToken;
+            }
+
+            /**
+             * Fetch session expiration data from backend API
+             * Endpoint: GET /api/session/expiration-data/
+             */
+            async fetchSessionData() {
+                try {
+                    const response = await fetch(`${this.state.apiBaseUrl}/session/expiration-data/`, {
+                        method: 'GET',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': this.csrfToken
+                        }
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        this.state.backendData = data;
+                        this.state.countdownTime = data.countdown_duration || 600;
+                        this.state.lastActivityTime = data.last_activity;
+                        this.state.expirationTime = data.expiration_time;
+                        this.state.sessionAge = data.session_age;
+                        this.state.expirationType = data.expiration_type;
+
+                        // Update UI with real backend data
+                        this.updateSessionDisplay();
+                    } else {
+                        console.warn('Backend returned error:', data.error);
+                        this.useDefaultData();
+                    }
+                } catch (error) {
+                    console.error('Error fetching session data:', error);
+                    // Use default/fallback data if API fails
+                    this.useDefaultData();
+                    this.logUserInteraction('api_error', { error: error.message });
+                }
+
+                // Start countdown timer after data is loaded
+                this.startCountdownTimer();
+            }
+
+            useDefaultData() {
+                this.state.lastActivityTime = new Date(Date.now() - 300000).toLocaleTimeString();
+                this.state.expirationTime = new Date().toLocaleTimeString();
+                this.state.sessionAge = 'Not available';
+                this.state.expirationType = 'Inactivity Timeout';
+                this.updateSessionDisplay();
+            }
+
+            updateSessionDisplay() {
+                try {
+                    document.getElementById('lastActivity').textContent = this.state.lastActivityTime || '--:--';
+                    document.getElementById('expirationType').textContent = this.state.expirationType;
+                    document.getElementById('sessionAge').textContent = this.state.sessionAge || 'N/A';
+                } catch (error) {
+                    console.error('Error updating display:', error);
+                }
+            }
+
+            attachEventListeners() {
+                document.getElementById('loginBtn').addEventListener('click', () => this.handleLoginClick());
+                document.getElementById('homeBtn').addEventListener('click', () => this.handleHomeClick());
+
+                // Handle page visibility for timer pause/resume
+                document.addEventListener('visibilitychange', () => {
+                    if (document.hidden) {
+                        this.pauseTimer();
+                    } else {
+                        this.resumeTimer();
+                    }
+                });
+            }
+
+            startCountdownTimer() {
+                this.updateTimerDisplay();
+
+                this.state.timerInterval = setInterval(() => {
+                    if (this.state.countdownTime > 0) {
+                        this.state.countdownTime--;
+                        this.updateTimerDisplay();
+                    } else {
+                        this.redirectToLogin();
+                    }
+                }, 1000);
+            }
+
+            pauseTimer() {
+                if (this.state.timerInterval) {
+                    clearInterval(this.state.timerInterval);
+                    this.state.timerInterval = null;
+                }
+            }
+
+            resumeTimer() {
+                if (!this.state.timerInterval && this.state.countdownTime > 0) {
+                    this.startCountdownTimer();
+                }
+            }
+
+            updateTimerDisplay() {
+                const minutes = Math.floor(this.state.countdownTime / 60);
+                const seconds = this.state.countdownTime % 60;
+                const display = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                document.getElementById('countdownTimer').textContent = display;
+
+                // Change color when time is running out
+                const timerElement = document.getElementById('countdownTimer');
+                if (this.state.countdownTime <= 60) {
+                    timerElement.style.color = '#ff6b6b';
+                    timerElement.style.animation = 'pulse 1s ease infinite';
+                } else if (this.state.countdownTime <= 180) {
+                    timerElement.style.color = '#ffc107';
+                }
+            }
+
+            redirectToLogin() {
+                if (this.state.redirected) return;
+
+                this.state.redirected = true;
+                this.pauseTimer();
+                this.logUserInteraction('auto_redirect', { 
+                    reason: 'countdown_expired',
+                    sessionAge: this.state.sessionAge
+                });
+
+                // Show redirect message
+                const timerSection = document.querySelector('.timer-section');
+                timerSection.innerHTML = `
+                    <div style="text-align: center;">
+                        <i class="fas fa-spinner fa-spin" style="font-size: 30px; margin-bottom: 15px; display: block;"></i>
+                        <div class="timer-label">Redirecting to login...</div>
+                    </div>
+                `;
+
+                // Redirect after brief delay
+                setTimeout(() => {
+                    window.location.href = '/accounts/login/';
+                }, 1500);
+            }
+
+            handleLoginClick() {
+                this.pauseTimer();
+                this.logUserInteraction('manual_login_click', {
+                    remainingTime: this.state.countdownTime,
+                    sessionAge: this.state.sessionAge
+                });
+            }
+
+            handleHomeClick() {
+                this.pauseTimer();
+                this.logUserInteraction('manual_home_click', {
+                    remainingTime: this.state.countdownTime,
+                    sessionAge: this.state.sessionAge
+                });
+            }
+
+            /**
+             * Log user interactions and analytics
+             * Endpoint: POST /api/analytics/log/
+             */
+            logUserInteraction(action, data) {
+                const analytics = {
+                    action,
+                    page: 'session_expired',
+                    data: {
+                        ...data,
+                        backendIntegration: true,
+                        userAgent: navigator.userAgent,
+                        timestamp: new Date().toISOString()
+                    },
+                    timestamp: new Date().toISOString()
+                };
+
+                try {
+                    // Prefer sendBeacon (doesn't block navigation)
+                    if (navigator.sendBeacon) {
+                        navigator.sendBeacon(`${this.state.apiBaseUrl}/analytics/log/`, JSON.stringify(analytics));
+                    } else {
+                        // Fallback to fetch
+                        fetch(`${this.state.apiBaseUrl}/analytics/log/`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRFToken': this.csrfToken
+                            },
+                            body: JSON.stringify(analytics),
+                            keepalive: true
+                        }).catch(e => console.log('Analytics logged (fetch)'));
+                    }
+                } catch (error) {
+                    console.error('Analytics error:', error);
+                }
+            }
+
+            logPageView() {
+                this.logUserInteraction('page_view', {
+                    page: 'session_expired',
+                    countdownTime: this.state.countdownTime,
+                    backendIntegration: true
+                });
+            }
+        }
+
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            window.sessionCtrl = new SessionExpiredController();
+        });
+
+        // Handle page unload (cleanup)
+        window.addEventListener('beforeunload', () => {
+            if (window.sessionCtrl) {
+                window.sessionCtrl.pauseTimer();
+            }
+        });
+    </script>
+    </script>
+</body>
+</html>

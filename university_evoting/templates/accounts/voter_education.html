@@ -1,0 +1,904 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Voter Education - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+:root {
+    --primary-green: #00b359;
+    --secondary-green: #009d4d;
+    --dark-green: #007a3d;
+    --light-green: #e6f7f0;
+    --very-light-green: #f0faf6;
+    --background: #f5f7fa;
+    --text: #1e293b;
+    --text-light: #64748b;
+    --border-color: #e2e8f0;
+    --success: #10b981;
+    --error: #ef4444;
+    --warning: #f59e0b;
+    --info: #3b82f6;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--background);
+    color: var(--text);
+    line-height: 1.6;
+}
+
+@keyframes slideInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes expandDown {
+    from { max-height: 0; opacity: 0; }
+    to { max-height: 500px; opacity: 1; }
+}
+
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 20px;
+}
+
+#notificationContainer {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1000;
+    max-width: 400px;
+}
+
+.education-header {
+    text-align: center;
+    margin-bottom: 50px;
+    animation: slideInUp 0.6s ease-out;
+}
+
+.education-title {
+    font-size: 2.5em;
+    color: var(--text);
+    margin-bottom: 15px;
+    font-weight: 700;
+}
+
+.education-subtitle {
+    font-size: 1.1em;
+    color: var(--text-light);
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.tabs-container {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 35px;
+    border-bottom: 2px solid var(--light-green);
+    animation: slideInUp 0.6s ease-out 0.1s both;
+    overflow-x: auto;
+}
+
+.tab-btn {
+    padding: 12px 20px;
+    border: none;
+    background: transparent;
+    color: var(--text-light);
+    cursor: pointer;
+    font-weight: 600;
+    transition: var(--transition);
+    white-space: nowrap;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+}
+
+.tab-btn.active {
+    color: var(--primary-green);
+    border-bottom-color: var(--primary-green);
+}
+
+.tab-btn:hover {
+    color: var(--primary-green);
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+    animation: slideInUp 0.4s ease-out;
+}
+
+.section {
+    background: white;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: var(--shadow);
+    animation: slideInUp 0.6s ease-out;
+}
+
+.section-header {
+    padding: 25px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    border-top: 4px solid var(--primary-green);
+    transition: var(--transition);
+}
+
+.section-header:hover {
+    background: var(--very-light-green);
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    font-size: 1.3em;
+    color: var(--text);
+    font-weight: 700;
+}
+
+.section-icon {
+    font-size: 1.8em;
+    color: var(--primary-green);
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, var(--light-green) 0%, var(--very-light-green) 100%);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.toggle-icon {
+    font-size: 1.5em;
+    color: var(--primary-green);
+    transition: var(--transition);
+}
+
+.section-header.expanded .toggle-icon {
+    transform: rotate(180deg);
+}
+
+.section-content {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease-out;
+}
+
+.section-content.expanded {
+    max-height: 1000px;
+}
+
+.section-body {
+    padding: 25px;
+    border-top: 1px solid var(--light-green);
+}
+
+.content-text {
+    color: var(--text-light);
+    line-height: 1.8;
+    margin-bottom: 20px;
+}
+
+.content-list {
+    list-style: none;
+    margin: 20px 0;
+}
+
+.content-list li {
+    padding: 12px 0;
+    padding-left: 30px;
+    color: var(--text-light);
+    position: relative;
+}
+
+.content-list li:before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    color: var(--primary-green);
+    font-weight: 700;
+    font-size: 1.2em;
+}
+
+.faq-item {
+    margin-bottom: 20px;
+}
+
+.faq-question {
+    font-weight: 600;
+    color: var(--primary-green);
+    margin-bottom: 8px;
+}
+
+.faq-answer {
+    color: var(--text-light);
+    padding-left: 20px;
+}
+
+.action-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-top: 30px;
+    padding-top: 25px;
+    border-top: 1px solid var(--light-green);
+}
+
+.btn {
+    padding: 14px 20px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.95em;
+    font-weight: 600;
+    transition: var(--transition);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+}
+
+.btn-primary {
+    background: var(--primary-green);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: var(--secondary-green);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(0, 179, 89, 0.2);
+}
+
+.btn-secondary {
+    background: white;
+    color: var(--primary-green);
+    border: 2px solid var(--primary-green);
+}
+
+.btn-secondary:hover {
+    background: var(--light-green);
+    transform: translateY(-3px);
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.notification {
+    padding: 14px 18px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    animation: slideInUp 0.3s ease-out;
+}
+
+.notification.success {
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--primary-green);
+    border-left: 4px solid var(--primary-green);
+}
+
+.notification.error {
+    background: rgba(239, 68, 68, 0.15);
+    color: #991b1b;
+    border-left: 4px solid var(--error);
+}
+
+.notification.info {
+    background: rgba(59, 130, 246, 0.15);
+    color: #1e40af;
+    border-left: 4px solid var(--info);
+}
+
+.info-box {
+    background: linear-gradient(135deg, var(--light-green) 0%, var(--very-light-green) 100%);
+    border-left: 4px solid var(--primary-green);
+    border-radius: 10px;
+    padding: 20px;
+    margin-top: 35px;
+}
+
+.info-box h3 {
+    color: var(--primary-green);
+    margin-bottom: 10px;
+    font-size: 1em;
+}
+
+.info-box p {
+    color: var(--text-light);
+    font-size: 0.95em;
+    line-height: 1.5;
+}
+
+.info-box a {
+    color: var(--primary-green);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.info-box a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+    .container {
+        padding: 20px 15px;
+    }
+
+    .education-title {
+        font-size: 1.8em;
+    }
+
+    .tabs-container {
+        gap: 5px;
+    }
+
+    .tab-btn {
+        padding: 10px 15px;
+        font-size: 0.9em;
+    }
+
+    .action-buttons {
+        grid-template-columns: 1fr;
+    }
+
+    #notificationContainer {
+        left: 10px;
+        right: 10px;
+        max-width: none;
+    }
+
+    .section-title {
+        font-size: 1.1em;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container" data-page="voter_education">
+    <div id="notificationContainer"></div>
+
+    <div class="education-header">
+        <h1 class="education-title">
+            <i class="fas fa-graduation-cap"></i> Voter Education
+        </h1>
+        <p class="education-subtitle">Learn how to vote securely and verify your vote with our comprehensive guide</p>
+    </div>
+
+    <div class="tabs-container" id="tabsContainer">
+        <button class="tab-btn active" data-tab="voting-process">Voting Process</button>
+        <button class="tab-btn" data-tab="security">Security Features</button>
+        <button class="tab-btn" data-tab="verification">Verification</button>
+        <button class="tab-btn" data-tab="faq">FAQs</button>
+        <button class="tab-btn" data-tab="resources">Resources</button>
+    </div>
+
+    <!-- Voting Process Tab -->
+    <div id="voting-process" class="tab-content active">
+        <div class="section">
+            <div class="section-header">
+                <div class="section-title">
+                    <div class="section-icon">📋</div>
+                    <span>Step-by-Step Voting Guide</span>
+                </div>
+                <div class="toggle-icon">▼</div>
+            </div>
+            <div class="section-content expanded">
+                <div class="section-body">
+                    <p class="content-text">
+                        Follow these simple steps to cast your vote securely in the university election.
+                    </p>
+                    <ul class="content-list">
+                        <li>Log in to your account with your credentials</li>
+                        <li>Navigate to the active election</li>
+                        <li>Review all candidates and their information</li>
+                        <li>Select your preferred candidate</li>
+                        <li>Confirm your selection on the confirmation page</li>
+                        <li>Submit your vote (this action is final)</li>
+                        <li>Receive your vote receipt and verification code</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-header">
+                <div class="section-title">
+                    <div class="section-icon">🔐</div>
+                    <span>Important Reminders</span>
+                </div>
+                <div class="toggle-icon">▼</div>
+            </div>
+            <div class="section-content">
+                <div class="section-body">
+                    <ul class="content-list">
+                        <li>You can only vote once per election</li>
+                        <li>Your vote is recorded anonymously</li>
+                        <li>Keep your receipt code safe for verification</li>
+                        <li>Voting closes at the deadline shown on your dashboard</li>
+                        <li>Never share your login credentials with anyone</li>
+                        <li>Report suspicious activity to support immediately</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Security Features Tab -->
+    <div id="security" class="tab-content">
+        <div class="section">
+            <div class="section-header">
+                <div class="section-title">
+                    <div class="section-icon">🛡️</div>
+                    <span>How Your Vote is Protected</span>
+                </div>
+                <div class="toggle-icon">▼</div>
+            </div>
+            <div class="section-content">
+                <div class="section-body">
+                    <p class="content-text">
+                        The university eVoting system uses state-of-the-art security measures to protect your vote.
+                    </p>
+                    <ul class="content-list">
+                        <li>End-to-end encryption of all vote data</li>
+                        <li>Secure HTTPS connection for all communications</li>
+                        <li>Multi-factor authentication support</li>
+                        <li>CSRF token protection against attacks</li>
+                        <li>Vote anonymization before recording</li>
+                        <li>Audit logs for transparency</li>
+                        <li>Regular security audits and penetration testing</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-header">
+                <div class="section-title">
+                    <div class="section-icon">⚠️</div>
+                    <span>Protecting Your Account</span>
+                </div>
+                <div class="toggle-icon">▼</div>
+            </div>
+            <div class="section-content">
+                <div class="section-body">
+                    <ul class="content-list">
+                        <li>Use a strong, unique password for your account</li>
+                        <li>Enable two-factor authentication if available</li>
+                        <li>Log out after voting is complete</li>
+                        <li>Don't use public computers for voting</li>
+                        <li>Verify you're on the official website before logging in</li>
+                        <li>Report any password reset emails you didn't request</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Verification Tab -->
+    <div id="verification" class="tab-content">
+        <div class="section">
+            <div class="section-header">
+                <div class="section-title">
+                    <div class="section-icon">✓</div>
+                    <span>Verifying Your Vote</span>
+                </div>
+                <div class="toggle-icon">▼</div>
+            </div>
+            <div class="section-content">
+                <div class="section-body">
+                    <p class="content-text">
+                        After submitting your vote, you'll receive a unique receipt code that allows you to verify your vote was recorded correctly.
+                    </p>
+                    <ul class="content-list">
+                        <li>Your receipt code is generated uniquely for your vote</li>
+                        <li>You can verify your vote at any time after submission</li>
+                        <li>Verification doesn't change or reveal your vote</li>
+                        <li>Save your receipt code in a safe place</li>
+                        <li>Download a PDF copy for your records</li>
+                        <li>Share the receipt only with trusted parties</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-header">
+                <div class="section-title">
+                    <div class="section-icon">📱</div>
+                    <span>How to Verify Your Vote</span>
+                </div>
+                <div class="toggle-icon">▼</div>
+            </div>
+            <div class="section-content">
+                <div class="section-body">
+                    <ol style="padding-left: 20px; color: var(--text-light);">
+                        <li style="margin-bottom: 10px;">Go to the Vote Verification page</li>
+                        <li style="margin-bottom: 10px;">Enter your receipt code</li>
+                        <li style="margin-bottom: 10px;">Click the "Verify Vote" button</li>
+                        <li style="margin-bottom: 10px;">System confirms your vote was recorded</li>
+                        <li style="margin-bottom: 10px;">Download proof if needed</li>
+                        <li>Contact support if discrepancies are found</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FAQs Tab -->
+    <div id="faq" class="tab-content">
+        <div class="section">
+            <div class="section-header">
+                <div class="section-title">
+                    <div class="section-icon">❓</div>
+                    <span>Frequently Asked Questions</span>
+                </div>
+                <div class="toggle-icon">▼</div>
+            </div>
+            <div class="section-content">
+                <div class="section-body">
+                    <div class="faq-item">
+                        <div class="faq-question">Can I change my vote after submission?</div>
+                        <div class="faq-answer">No, votes cannot be changed after submission. You must be certain of your choice before confirming.</div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question">Is my vote really anonymous?</div>
+                        <div class="faq-answer">Yes, your vote is recorded anonymously. No one can connect your identity to your vote choice.</div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question">What if I lose my receipt code?</div>
+                        <div class="faq-answer">You can regenerate your receipt code by contacting support. Make sure to keep it safe.</div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question">How long can I verify my vote?</div>
+                        <div class="faq-answer">You can verify your vote at any time after submission until the election results are finalized.</div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question">What if there's a discrepancy in verification?</div>
+                        <div class="faq-answer">Contact our support team immediately at elections@university.edu with your receipt code and details.</div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question">Can I vote from any device?</div>
+                        <div class="faq-answer">Yes, you can vote from any device with an internet connection. We recommend using a secure, personal device.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Resources Tab -->
+    <div id="resources" class="tab-content">
+        <div class="section">
+            <div class="section-header">
+                <div class="section-title">
+                    <div class="section-icon">📚</div>
+                    <span>Learning Resources</span>
+                </div>
+                <div class="toggle-icon">▼</div>
+            </div>
+            <div class="section-content">
+                <div class="section-body">
+                    <p class="content-text">Access helpful resources to learn more about the voting process.</p>
+                    <ul class="content-list">
+                        <li><a href="/help-center/" style="color: var(--primary-green); font-weight: 600;">Help Center</a> - Complete documentation and guides</li>
+                        <li><a href="/contact-support/" style="color: var(--primary-green); font-weight: 600;">Contact Support</a> - Get help from our team</li>
+                        <li><a href="/election-guidelines/" style="color: var(--primary-green); font-weight: 600;">Election Guidelines</a> - Detailed rules and procedures</li>
+                        <li><a href="/accessibility/" style="color: var(--primary-green); font-weight: 600;">Accessibility</a> - Information for voters with disabilities</li>
+                    </ul>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-secondary" id="downloadGuideBtn">
+                            <i class="fas fa-download"></i> Download Guide
+                        </button>
+                        <a href="/accounts/election-list/" class="btn btn-primary">
+                            <i class="fas fa-check-circle"></i> Ready to Vote
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-header">
+                <div class="section-title">
+                    <div class="section-icon">📞</div>
+                    <span>Get Help</span>
+                </div>
+                <div class="toggle-icon">▼</div>
+            </div>
+            <div class="section-content">
+                <div class="section-body">
+                    <p class="content-text">
+                        If you have questions or need assistance, our support team is available to help.
+                    </p>
+                    <ul class="content-list">
+                        <li>Email: <strong>elections@university.edu</strong></li>
+                        <li>Phone: <strong>+1 (555) 123-4567</strong></li>
+                        <li>Office Hours: Monday - Friday, 9 AM - 5 PM</li>
+                        <li>Live Chat: Available on the Help Center page</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="info-box">
+        <h3><i class="fas fa-info-circle"></i> Questions?</h3>
+        <p>
+            Visit our <a href="/help-center/">Help Center</a> or contact our support team at 
+            <strong>elections@university.edu</strong> for any questions about voting or verification.
+        </p>
+    </div>
+</div>
+
+<script>
+/**
+ * VoteEducationController - Manages voter education page and guide downloads
+ * Features: Tab navigation, expandable sections, PDF downloads, analytics
+ */
+class VoteEducationController {
+    constructor() {
+        this.state = {
+            csrfToken: '',
+            currentTab: 'voting-process',
+            expandedSections: new Map(),
+            isDownloading: false,
+            apiBaseUrl: '/api/accounts'
+        };
+        this.init();
+    }
+
+    init() {
+        console.log('VoteEducationController initializing...');
+        this.getCsrfToken();
+        this.setupEventListeners();
+        this.setupTabButtons();
+        this.setupSectionButtons();
+        this.trackPageView();
+        this.logUserInteraction('page_load', { page: 'voter_education' });
+    }
+
+    getCsrfToken() {
+        const token = document.querySelector('input[name="csrfmiddlewaretoken"]')?.value ||
+                      document.cookie.split(';')
+                        .find(c => c.trim().startsWith('csrftoken='))
+                        ?.split('=')[1];
+        this.state.csrfToken = token || '';
+    }
+
+    setupTabButtons() {
+        const tabButtons = document.querySelectorAll('.tab-btn');
+        tabButtons.forEach(btn => {
+            btn.addEventListener('click', () => this.switchTab(btn.dataset.tab));
+        });
+    }
+
+    switchTab(tabName) {
+        const tabButtons = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        tabButtons.forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.tab === tabName);
+        });
+
+        tabContents.forEach(content => {
+            content.classList.toggle('active', content.id === tabName);
+        });
+
+        this.state.currentTab = tabName;
+        this.logUserInteraction('tab_switched', { tab: tabName });
+    }
+
+    setupSectionButtons() {
+        const sectionHeaders = document.querySelectorAll('.section-header');
+        sectionHeaders.forEach(header => {
+            header.addEventListener('click', () => this.toggleSection(header));
+        });
+
+        const downloadBtn = document.getElementById('downloadGuideBtn');
+        if (downloadBtn) {
+            downloadBtn.addEventListener('click', () => this.downloadGuide());
+        }
+    }
+
+    toggleSection(header) {
+        const content = header.nextElementSibling;
+        const isExpanded = content.classList.contains('expanded');
+
+        header.classList.toggle('expanded');
+        content.classList.toggle('expanded');
+
+        this.logUserInteraction(isExpanded ? 'section_collapsed' : 'section_expanded', {
+            section: header.querySelector('.section-title span')?.textContent || 'Unknown'
+        });
+    }
+
+    async downloadGuide() {
+        if (this.state.isDownloading) {
+            this.showNotification('Download in progress...', 'info');
+            return;
+        }
+
+        this.state.isDownloading = true;
+        const btn = document.getElementById('downloadGuideBtn');
+        const originalHTML = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Downloading...';
+        btn.disabled = true;
+
+        try {
+            const response = await fetch(`${this.state.apiBaseUrl}/education/download-guide/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': this.state.csrfToken
+                },
+                body: JSON.stringify({
+                    guide_type: 'voter_education',
+                    timestamp: new Date().toISOString()
+                }),
+                credentials: 'same-origin'
+            });
+
+            if (response.ok) {
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `voter-education-guide-${new Date().getFullYear()}.pdf`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                window.URL.revokeObjectURL(url);
+
+                this.showNotification('✓ Guide downloaded successfully!', 'success');
+                this.logUserInteraction('guide_downloaded', {
+                    guide_type: 'voter_education'
+                });
+            } else {
+                throw new Error('Failed to download guide');
+            }
+        } catch (error) {
+            console.error('Download error:', error);
+            this.showNotification(
+                `Download error: ${error.message}. Please try again.`,
+                'error'
+            );
+            this.logUserInteraction('guide_download_failed', {
+                error: error.message
+            });
+        } finally {
+            this.state.isDownloading = false;
+            btn.innerHTML = originalHTML;
+            btn.disabled = false;
+        }
+    }
+
+    setupEventListeners() {
+        document.addEventListener('keydown', (e) => {
+            if (e.altKey && e.key === 'g') this.downloadGuide();
+            if (e.altKey && e.key === 'h') window.location.href = '/accounts/election-list/';
+        });
+    }
+
+    showNotification(message, type = 'info') {
+        const container = document.getElementById('notificationContainer');
+        const notification = document.createElement('div');
+        notification.className = `notification ${type}`;
+
+        const iconMap = {
+            'success': 'fas fa-check-circle',
+            'error': 'fas fa-exclamation-circle',
+            'info': 'fas fa-info-circle'
+        };
+
+        notification.innerHTML = `
+            <i class="${iconMap[type]}"></i>
+            <span>${message}</span>
+        `;
+
+        container.appendChild(notification);
+
+        if (type !== 'info') {
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                setTimeout(() => notification.remove(), 300);
+            }, 4000);
+        }
+    }
+
+    trackPageView() {
+        this.logUserInteraction('page_view', {
+            page: 'voter_education',
+            timestamp: new Date().toISOString()
+        });
+    }
+
+    logUserInteraction(action, data = {}) {
+        const payload = {
+            action: action,
+            page: 'voter_education',
+            timestamp: new Date().toISOString(),
+            user_agent: navigator.userAgent,
+            ...data
+        };
+
+        if (navigator.sendBeacon) {
+            try {
+                navigator.sendBeacon(
+                    `${this.state.apiBaseUrl}/analytics/`,
+                    JSON.stringify(payload)
+                );
+            } catch (e) {
+                console.log('sendBeacon failed, using fetch');
+                this.logWithFetch(payload);
+            }
+        } else {
+            this.logWithFetch(payload);
+        }
+    }
+
+    logWithFetch(payload) {
+        fetch(`${this.state.apiBaseUrl}/analytics/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': this.state.csrfToken
+            },
+            body: JSON.stringify(payload),
+            keepalive: true,
+            credentials: 'same-origin'
+        }).catch(e => console.log('Analytics logging error:', e.message));
+    }
+
+    destroy() {
+        console.log('VoteEducationController destroyed');
+    }
+}
+
+// Initialize on document ready
+let voteEducationController;
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+        voteEducationController = new VoteEducationController();
+    });
+} else {
+    voteEducationController = new VoteEducationController();
+}
+
+window.addEventListener('unload', () => {
+    if (voteEducationController) voteEducationController.destroy();
+});
+</script>
+{% endblock %}
+
+{% block extra_js %}{% endblock %}

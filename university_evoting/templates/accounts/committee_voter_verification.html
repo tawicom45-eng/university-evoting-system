@@ -1,0 +1,1083 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Committee Voter Verification - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+
+    .content-wrapper {
+        animation: fadeIn 0.6s ease-out;
+    }
+
+    .breadcrumb-nav {
+        margin-bottom: 20px;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .breadcrumb-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #0891b2;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        padding: 8px 16px;
+        background: rgba(8, 145, 178, 0.1);
+        border-radius: 6px;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(8, 145, 178, 0.2);
+    }
+
+    .breadcrumb-link:hover {
+        background: rgba(8, 145, 178, 0.15);
+        border-color: #0891b2;
+        transform: translateX(-2px);
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 40px;
+        background: linear-gradient(135deg, rgba(8, 145, 178, 0.1) 0%, rgba(16, 185, 129, 0.1) 100%);
+        padding: 40px 30px;
+        border-radius: 16px;
+        border: 1px solid rgba(8, 145, 178, 0.2);
+    }
+
+    .page-title {
+        font-size: 40px;
+        font-weight: 800;
+        background: linear-gradient(135deg, #0891b2 0%, #10b981 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin: 0 0 12px 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+    }
+
+    .page-title i {
+        color: #0891b2;
+        font-size: 44px;
+        -webkit-text-fill-color: #0891b2;
+    }
+
+    .page-subtitle {
+        color: #64748b;
+        font-size: 16px;
+        margin: 0;
+        font-weight: 500;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 16px;
+        margin-bottom: 32px;
+        animation: slideUp 0.6s ease-out 0.1s both;
+    }
+
+    .stat-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 22px;
+        text-align: center;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #0891b2 0%, #10b981 100%);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 12px 24px rgba(8, 145, 178, 0.15);
+        border-color: #0891b2;
+    }
+
+    .stat-value {
+        font-size: 32px;
+        font-weight: 700;
+        color: #0891b2;
+        margin-bottom: 6px;
+    }
+
+    .stat-label {
+        font-size: 12px;
+        color: #64748b;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+    }
+
+    .search-section {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 32px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .search-container {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 12px;
+        align-items: flex-end;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #0f172a;
+        margin-bottom: 8px;
+        font-size: 14px;
+    }
+
+    .form-control {
+        padding: 12px 14px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 14px;
+        font-family: inherit;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #0891b2;
+        box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.1);
+    }
+
+    .tabs-container {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 24px;
+        border-bottom: 2px solid #e2e8f0;
+        overflow-x: auto;
+        padding-bottom: 0;
+    }
+
+    .tab-button {
+        padding: 12px 20px;
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 14px;
+        color: #64748b;
+        border-bottom: 3px solid transparent;
+        transition: all 0.3s ease;
+        white-space: nowrap;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .tab-button:hover {
+        color: #0891b2;
+    }
+
+    .tab-button.active {
+        color: #0891b2;
+        border-bottom-color: #0891b2;
+    }
+
+    .tab-content {
+        display: none;
+        animation: slideUp 0.3s ease-out;
+    }
+
+    .tab-content.active {
+        display: block;
+    }
+
+    .section-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 24px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .section-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0 0 16px 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-bottom: 2px solid #0891b2;
+        padding-bottom: 12px;
+    }
+
+    .section-title i {
+        color: #0891b2;
+        font-size: 20px;
+    }
+
+    .voter-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-left: 3px solid #0891b2;
+        border-radius: 8px;
+        margin-bottom: 12px;
+        transition: all 0.3s ease;
+    }
+
+    .voter-row:hover {
+        box-shadow: 0 4px 12px rgba(8, 145, 178, 0.1);
+        background: white;
+    }
+
+    .voter-info {
+        flex: 1;
+    }
+
+    .voter-id {
+        font-size: 12px;
+        color: #94a3b8;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        margin-bottom: 4px;
+    }
+
+    .voter-name {
+        font-size: 15px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0 0 4px 0;
+    }
+
+    .voter-meta {
+        font-size: 13px;
+        color: #64748b;
+        margin: 0;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        white-space: nowrap;
+    }
+
+    .status-verified {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .status-pending {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .status-flagged {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .status-eligible {
+        background: #dbeafe;
+        color: #0c4a6e;
+    }
+
+    .voter-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn {
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: 1px solid transparent;
+        font-family: inherit;
+    }
+
+    .btn i {
+        font-size: 13px;
+    }
+
+    .btn-verify {
+        background: #10b981;
+        color: white;
+        border: 1px solid #10b981;
+    }
+
+    .btn-verify:hover {
+        background: #059669;
+        border-color: #059669;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-flag {
+        background: #ef4444;
+        color: white;
+        border: 1px solid #ef4444;
+    }
+
+    .btn-flag:hover {
+        background: #dc2626;
+        border-color: #dc2626;
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-view {
+        background: #ffffff;
+        color: #0891b2;
+        border: 1px solid #0891b2;
+    }
+
+    .btn-view:hover {
+        background: #ecf0ff;
+    }
+
+    .stats-summary {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .summary-item {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 12px;
+        text-align: center;
+    }
+
+    .summary-value {
+        font-size: 20px;
+        font-weight: 700;
+        color: #0891b2;
+        margin-bottom: 4px;
+    }
+
+    .summary-label {
+        font-size: 12px;
+        color: #64748b;
+        font-weight: 600;
+    }
+
+    .filter-controls {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+    }
+
+    .filter-btn {
+        padding: 8px 16px;
+        border: 1px solid #e2e8f0;
+        background: white;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #64748b;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .filter-btn.active {
+        background: #0891b2;
+        color: white;
+        border-color: #0891b2;
+    }
+
+    .filter-btn:hover {
+        border-color: #0891b2;
+        color: #0891b2;
+    }
+
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 9999;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.5);
+        animation: fadeIn 0.3s ease;
+    }
+
+    .modal-content {
+        background-color: white;
+        margin: 5% auto;
+        padding: 30px;
+        border-radius: 12px;
+        width: 90%;
+        max-width: 500px;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+        animation: slideUp 0.3s ease;
+    }
+
+    .modal-header {
+        font-size: 18px;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 2px solid #0891b2;
+        padding-bottom: 12px;
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        font-size: 24px;
+        color: #64748b;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .modal-close:hover {
+        color: #0f172a;
+        transform: rotate(90deg);
+    }
+
+    .button-group {
+        display: flex;
+        gap: 12px;
+        margin-top: 24px;
+        justify-content: flex-end;
+    }
+
+    .btn-primary {
+        background: #0891b2;
+        color: white;
+        padding: 10px 24px;
+        border: 1px solid #0891b2;
+    }
+
+    .btn-primary:hover {
+        background: #0570a1;
+        border-color: #0570a1;
+    }
+
+    .btn-secondary {
+        background: white;
+        color: #0891b2;
+        padding: 10px 24px;
+        border: 1px solid #0891b2;
+    }
+
+    .btn-secondary:hover {
+        background: rgba(8, 145, 178, 0.1);
+    }
+
+    .notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 16px 24px;
+        background: #10b981;
+        color: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        z-index: 10000;
+        animation: slideIn 0.3s ease;
+        font-weight: 600;
+        max-width: 400px;
+    }
+
+    .notification.error {
+        background: #ef4444;
+    }
+
+    .notification.info {
+        background: #0891b2;
+    }
+
+    .notification.warning {
+        background: #f97316;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateX(400px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .page-title {
+            font-size: 28px;
+        }
+
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .voter-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .voter-actions {
+            width: 100%;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            flex: 1;
+            justify-content: center;
+        }
+
+        .search-container {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .page-title {
+            font-size: 24px;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .section-card {
+            padding: 16px;
+        }
+
+        .breadcrumb-link {
+            font-size: 12px;
+            padding: 6px 12px;
+        }
+
+        .voter-row {
+            padding: 12px;
+        }
+
+        .modal-content {
+            width: 95%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block hero %}
+<div class="page-container" data-page="committee_voter_verification">
+    <div class="content-wrapper">
+        <!-- Navigation Breadcrumb -->
+        <div class="breadcrumb-nav">
+            <a href="{% url 'committee_dashboard' %}" class="breadcrumb-link">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+
+        <!-- Centered Modern Header -->
+        <div class="page-header">
+            <h1 class="page-title">
+                <i class="fas fa-user-check"></i> Voter Verification
+            </h1>
+            <p class="page-subtitle">Verify voter eligibility and track verification status</p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="totalVoters">0</div>
+                <div class="stat-label">Total Voters</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="verifiedCount">0</div>
+                <div class="stat-label">Verified</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="pendingCount">0</div>
+                <div class="stat-label">Pending</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="flaggedCount">0</div>
+                <div class="stat-label">Flagged</div>
+            </div>
+        </div>
+
+        <!-- Search Section -->
+        <div class="search-section">
+            <div class="search-container">
+                <div class="form-group">
+                    <label class="form-label">Search Voter by ID or Name</label>
+                    <input type="text" class="form-control" id="searchInput" placeholder="Enter voter ID or name..." onkeyup="filterVoters()">
+                </div>
+                <button class="btn btn-primary" style="padding: 12px 28px;" onclick="searchVoter()">
+                    <i class="fas fa-search"></i> Search
+                </button>
+            </div>
+        </div>
+
+        <!-- Tabs Navigation -->
+        <div class="tabs-container">
+            <button class="tab-button active" data-tab="all">
+                <i class="fas fa-list"></i> All Voters
+            </button>
+            <button class="tab-button" data-tab="verified">
+                <i class="fas fa-check-circle"></i> Verified
+            </button>
+            <button class="tab-button" data-tab="pending">
+                <i class="fas fa-hourglass-half"></i> Pending
+            </button>
+            <button class="tab-button" data-tab="flagged">
+                <i class="fas fa-flag"></i> Flagged
+            </button>
+            <button class="tab-button" data-tab="stats">
+                <i class="fas fa-chart-bar"></i> Statistics
+            </button>
+        </div>
+
+        <!-- All Voters Tab -->
+        <div class="tab-content active" id="all">
+            <div class="section-card">
+                <h2 class="section-title">
+                    <i class="fas fa-users"></i> All Registered Voters
+                </h2>
+                <div class="filter-controls">
+                    <button class="filter-btn active">All (156)</button>
+                    <button class="filter-btn">This Month (145)</button>
+                    <button class="filter-btn">Last Week (82)</button>
+                </div>
+                <div id="allVotersContainer"></div>
+            </div>
+        </div>
+
+        <!-- Verified Voters Tab -->
+        <div class="tab-content" id="verified">
+            <div class="section-card">
+                <h2 class="section-title">
+                    <i class="fas fa-check-circle"></i> Verified Voters
+                </h2>
+                <div id="verifiedVotersContainer"></div>
+            </div>
+        </div>
+
+        <!-- Pending Verification Tab -->
+        <div class="tab-content" id="pending">
+            <div class="section-card">
+                <h2 class="section-title">
+                    <i class="fas fa-hourglass-half"></i> Pending Verification
+                </h2>
+                <div id="pendingVotersContainer"></div>
+            </div>
+        </div>
+
+        <!-- Flagged Voters Tab -->
+        <div class="tab-content" id="flagged">
+            <div class="section-card">
+                <h2 class="section-title">
+                    <i class="fas fa-flag"></i> Flagged for Review
+                </h2>
+                <div id="flaggedVotersContainer"></div>
+            </div>
+        </div>
+
+        <!-- Statistics Tab -->
+        <div class="tab-content" id="stats">
+            <div class="section-card">
+                <h2 class="section-title">
+                    <i class="fas fa-chart-bar"></i> Verification Statistics
+                </h2>
+                <div class="stats-summary">
+                    <div class="summary-item">
+                        <div class="summary-value" id="statsTotal">156</div>
+                        <div class="summary-label">Total Voters</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-value" id="statsVerified">142</div>
+                        <div class="summary-label">Verified (91%)</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-value" id="statsPending">8</div>
+                        <div class="summary-label">Pending (5%)</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-value" id="statsFlagged">6</div>
+                        <div class="summary-label">Flagged (4%)</div>
+                    </div>
+                </div>
+                <div id="statisticsContainer"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Verification Modal -->
+<div id="verificationModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <span>Verify Voter - <span id="modalVoterName">Student Name</span></span>
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Verification Status</label>
+            <select class="form-control" id="verificationStatus" required>
+                <option value="">Select Status</option>
+                <option value="verified">Verified - Eligible</option>
+                <option value="flagged">Flag for Review</option>
+                <option value="rejected">Ineligible - Reject</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Notes</label>
+            <textarea class="form-control" id="verificationNotes" placeholder="Add verification notes..." style="min-height: 80px;"></textarea>
+        </div>
+        <div class="button-group">
+            <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="submitVerification()">Submit Verification</button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+{% block content %}{% endblock %}
+{% block pagination %}{% endblock %}
+
+<script>
+    // ===== CONFIGURATION =====
+    const API_BASE_URL = '/api/committee/voters';
+    let allVotersData = [];
+    let currentVerifyingVoter = null;
+    const csrftoken = getCookie('csrftoken');
+
+    // ===== MOCK DATA =====
+    const mockVoters = [
+        { id: 'V001', name: 'Sarah Johnson', email: 'sarah.j@university.edu', status: 'verified', date: '2026-01-20', gpa: 3.8 },
+        { id: 'V002', name: 'Michael Chen', email: 'michael.c@university.edu', status: 'verified', date: '2026-01-21', gpa: 3.6 },
+        { id: 'V003', name: 'Emily Rodriguez', email: 'emily.r@university.edu', status: 'pending', date: '2026-01-24', gpa: 3.9 },
+        { id: 'V004', name: 'David Park', email: 'david.p@university.edu', status: 'verified', date: '2026-01-19', gpa: 3.5 },
+        { id: 'V005', name: 'Jessica Martinez', email: 'jessica.m@university.edu', status: 'flagged', date: '2026-01-23', gpa: 2.1 },
+        { id: 'V006', name: 'Alex Thompson', email: 'alex.t@university.edu', status: 'verified', date: '2026-01-22', gpa: 3.7 },
+        { id: 'V007', name: 'Amanda Foster', email: 'amanda.f@university.edu', status: 'pending', date: '2026-01-25', gpa: 3.4 },
+        { id: 'V008', name: 'Kevin Lee', email: 'kevin.l@university.edu', status: 'flagged', date: '2026-01-23', gpa: 1.9 },
+    ];
+
+    // ===== UTILITY FUNCTIONS =====
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    function showNotification(message, type = 'info') {
+        const notification = document.createElement('div');
+        notification.className = 'notification ' + type;
+        notification.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle'}"></i> ${message}`;
+        document.body.appendChild(notification);
+
+        setTimeout(() => {
+            notification.style.animation = 'slideIn 0.3s ease reverse';
+            setTimeout(() => notification.remove(), 300);
+        }, 5000);
+    }
+
+    function getStatusBadge(status) {
+        const badges = {
+            verified: '<span class="status-badge status-verified"><i class="fas fa-check"></i> Verified</span>',
+            pending: '<span class="status-badge status-pending"><i class="fas fa-hourglass-half"></i> Pending</span>',
+            flagged: '<span class="status-badge status-flagged"><i class="fas fa-flag"></i> Flagged</span>',
+            eligible: '<span class="status-badge status-eligible"><i class="fas fa-check-circle"></i> Eligible</span>'
+        };
+        return badges[status] || '';
+    }
+
+    // ===== TAB FUNCTIONALITY =====
+    document.querySelectorAll('.tab-button').forEach(button => {
+        button.addEventListener('click', function() {
+            const tabName = this.dataset.tab;
+            
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            this.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        });
+    });
+
+    // ===== VOTER RENDERING =====
+    function renderVoters(voters, containerId) {
+        const container = document.getElementById(containerId);
+        if (voters.length === 0) {
+            container.innerHTML = '<p style="color: #94a3b8; text-align: center; padding: 24px;">No voters found</p>';
+            return;
+        }
+
+        container.innerHTML = voters.map(voter => `
+            <div class="voter-row">
+                <div class="voter-info">
+                    <div class="voter-id">${voter.id}</div>
+                    <div class="voter-name">${voter.name}</div>
+                    <div class="voter-meta">
+                        <i class="fas fa-envelope"></i> ${voter.email} 
+                        <span style="margin-left: 16px;"><i class="fas fa-graduation-cap"></i> GPA: ${voter.gpa.toFixed(1)}</span>
+                        <span style="margin-left: 16px;"><i class="fas fa-calendar"></i> ${voter.date}</span>
+                    </div>
+                </div>
+                <div class="voter-actions">
+                    ${getStatusBadge(voter.status)}
+                    <button class="btn btn-verify" onclick="openVerificationModal('${voter.id}', '${voter.name}')">
+                        <i class="fas fa-check"></i> Verify
+                    </button>
+                    <button class="btn btn-view" onclick="viewVoterDetails('${voter.id}')">
+                        <i class="fas fa-eye"></i> View
+                    </button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function updateStats() {
+        const verified = mockVoters.filter(v => v.status === 'verified').length;
+        const pending = mockVoters.filter(v => v.status === 'pending').length;
+        const flagged = mockVoters.filter(v => v.status === 'flagged').length;
+
+        document.getElementById('totalVoters').textContent = mockVoters.length;
+        document.getElementById('verifiedCount').textContent = verified;
+        document.getElementById('pendingCount').textContent = pending;
+        document.getElementById('flaggedCount').textContent = flagged;
+    }
+
+    function loadAllVoters() {
+        allVotersData = mockVoters;
+        renderVoters(allVotersData, 'allVotersContainer');
+        updateStats();
+    }
+
+    function loadVerifiedVoters() {
+        const verified = mockVoters.filter(v => v.status === 'verified');
+        renderVoters(verified, 'verifiedVotersContainer');
+    }
+
+    function loadPendingVoters() {
+        const pending = mockVoters.filter(v => v.status === 'pending');
+        renderVoters(pending, 'pendingVotersContainer');
+    }
+
+    function loadFlaggedVoters() {
+        const flagged = mockVoters.filter(v => v.status === 'flagged');
+        renderVoters(flagged, 'flaggedVotersContainer');
+    }
+
+    function loadStatistics() {
+        const verified = mockVoters.filter(v => v.status === 'verified').length;
+        const pending = mockVoters.filter(v => v.status === 'pending').length;
+        const flagged = mockVoters.filter(v => v.status === 'flagged').length;
+
+        document.getElementById('statsTotal').textContent = mockVoters.length;
+        document.getElementById('statsVerified').textContent = verified;
+        document.getElementById('statsPending').textContent = pending;
+        document.getElementById('statsFlagged').textContent = flagged;
+
+        const stats = `
+            <div style="margin-top: 20px;">
+                <h3 style="color: #0f172a; margin: 16px 0;">Verification Progress</h3>
+                <div style="margin-bottom: 16px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span style="font-weight: 600; color: #0f172a;">Verified</span>
+                        <span style="color: #10b981; font-weight: 700;">${((verified / mockVoters.length) * 100).toFixed(0)}%</span>
+                    </div>
+                    <div style="width: 100%; height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden;">
+                        <div style="width: ${(verified / mockVoters.length) * 100}%; height: 100%; background: linear-gradient(90deg, #10b981, #0891b2);"></div>
+                    </div>
+                </div>
+                <div style="margin-bottom: 16px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span style="font-weight: 600; color: #0f172a;">Pending</span>
+                        <span style="color: #f97316; font-weight: 700;">${((pending / mockVoters.length) * 100).toFixed(0)}%</span>
+                    </div>
+                    <div style="width: 100%; height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden;">
+                        <div style="width: ${(pending / mockVoters.length) * 100}%; height: 100%; background: #f97316;"></div>
+                    </div>
+                </div>
+                <div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span style="font-weight: 600; color: #0f172a;">Flagged</span>
+                        <span style="color: #ef4444; font-weight: 700;">${((flagged / mockVoters.length) * 100).toFixed(0)}%</span>
+                    </div>
+                    <div style="width: 100%; height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden;">
+                        <div style="width: ${(flagged / mockVoters.length) * 100}%; height: 100%; background: #ef4444;"></div>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.getElementById('statisticsContainer').innerHTML = stats;
+    }
+
+    // ===== VERIFICATION MODAL =====
+    function openVerificationModal(voterId, voterName) {
+        currentVerifyingVoter = voterId;
+        document.getElementById('modalVoterName').textContent = voterName;
+        document.getElementById('verificationStatus').value = '';
+        document.getElementById('verificationNotes').value = '';
+        document.getElementById('verificationModal').style.display = 'block';
+    }
+
+    function closeModal() {
+        document.getElementById('verificationModal').style.display = 'none';
+        currentVerifyingVoter = null;
+    }
+
+    async function submitVerification() {
+        const status = document.getElementById('verificationStatus').value;
+        const notes = document.getElementById('verificationNotes').value;
+
+        if (!status) {
+            showNotification('Please select a verification status', 'error');
+            return;
+        }
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/${currentVerifyingVoter}/verify/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken
+                },
+                body: JSON.stringify({ status: status, notes: notes })
+            });
+
+            if (!response.ok) throw new Error('Failed to verify');
+            const result = await response.json();
+            
+            if (result.success) {
+                showNotification(`Voter verified as ${status}!`, 'success');
+                const voter = mockVoters.find(v => v.id === currentVerifyingVoter);
+                if (voter) voter.status = status;
+                closeModal();
+                loadAllVoters();
+                loadVerifiedVoters();
+                loadPendingVoters();
+                loadFlaggedVoters();
+                loadStatistics();
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            showNotification('Error verifying voter', 'error');
+        }
+    }
+
+    function viewVoterDetails(voterId) {
+        const voter = mockVoters.find(v => v.id === voterId);
+        showNotification(`Viewing details for ${voter.name}`, 'info');
+    }
+
+    function filterVoters() {
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+        const filtered = mockVoters.filter(v => 
+            v.id.toLowerCase().includes(searchTerm) || 
+            v.name.toLowerCase().includes(searchTerm)
+        );
+        renderVoters(filtered, 'allVotersContainer');
+    }
+
+    function searchVoter() {
+        filterVoters();
+        showNotification('Search completed', 'info');
+    }
+
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        const modal = document.getElementById('verificationModal');
+        if (event.target === modal) {
+            closeModal();
+        }
+    };
+
+    // ===== INITIALIZATION =====
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Voter Verification Page Initialized');
+        
+        loadAllVoters();
+        loadVerifiedVoters();
+        loadPendingVoters();
+        loadFlaggedVoters();
+        loadStatistics();
+
+        window.voterAPI = {
+            loadAllVoters: loadAllVoters,
+            loadVerifiedVoters: loadVerifiedVoters,
+            loadPendingVoters: loadPendingVoters,
+            loadFlaggedVoters: loadFlaggedVoters,
+            openVerificationModal: openVerificationModal,
+            closeModal: closeModal,
+            submitVerification: submitVerification
+        };
+    });
+</script>

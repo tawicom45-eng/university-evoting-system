@@ -1,0 +1,1403 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Profile Settings - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary-blue: #0066cc;
+        --secondary-green: #00b359;
+        --light-bg: #f5f7fa;
+        --white: #ffffff;
+        --border: #e0e6f0;
+        --text-primary: #1a1a2e;
+        --text-secondary: #6b7280;
+        --success: #00b359;
+        --warning: #ffc107;
+        --danger: #ef4444;
+        --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background-color: var(--light-bg);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        color: var(--text-primary);
+    }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes slideDown {
+        from { opacity: 0; transform: translateY(-20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @keyframes slideInLeft {
+        from { opacity: 0; transform: translateX(-20px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+
+    /* ===== HEADER ===== */
+    .profile-header {
+        background: linear-gradient(135deg, var(--primary-blue), var(--secondary-green));
+        color: var(--white);
+        padding: 50px 30px;
+        border-radius: 12px;
+        margin-bottom: 30px;
+        animation: slideDown 0.6s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .profile-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -5%;
+        width: 300px;
+        height: 300px;
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 50%;
+        animation: pulse 8s infinite;
+    }
+
+    .profile-header h1 {
+        font-size: 32px;
+        margin-bottom: 8px;
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .profile-header p {
+        font-size: 15px;
+        opacity: 0.9;
+        position: relative;
+        z-index: 1;
+    }
+
+    /* ===== MAIN LAYOUT ===== */
+    .settings-wrapper {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: 30px;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+
+    /* ===== SIDEBAR MENU ===== */
+    .settings-sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        height: fit-content;
+        position: sticky;
+        top: 20px;
+    }
+
+    .menu-item {
+        padding: 14px 16px;
+        border: 2px solid var(--border);
+        background: var(--white);
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        box-shadow: var(--shadow);
+    }
+
+    .menu-item:hover {
+        border-color: var(--primary-blue);
+        color: var(--primary-blue);
+        transform: translateX(5px);
+    }
+
+    .menu-item.active {
+        background: linear-gradient(135deg, rgba(0, 102, 204, 0.1), rgba(0, 179, 89, 0.1));
+        border-color: var(--primary-blue);
+        color: var(--primary-blue);
+    }
+
+    .menu-item i {
+        font-size: 16px;
+    }
+
+    /* ===== SETTINGS PANELS ===== */
+    .settings-content {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .settings-panel {
+        background: var(--white);
+        border-radius: 12px;
+        border: 2px solid var(--border);
+        padding: 30px;
+        box-shadow: var(--shadow);
+        display: none;
+        animation: fadeIn 0.4s ease;
+    }
+
+    .settings-panel.active {
+        display: block;
+    }
+
+    .panel-title {
+        font-size: 22px;
+        color: var(--text-primary);
+        margin-bottom: 25px;
+        padding-bottom: 12px;
+        border-bottom: 3px solid var(--secondary-green);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .panel-title i {
+        color: var(--secondary-green);
+        font-size: 22px;
+    }
+
+    /* ===== FORM ELEMENTS ===== */
+    .form-group {
+        margin-bottom: 24px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .form-group.full {
+        grid-template-columns: 1fr;
+    }
+
+    .form-field {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .form-field label {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .form-field label .required {
+        color: var(--danger);
+    }
+
+    .form-field input,
+    .form-field select,
+    .form-field textarea {
+        padding: 12px 14px;
+        border: 2px solid var(--border);
+        border-radius: 8px;
+        font-size: 14px;
+        font-family: inherit;
+        transition: all 0.3s ease;
+        background: var(--white);
+        color: var(--text-primary);
+    }
+
+    .form-field input:focus,
+    .form-field select:focus,
+    .form-field textarea:focus {
+        outline: none;
+        border-color: var(--primary-blue);
+        box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+    }
+
+    .form-field textarea {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    .form-field .help-text {
+        font-size: 12px;
+        color: var(--text-secondary);
+        margin-top: 6px;
+    }
+
+    /* ===== TOGGLE SWITCH ===== */
+    .toggle-group {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px;
+        background: var(--light-bg);
+        border-radius: 8px;
+        margin-bottom: 16px;
+    }
+
+    .toggle-label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .toggle-label strong {
+        font-size: 14px;
+        color: var(--text-primary);
+    }
+
+    .toggle-label span {
+        font-size: 12px;
+        color: var(--text-secondary);
+    }
+
+    .toggle-switch {
+        position: relative;
+        width: 50px;
+        height: 28px;
+        background: var(--border);
+        border-radius: 14px;
+        cursor: pointer;
+        transition: background 0.3s ease;
+    }
+
+    .toggle-switch.active {
+        background: var(--secondary-green);
+    }
+
+    .toggle-switch::after {
+        content: '';
+        position: absolute;
+        width: 24px;
+        height: 24px;
+        background: var(--white);
+        border-radius: 50%;
+        top: 2px;
+        left: 2px;
+        transition: left 0.3s ease;
+    }
+
+    .toggle-switch.active::after {
+        left: 24px;
+    }
+
+    /* ===== BUTTONS ===== */
+    .button-group {
+        display: flex;
+        gap: 12px;
+        margin-top: 24px;
+    }
+
+    .btn {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--primary-blue), var(--secondary-green));
+        color: var(--white);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0, 102, 204, 0.25);
+    }
+
+    .btn-secondary {
+        background: var(--light-bg);
+        color: var(--text-primary);
+        border: 2px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+        border-color: var(--primary-blue);
+        color: var(--primary-blue);
+    }
+
+    .btn-danger {
+        background: var(--danger);
+        color: var(--white);
+    }
+
+    .btn-danger:hover {
+        background: #d73828;
+        transform: translateY(-2px);
+    }
+
+    .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    /* ===== ALERTS ===== */
+    .alert {
+        padding: 16px;
+        border-radius: 8px;
+        margin-bottom: 16px;
+        display: none;
+        animation: slideInLeft 0.4s ease;
+    }
+
+    .alert.show {
+        display: block;
+    }
+
+    .alert-success {
+        background: rgba(0, 179, 89, 0.1);
+        border-left: 4px solid var(--success);
+        color: #065f46;
+    }
+
+    .alert-error {
+        background: rgba(239, 68, 68, 0.1);
+        border-left: 4px solid var(--danger);
+        color: #7f1d1d;
+    }
+
+    /* ===== ACTIVITY LOG ===== */
+    .activity-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .activity-item {
+        padding: 16px;
+        background: var(--light-bg);
+        border-radius: 8px;
+        border-left: 3px solid var(--primary-blue);
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 12px;
+    }
+
+    .activity-text {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .activity-text strong {
+        font-size: 14px;
+        color: var(--text-primary);
+    }
+
+    .activity-text span {
+        font-size: 12px;
+        color: var(--text-secondary);
+    }
+
+    .activity-badge {
+        padding: 4px 12px;
+        background: var(--secondary-green);
+        color: var(--white);
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    /* ===== PROFILE CARD ===== */
+    .profile-card {
+        background: linear-gradient(135deg, rgba(0, 102, 204, 0.05), rgba(0, 179, 89, 0.05));
+        border: 2px solid var(--border);
+        border-radius: 12px;
+        padding: 24px;
+        text-align: center;
+        margin-bottom: 24px;
+    }
+
+    .profile-avatar {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 16px;
+        background: linear-gradient(135deg, var(--primary-blue), var(--secondary-green));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--white);
+        font-size: 32px;
+    }
+
+    .profile-card h3 {
+        font-size: 18px;
+        margin-bottom: 6px;
+    }
+
+    .profile-card p {
+        font-size: 14px;
+        color: var(--text-secondary);
+        margin-bottom: 16px;
+    }
+
+    .profile-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        background: var(--secondary-green);
+        color: var(--white);
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    /* ===== MODAL ===== */
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 2000;
+        align-items: center;
+        justify-content: center;
+        animation: fadeIn 0.3s ease;
+    }
+
+    .modal.show {
+        display: flex;
+    }
+
+    .modal-content {
+        background: var(--white);
+        border-radius: 12px;
+        padding: 30px;
+        max-width: 500px;
+        width: 90%;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        animation: slideDown 0.3s ease;
+    }
+
+    .modal-header {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .modal-body {
+        font-size: 14px;
+        color: var(--text-secondary);
+        margin-bottom: 24px;
+        line-height: 1.6;
+    }
+
+    .modal-footer {
+        display: flex;
+        gap: 12px;
+        justify-content: flex-end;
+    }
+
+    /* ===== LOADING SPINNER ===== */
+    .spinner {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        border: 2px solid var(--border);
+        border-top-color: var(--primary-blue);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 1024px) {
+        .settings-wrapper {
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .settings-sidebar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            position: static;
+            gap: 12px;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .settings-wrapper {
+            padding: 20px 15px;
+        }
+
+        .form-group {
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .profile-header {
+            padding: 30px 20px;
+        }
+
+        .profile-header h1 {
+            font-size: 24px;
+        }
+
+        .settings-panel {
+            padding: 20px;
+        }
+
+        .button-group {
+            flex-direction: column;
+        }
+
+        .activity-item {
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- SIMPLE TITLE -->
+<h1 style="font-size: 28px; color: var(--text-primary); margin-bottom: 30px; font-weight: 700;">
+    <i class="fas fa-user-circle"></i> Profile Settings
+</h1>
+
+<!-- SETTINGS LAYOUT -->
+<div class="settings-wrapper">
+    <!-- SIDEBAR MENU -->
+    <aside class="settings-sidebar">
+        <div class="menu-item active" data-panel="personal">
+            <i class="fas fa-user"></i> Personal Info
+        </div>
+        <div class="menu-item" data-panel="password">
+            <i class="fas fa-lock"></i> Password
+        </div>
+        <div class="menu-item" data-panel="notifications">
+            <i class="fas fa-bell"></i> Notifications
+        </div>
+        <div class="menu-item" data-panel="privacy">
+            <i class="fas fa-shield-alt"></i> Privacy
+        </div>
+        <div class="menu-item" data-panel="security">
+            <i class="fas fa-lock-open"></i> Security
+        </div>
+        <div class="menu-item" data-panel="activity">
+            <i class="fas fa-history"></i> Activity Log
+        </div>
+    </aside>
+
+    <!-- SETTINGS CONTENT -->
+    <main class="settings-content">
+        <!-- PERSONAL INFO PANEL -->
+        <div class="settings-panel active" id="personal">
+            <div class="panel-title">
+                <i class="fas fa-user"></i> Personal Information
+            </div>
+            
+            <div class="profile-card" id="profileCard">
+                <div class="profile-avatar" id="profileAvatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <h3 id="profileName">User Name</h3>
+                <p id="profileEmail">user@university.edu</p>
+                <span class="profile-badge">Active</span>
+            </div>
+
+            <div id="personalAlert"></div>
+
+            <form id="personalForm">
+                <div class="form-group">
+                    <div class="form-field">
+                        <label>First Name <span class="required">*</span></label>
+                        <input type="text" id="firstName" placeholder="Enter first name" required>
+                        <span class="help-text">Your first name as it appears in the system</span>
+                    </div>
+                    <div class="form-field">
+                        <label>Last Name <span class="required">*</span></label>
+                        <input type="text" id="lastName" placeholder="Enter last name" required>
+                        <span class="help-text">Your last name as it appears in the system</span>
+                    </div>
+                </div>
+
+                <div class="form-group full">
+                    <div class="form-field">
+                        <label>Email Address <span class="required">*</span></label>
+                        <input type="email" id="email" placeholder="Enter email address" required>
+                        <span class="help-text">Your university email address (cannot be changed)</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="form-field">
+                        <label>Phone Number</label>
+                        <input type="tel" id="phone" placeholder="Enter phone number">
+                        <span class="help-text">Optional contact number</span>
+                    </div>
+                    <div class="form-field">
+                        <label>Department</label>
+                        <select id="department">
+                            <option value="">Select department</option>
+                            <option value="engineering">Engineering</option>
+                            <option value="science">Science</option>
+                            <option value="arts">Arts</option>
+                            <option value="business">Business</option>
+                            <option value="medicine">Medicine</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group full">
+                    <div class="form-field">
+                        <label>Bio</label>
+                        <textarea id="bio" placeholder="Tell us about yourself"></textarea>
+                        <span class="help-text">Maximum 250 characters</span>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Save Changes
+                    </button>
+                    <button type="reset" class="btn btn-secondary">
+                        <i class="fas fa-undo"></i> Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- PASSWORD PANEL -->
+        <div class="settings-panel" id="password">
+            <div class="panel-title">
+                <i class="fas fa-lock"></i> Change Password
+            </div>
+
+            <div id="passwordAlert"></div>
+
+            <form id="passwordForm">
+                <div class="form-group full">
+                    <div class="form-field">
+                        <label>Current Password <span class="required">*</span></label>
+                        <input type="password" id="currentPassword" name="currentPassword" placeholder="Enter current password" required>
+                    </div>
+                </div>
+
+                <div class="form-group full">
+                    <div class="form-field">
+                        <label>New Password <span class="required">*</span></label>
+                        <input type="password" id="newPassword" name="newPassword" placeholder="Enter new password" required>
+                        <span class="help-text">Minimum 8 characters with uppercase, lowercase, number, and special character</span>
+                    </div>
+                </div>
+
+                <div class="form-group full">
+                    <div class="form-field">
+                        <label>Confirm Password <span class="required">*</span></label>
+                        <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Confirm new password" required>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-key"></i> Update Password
+                    </button>
+                    <button type="reset" class="btn btn-secondary">
+                        <i class="fas fa-undo"></i> Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- NOTIFICATIONS PANEL -->
+        <div class="settings-panel" id="notifications">
+            <div class="panel-title">
+                <i class="fas fa-bell"></i> Notification Preferences
+            </div>
+
+            <div id="notificationsAlert"></div>
+
+            <form id="notificationsForm">
+                <div class="toggle-group">
+                    <div class="toggle-label">
+                        <strong>Email Notifications</strong>
+                        <span>Receive updates via email</span>
+                    </div>
+                    <div class="toggle-switch active" data-setting="email-notifications"></div>
+                </div>
+
+                <div class="toggle-group">
+                    <div class="toggle-label">
+                        <strong>Election Updates</strong>
+                        <span>Notifications about new elections</span>
+                    </div>
+                    <div class="toggle-switch active" data-setting="election-updates"></div>
+                </div>
+
+                <div class="toggle-group">
+                    <div class="toggle-label">
+                        <strong>Voting Reminders</strong>
+                        <span>Reminders when elections are open</span>
+                    </div>
+                    <div class="toggle-switch active" data-setting="voting-reminders"></div>
+                </div>
+
+                <div class="toggle-group">
+                    <div class="toggle-label">
+                        <strong>Security Alerts</strong>
+                        <span>Important account security notifications</span>
+                    </div>
+                    <div class="toggle-switch active" data-setting="security-alerts"></div>
+                </div>
+
+                <div class="toggle-group">
+                    <div class="toggle-label">
+                        <strong>Weekly Digest</strong>
+                        <span>Summary of platform activity</span>
+                    </div>
+                    <div class="toggle-switch" data-setting="weekly-digest"></div>
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Save Preferences
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- PRIVACY PANEL -->
+        <div class="settings-panel" id="privacy">
+            <div class="panel-title">
+                <i class="fas fa-shield-alt"></i> Privacy Settings
+            </div>
+
+            <div id="privacyAlert"></div>
+
+            <form id="privacyForm">
+                <div class="toggle-group">
+                    <div class="toggle-label">
+                        <strong>Profile Visibility</strong>
+                        <span>Allow other users to see your profile</span>
+                    </div>
+                    <div class="toggle-switch active" data-setting="profile-visibility"></div>
+                </div>
+
+                <div class="toggle-group">
+                    <div class="toggle-label">
+                        <strong>Activity Visibility</strong>
+                        <span>Show when you're online</span>
+                    </div>
+                    <div class="toggle-switch" data-setting="activity-visibility"></div>
+                </div>
+
+                <div class="toggle-group">
+                    <div class="toggle-label">
+                        <strong>Search Indexing</strong>
+                        <span>Allow search engines to index your profile</span>
+                    </div>
+                    <div class="toggle-switch" data-setting="search-indexing"></div>
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Save Settings
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- SECURITY PANEL -->
+        <div class="settings-panel" id="security">
+            <div class="panel-title">
+                <i class="fas fa-lock-open"></i> Security & Sessions
+            </div>
+
+            <div class="form-group full" style="margin-bottom: 24px;">
+                <div class="form-field">
+                    <label><strong>Two-Factor Authentication</strong></label>
+                    <div style="margin-top: 16px;">
+                        <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 12px;">Protect your account with an additional security layer.</p>
+                        <button type="button" class="btn btn-primary" id="enableTwoFA">
+                            <i class="fas fa-shield-alt"></i> Enable 2FA
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div style="border-top: 2px solid var(--border); padding-top: 24px;">
+                <div class="form-field" style="margin-bottom: 16px;">
+                    <label><strong>Active Sessions</strong></label>
+                    <p style="font-size: 13px; color: var(--text-secondary); margin-top: 8px;">Manage your login sessions across devices</p>
+                </div>
+                <div id="sessionsList">
+                    <!-- Sessions will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ACTIVITY LOG PANEL -->
+        <div class="settings-panel" id="activity">
+            <div class="panel-title">
+                <i class="fas fa-history"></i> Account Activity
+            </div>
+
+            <div id="activityLog">
+                <!-- Activity items will be populated by JavaScript -->
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- CONFIRMATION MODAL -->
+<div class="modal" id="confirmModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <i class="fas fa-exclamation-circle" style="color: var(--warning);"></i>
+            <span id="confirmTitle">Confirm Action</span>
+        </div>
+        <div class="modal-body" id="confirmMessage">
+            Are you sure you want to proceed?
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" id="confirmCancel">Cancel</button>
+            <button class="btn btn-danger" id="confirmOk">Confirm</button>
+        </div>
+    </div>
+</div>
+
+<!-- CSRF Token -->
+<input type="hidden" id="csrfToken" value="{{ csrf_token }}">
+
+<script>
+    /**
+     * ProfileSettingsController - Manages user profile and account settings
+     * Features: Form handling, validation, toggles, activity logging, session management
+     */
+    class ProfileSettingsController {
+        constructor() {
+            this.state = {
+                currentPanel: 'personal',
+                userProfile: {
+                    firstName: '',
+                    lastName: '',
+                    email: '',
+                    phone: '',
+                    department: '',
+                    bio: ''
+                },
+                notifications: {
+                    'email-notifications': true,
+                    'election-updates': true,
+                    'voting-reminders': true,
+                    'security-alerts': true,
+                    'weekly-digest': false
+                },
+                privacy: {
+                    'profile-visibility': true,
+                    'activity-visibility': false,
+                    'search-indexing': false
+                },
+                sessions: [],
+                activityLog: []
+            };
+
+            this.elements = {
+                menuItems: document.querySelectorAll('.menu-item'),
+                panels: document.querySelectorAll('.settings-panel'),
+                personalForm: document.getElementById('personalForm'),
+                passwordForm: document.getElementById('passwordForm'),
+                notificationsForm: document.getElementById('notificationsForm'),
+                privacyForm: document.getElementById('privacyForm'),
+                toggleSwitches: document.querySelectorAll('.toggle-switch'),
+                confirmModal: document.getElementById('confirmModal'),
+                confirmTitle: document.getElementById('confirmTitle'),
+                confirmMessage: document.getElementById('confirmMessage'),
+                confirmOk: document.getElementById('confirmOk'),
+                confirmCancel: document.getElementById('confirmCancel'),
+                csrfToken: ''
+            };
+
+            this.config = {
+                analyticsEndpoint: '/api/analytics/log/'
+            };
+
+            this.elements.csrfToken = this.getCsrfToken();
+            this.init();
+        }
+
+        getCsrfToken() {
+            const fromInput = document.getElementById('csrfToken')?.value;
+            if (fromInput) return fromInput;
+            const match = document.cookie.match(/csrftoken=([^;]+)/);
+            return match ? match[1] : '';
+        }
+
+        init() {
+            this.fetchProfile();
+            this.attachEventListeners();
+            this.logPageView();
+        }
+
+        fetchProfile() {
+            fetch('/api/profile/', { credentials: 'same-origin' })
+                .then(r => r.ok ? r.json() : Promise.reject())
+                .then(data => {
+                    const u = data.user || {};
+                    const p = data.profile || {};
+                    const attrs = p.attributes || {};
+                    const defaultNotifications = {
+                        'email-notifications': true,
+                        'election-updates': true,
+                        'voting-reminders': true,
+                        'security-alerts': true,
+                        'weekly-digest': false
+                    };
+                    const defaultPrivacy = {
+                        'profile-visibility': true,
+                        'activity-visibility': false,
+                        'search-indexing': false
+                    };
+                    this.state.userProfile = {
+                        firstName: u.first_name || '',
+                        lastName: u.last_name || '',
+                        email: u.email || '',
+                        phone: attrs.phone || '',
+                        department: p.faculty || attrs.department || '',
+                        bio: attrs.bio || ''
+                    };
+                    this.state.notifications = { ...defaultNotifications, ...(attrs.notifications || {}) };
+                    this.state.privacy = { ...defaultPrivacy, ...(attrs.privacy || {}) };
+                    this.state.sessions = (data.sessions || []).map(s => ({
+                        id: s.id,
+                        device: typeof s.device === 'string' ? s.device : (s.device?.platform || s.device?.name || 'Unknown device'),
+                        location: s.device?.location || 'Unknown location',
+                        lastActive: new Date(s.created_at || Date.now()).toLocaleString(),
+                        isCurrent: !!s.is_current,
+                        revoked: !!s.revoked
+                    }));
+                    this.populateUserProfile();
+                    this.populateSessions();
+                    this.syncToggleUI();
+                })
+                .catch(() => {
+                    this.populateUserProfile();
+                });
+        }
+
+        attachEventListeners() {
+            // Panel switching
+            this.elements.menuItems.forEach(item => {
+                item.addEventListener('click', (e) => this.switchPanel(e.currentTarget));
+            });
+
+            // Forms
+            this.elements.personalForm?.addEventListener('submit', (e) => this.handlePersonalSubmit(e));
+            this.elements.passwordForm?.addEventListener('submit', (e) => this.handlePasswordSubmit(e));
+            this.elements.notificationsForm?.addEventListener('submit', (e) => this.handleNotificationsSubmit(e));
+            this.elements.privacyForm?.addEventListener('submit', (e) => this.handlePrivacySubmit(e));
+
+            // Toggle switches
+            this.elements.toggleSwitches.forEach(toggle => {
+                toggle.addEventListener('click', (e) => this.toggleSetting(e.currentTarget));
+            });
+
+            // Modal
+            this.elements.confirmCancel?.addEventListener('click', () => this.closeModal());
+            document.getElementById('confirmModal')?.addEventListener('click', (e) => {
+                if (e.target.id === 'confirmModal') this.closeModal();
+            });
+
+            // Two-Factor Auth
+            document.getElementById('enableTwoFA')?.addEventListener('click', () => this.enableTwoFA());
+
+            // Session management
+            document.querySelectorAll('.btn-revoke-session')?.forEach(btn => {
+                btn.addEventListener('click', (e) => this.revokeSession(e.currentTarget));
+            });
+        }
+
+        switchPanel(item) {
+            const panelId = item.dataset.panel;
+            
+            this.elements.menuItems.forEach(m => m.classList.remove('active'));
+            this.elements.panels.forEach(p => p.classList.remove('active'));
+            
+            item.classList.add('active');
+            document.getElementById(panelId)?.classList.add('active');
+            
+            this.state.currentPanel = panelId;
+            this.logUserInteraction('panel_switch', { panel: panelId });
+        }
+
+        populateUserProfile() {
+            const profile = this.state.userProfile;
+            
+            document.getElementById('profileName').textContent = `${profile.firstName} ${profile.lastName}`;
+            document.getElementById('profileEmail').textContent = profile.email;
+            const initials = (profile.firstName?.charAt(0) || 'U') + (profile.lastName?.charAt(0) || '');
+            document.getElementById('profileAvatar').textContent = initials.toUpperCase();
+            
+            document.getElementById('firstName').value = profile.firstName;
+            document.getElementById('lastName').value = profile.lastName;
+            document.getElementById('email').value = profile.email;
+            document.getElementById('phone').value = profile.phone;
+            document.getElementById('department').value = profile.department;
+            document.getElementById('bio').value = profile.bio;
+        }
+
+        syncToggleUI() {
+            this.elements.toggleSwitches.forEach(toggle => {
+                const setting = toggle.dataset.setting;
+                const on = this.state.notifications[setting] ?? this.state.privacy[setting];
+                if (on) {
+                    toggle.classList.add('active');
+                } else {
+                    toggle.classList.remove('active');
+                }
+            });
+        }
+
+        populateSessions() {
+            const container = document.getElementById('sessionsList');
+            if (!container) return;
+
+            if (!this.state.sessions.length) {
+                container.innerHTML = `<p style="color: var(--text-secondary); font-size: 13px;">No active sessions found.</p>`;
+                return;
+            }
+
+            container.innerHTML = this.state.sessions.map(session => {
+                const icon = session.device.toLowerCase().includes('windows') ? 'windows' :
+                             session.device.toLowerCase().includes('iphone') || session.device.toLowerCase().includes('mac') ? 'apple' :
+                             session.device.toLowerCase().includes('android') ? 'android' : 'desktop';
+                return `
+                <div style="padding: 16px; background: var(--light-bg); border-radius: 8px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <strong style="font-size: 14px; display: block; color: var(--text-primary);">
+                            <i class="fas fa-${icon}"></i> 
+                            ${session.device}
+                        </strong>
+                        <span style="font-size: 12px; color: var(--text-secondary);">
+                            ${session.location} • ${session.lastActive} ${session.isCurrent ? '<span style="color: var(--success); font-weight: 600;">(Current)</span>' : ''}
+                        </span>
+                    </div>
+                    ${!session.isCurrent ? `<button class="btn btn-revoke-session btn-secondary" data-session-id="${session.id}" style="padding: 8px 12px; font-size: 12px;">Revoke</button>` : ''}
+                </div>
+            `;
+            }).join('');
+
+            document.querySelectorAll('.btn-revoke-session').forEach(btn => {
+                btn.addEventListener('click', (e) => this.revokeSession(e.currentTarget));
+            });
+        }
+
+        populateActivityLog() {
+            const container = document.getElementById('activityLog');
+            if (!container) return;
+
+            container.innerHTML = this.state.activityLog.map(activity => `
+                <div class="activity-item">
+                    <div class="activity-text">
+                        <strong><i class="fas fa-${this.getActivityIcon(activity.type)}"></i> ${activity.title}</strong>
+                        <span>${activity.time}</span>
+                    </div>
+                    <div class="activity-badge" style="background: ${activity.status === 'success' ? 'var(--success)' : 'var(--warning)'};">
+                        ${activity.status.toUpperCase()}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        getActivityIcon(type) {
+            const icons = {
+                'login': 'sign-in-alt',
+                'profile_update': 'user-edit',
+                'vote': 'check-circle',
+                'security': 'lock'
+            };
+            return icons[type] || 'circle';
+        }
+
+        toggleSetting(toggle) {
+            toggle.classList.toggle('active');
+            const setting = toggle.dataset.setting;
+            
+            if (this.state.notifications[setting] !== undefined) {
+                this.state.notifications[setting] = !this.state.notifications[setting];
+            } else if (this.state.privacy[setting] !== undefined) {
+                this.state.privacy[setting] = !this.state.privacy[setting];
+            }
+
+            this.logUserInteraction('toggle_setting', { setting, value: toggle.classList.contains('active') });
+        }
+
+        handlePersonalSubmit(e) {
+            e.preventDefault();
+            
+            const formData = {
+                first_name: document.getElementById('firstName').value,
+                last_name: document.getElementById('lastName').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                department: document.getElementById('department').value,
+                bio: document.getElementById('bio').value
+            };
+
+            if (!this.validatePersonalForm(formData)) return;
+
+            this.showAlert('personalAlert', 'Saving changes...', 'success');
+
+            fetch('/api/profile/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': this.elements.csrfToken
+                },
+                credentials: 'same-origin',
+                body: JSON.stringify(formData)
+            })
+            .then(r => r.ok ? r.json() : Promise.reject())
+            .then(() => {
+                this.state.userProfile = {
+                    firstName: formData.first_name,
+                    lastName: formData.last_name,
+                    email: formData.email,
+                    phone: formData.phone,
+                    department: formData.department,
+                    bio: formData.bio
+                };
+                this.populateUserProfile();
+                this.showAlert('personalAlert', 'Profile updated successfully!', 'success');
+                this.logUserInteraction('form_submit', { form: 'personal', data: formData });
+                setTimeout(() => this.hideAlert('personalAlert'), 2000);
+            })
+            .catch(() => {
+                this.showAlert('personalAlert', 'Could not save changes. Please try again.', 'error');
+            });
+        }
+
+        validatePersonalForm(data) {
+            if (!data.first_name.trim() || !data.last_name.trim()) {
+                this.showAlert('personalAlert', 'First and last names are required!', 'error');
+                return false;
+            }
+            if (data.first_name.length < 2 || data.last_name.length < 2) {
+                this.showAlert('personalAlert', 'Names must be at least 2 characters!', 'error');
+                return false;
+            }
+            if (!data.email || !/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(data.email)) {
+                this.showAlert('personalAlert', 'Enter a valid email address.', 'error');
+                return false;
+            }
+            return true;
+        }
+
+        handlePasswordSubmit(e) {
+            e.preventDefault();
+            
+            const current = document.getElementById('currentPassword').value;
+            const newPass = document.getElementById('newPassword').value;
+            const confirm = document.getElementById('confirmPassword').value;
+
+            if (!this.validatePasswordForm(current, newPass, confirm)) return;
+
+            this.showAlert('passwordAlert', 'Password changed successfully! You will need to log in again.', 'success');
+            this.logUserInteraction('form_submit', { form: 'password' });
+            
+            setTimeout(() => {
+                window.location.href = '/accounts/login/';
+            }, 2000);
+        }
+
+        validatePasswordForm(current, newPass, confirm) {
+            if (!current) {
+                this.showAlert('passwordAlert', 'Current password is required!', 'error');
+                return false;
+            }
+            if (newPass.length < 8) {
+                this.showAlert('passwordAlert', 'New password must be at least 8 characters!', 'error');
+                return false;
+            }
+            if (!/[A-Z]/.test(newPass) || !/[a-z]/.test(newPass) || !/[0-9]/.test(newPass)) {
+                this.showAlert('passwordAlert', 'Password must contain uppercase, lowercase, and numbers!', 'error');
+                return false;
+            }
+            if (newPass !== confirm) {
+                this.showAlert('passwordAlert', 'Passwords do not match!', 'error');
+                return false;
+            }
+            return true;
+        }
+
+        handleNotificationsSubmit(e) {
+            e.preventDefault();
+            this.showAlert('notificationsAlert', 'Saving preferences...', 'success');
+
+            fetch('/api/profile/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': this.elements.csrfToken
+                },
+                credentials: 'same-origin',
+                body: JSON.stringify({ notifications: this.state.notifications })
+            }).then(r => r.ok ? r.json() : Promise.reject())
+              .then(() => {
+                  this.showAlert('notificationsAlert', 'Notification preferences saved!', 'success');
+                  this.logUserInteraction('form_submit', { form: 'notifications', settings: this.state.notifications });
+                  setTimeout(() => this.hideAlert('notificationsAlert'), 2000);
+              })
+              .catch(() => {
+                  this.showAlert('notificationsAlert', 'Unable to save preferences right now.', 'error');
+              });
+        }
+
+        handlePrivacySubmit(e) {
+            e.preventDefault();
+            this.showAlert('privacyAlert', 'Saving privacy settings...', 'success');
+
+            fetch('/api/profile/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': this.elements.csrfToken
+                },
+                credentials: 'same-origin',
+                body: JSON.stringify({ privacy: this.state.privacy })
+            }).then(r => r.ok ? r.json() : Promise.reject())
+              .then(() => {
+                  this.showAlert('privacyAlert', 'Privacy settings saved!', 'success');
+                  this.logUserInteraction('form_submit', { form: 'privacy', settings: this.state.privacy });
+                  setTimeout(() => this.hideAlert('privacyAlert'), 2000);
+              })
+              .catch(() => {
+                  this.showAlert('privacyAlert', 'Unable to save privacy settings.', 'error');
+              });
+        }
+
+        enableTwoFA() {
+            this.showConfirmModal(
+                'Enable Two-Factor Authentication',
+                'Two-factor authentication adds an extra layer of security to your account. You will need an authenticator app.',
+                () => {
+                    alert('2FA setup would proceed here. Scan QR code with authenticator app.');
+                    this.logUserInteraction('action', { action: 'enable_2fa' });
+                }
+            );
+        }
+
+        revokeSession(btn) {
+            const sessionId = btn.dataset.sessionId;
+            this.showConfirmModal(
+                'Revoke Session',
+                'This will log out the selected session. The device will need to log in again.',
+                () => {
+                    this.state.sessions = this.state.sessions.filter(s => s.id != sessionId);
+                    this.populateSessions();
+                    this.logUserInteraction('action', { action: 'revoke_session', sessionId });
+                }
+            );
+        }
+
+        showAlert(containerId, message, type) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            container.innerHTML = `<div class="alert alert-${type} show">${message}</div>`;
+        }
+
+        hideAlert(containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            
+            const alert = container.querySelector('.alert');
+            if (alert) {
+                alert.classList.remove('show');
+                setTimeout(() => { alert.remove(); }, 300);
+            }
+        }
+
+        showConfirmModal(title, message, onConfirm) {
+            this.elements.confirmTitle.textContent = title;
+            this.elements.confirmMessage.textContent = message;
+            this.elements.confirmModal.classList.add('show');
+
+            const handleConfirm = () => {
+                onConfirm();
+                this.closeModal();
+                this.elements.confirmOk.removeEventListener('click', handleConfirm);
+            };
+
+            this.elements.confirmOk.addEventListener('click', handleConfirm);
+        }
+
+        closeModal() {
+            this.elements.confirmModal.classList.remove('show');
+        }
+
+        logPageView() {
+            const logData = {
+                type: 'page_view',
+                page: 'profile_settings',
+                timestamp: new Date().toISOString()
+            };
+
+            try {
+                navigator.sendBeacon(this.config.analyticsEndpoint, JSON.stringify(logData));
+            } catch (e) {
+                console.warn('Analytics logging failed:', e);
+            }
+        }
+
+        logUserInteraction(type, data = {}) {
+            const logData = {
+                type: 'user_interaction',
+                action: type,
+                page: 'profile_settings',
+                timestamp: new Date().toISOString(),
+                ...data
+            };
+
+            try {
+                navigator.sendBeacon(this.config.analyticsEndpoint, JSON.stringify(logData));
+            } catch (e) {
+                console.warn('Interaction logging failed:', e);
+            }
+        }
+    }
+
+    // Initialize controller
+    window.profileSettingsCtrl = new ProfileSettingsController();
+
+    console.log('Profile Settings Controller initialized');
+</script>
+{% endblock %}

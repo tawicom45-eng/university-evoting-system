@@ -1,0 +1,755 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Upload Government ID - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary-green: #00b359;
+        --secondary-green: #009d4d;
+        --light-green: #e6f7f0;
+        --very-light-green: #f0faf6;
+        --background: #f5f7fa;
+        --text: #1e293b;
+        --text-light: #64748b;
+        --border-color: #e2e8f0;
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: var(--background);
+        color: var(--text);
+    }
+
+    @keyframes slideInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.7; }
+    }
+
+    .container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 40px 20px;
+    }
+
+    .header {
+        text-align: center;
+        margin-bottom: 30px;
+        animation: slideInUp 0.6s ease-out;
+    }
+
+    .header-icon {
+        font-size: 3em;
+        color: var(--primary-green);
+        margin-bottom: 12px;
+    }
+
+    .header h1 {
+        font-size: 1.8em;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 8px;
+    }
+
+    .header-subtitle {
+        font-size: 0.95em;
+        color: var(--text-light);
+        line-height: 1.6;
+    }
+
+    .card {
+        background: white;
+        border-radius: 12px;
+        padding: 30px;
+        box-shadow: var(--shadow);
+        margin-bottom: 20px;
+        animation: slideInUp 0.6s ease-out;
+    }
+
+    .info-box {
+        background: var(--very-light-green);
+        border-left: 4px solid var(--primary-green);
+        padding: 15px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+        font-size: 0.9em;
+        color: var(--text);
+        line-height: 1.6;
+    }
+
+    .info-box strong {
+        color: var(--primary-green);
+    }
+
+    /* Drag and Drop Area */
+    .upload-area {
+        border: 2px dashed var(--border-color);
+        border-radius: 10px;
+        padding: 40px;
+        text-align: center;
+        cursor: pointer;
+        transition: var(--transition);
+        background: var(--very-light-green);
+        margin-bottom: 20px;
+    }
+
+    .upload-area:hover {
+        border-color: var(--primary-green);
+        background: rgba(0, 179, 89, 0.05);
+    }
+
+    .upload-area.dragover {
+        border-color: var(--primary-green);
+        background: rgba(0, 179, 89, 0.1);
+        box-shadow: 0 0 20px rgba(0, 179, 89, 0.2);
+    }
+
+    .upload-icon {
+        font-size: 2.5em;
+        color: var(--primary-green);
+        margin-bottom: 10px;
+    }
+
+    .upload-text {
+        font-size: 1.05em;
+        font-weight: 600;
+        color: var(--text);
+        margin-bottom: 5px;
+    }
+
+    .upload-subtext {
+        font-size: 0.85em;
+        color: var(--text-light);
+    }
+
+    #imagePreview {
+        max-width: 100%;
+        max-height: 400px;
+        margin-top: 20px;
+        border-radius: 8px;
+        display: none;
+    }
+
+    .file-info {
+        background: var(--very-light-green);
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 15px;
+        display: none;
+        font-size: 0.9em;
+    }
+
+    .file-info.show {
+        display: block;
+    }
+
+    .file-name {
+        font-weight: 600;
+        color: var(--primary-green);
+        margin-bottom: 5px;
+    }
+
+    .file-size {
+        color: var(--text-light);
+        font-size: 0.85em;
+    }
+
+    /* Hidden file input */
+    #idImageInput {
+        display: none;
+    }
+
+    /* Buttons */
+    .button-group {
+        display: flex;
+        gap: 12px;
+        margin-top: 25px;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        flex: 1;
+        min-width: 120px;
+        padding: 12px 20px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.95em;
+        font-weight: 600;
+        transition: var(--transition);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .btn-primary {
+        background: var(--primary-green);
+        color: white;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+        background: var(--secondary-green);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 179, 89, 0.3);
+    }
+
+    .btn-primary:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .btn-secondary {
+        background: white;
+        color: var(--primary-green);
+        border: 2px solid var(--primary-green);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+        background: var(--light-green);
+        transform: translateY(-2px);
+    }
+
+    .btn-secondary:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .loading-spinner {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        border: 2px solid var(--light-green);
+        border-top-color: var(--primary-green);
+        border-radius: 50%;
+        animation: spin 0.6s linear infinite;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    .progress-section {
+        display: none;
+        margin-top: 20px;
+    }
+
+    .progress-section.show {
+        display: block;
+    }
+
+    .progress-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .progress-item:last-child {
+        border-bottom: none;
+    }
+
+    .progress-status {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8em;
+        font-weight: bold;
+        color: white;
+    }
+
+    .progress-status.pending {
+        background: var(--border-color);
+    }
+
+    .progress-status.processing {
+        background: #f59e0b;
+        animation: pulse 1s ease-in-out infinite;
+    }
+
+    .progress-status.done {
+        background: var(--primary-green);
+    }
+
+    .progress-label {
+        flex: 1;
+        font-size: 0.9em;
+        color: var(--text);
+    }
+
+    .requirements {
+        background: var(--very-light-green);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 15px;
+        margin-top: 20px;
+    }
+
+    .requirements-title {
+        font-weight: 600;
+        color: var(--primary-green);
+        margin-bottom: 10px;
+        font-size: 0.95em;
+    }
+
+    .requirement-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 5px 0;
+        font-size: 0.85em;
+        color: var(--text-light);
+    }
+
+    .requirement-check {
+        color: var(--primary-green);
+        font-weight: bold;
+        margin-top: 2px;
+    }
+
+    .notification {
+        padding: 12px 16px;
+        border-radius: 6px;
+        margin-bottom: 15px;
+        display: none;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.9em;
+        animation: slideInUp 0.3s ease-out;
+    }
+
+    .notification.show {
+        display: flex;
+    }
+
+    .notification.success {
+        background: rgba(16, 185, 129, 0.15);
+        color: #047857;
+        border-left: 3px solid #10b981;
+    }
+
+    .notification.error {
+        background: rgba(239, 68, 68, 0.15);
+        color: #991b1b;
+        border-left: 3px solid #ef4444;
+    }
+
+    .notification.info {
+        background: rgba(59, 130, 246, 0.15);
+        color: #1e40af;
+        border-left: 3px solid #3b82f6;
+    }
+
+    @media (max-width: 600px) {
+        .container {
+            padding: 20px 15px;
+        }
+
+        .card {
+            padding: 20px;
+        }
+
+        .header h1 {
+            font-size: 1.4em;
+        }
+
+        .upload-area {
+            padding: 25px;
+        }
+
+        .button-group {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block hero %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Government ID</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container" data-page="upload_government_id">
+        <div id="notificationContainer"></div>
+
+        <div class="header">
+            <div class="header-icon">📄</div>
+            <h1>Upload Your Government ID</h1>
+            <p class="header-subtitle">
+                Upload a clear photo of your Kenyan national ID card for automatic verification.
+                Your ID will be verified instantly and securely.
+            </p>
+        </div>
+
+        <div class="card">
+            <form id="idUploadForm" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <div class="info-box">
+                    <strong>⚠️ Important:</strong> Only Kenyan national ID cards are accepted. 
+                    Non-Kenyan IDs will be automatically rejected. Make sure the image is clear 
+                    and all ID details are visible.
+                </div>
+
+                <!-- Drag and Drop Area -->
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📸</div>
+                    <div class="upload-text">Click to upload or drag and drop</div>
+                    <div class="upload-subtext">JPG, PNG or BMP • Max 10MB</div>
+                </div>
+
+                <!-- Image Preview -->
+                <img id="imagePreview" alt="Preview" />
+
+                <!-- File Info -->
+                <div id="fileInfo" class="file-info">
+                    <div class="file-name" id="fileName"></div>
+                    <div class="file-size" id="fileSize"></div>
+                </div>
+
+                <!-- Progress -->
+                <div id="progressSection" class="progress-section">
+                    <div class="progress-item">
+                        <div class="progress-status done">✓</div>
+                        <div class="progress-label">Image uploaded</div>
+                    </div>
+                    <div class="progress-item">
+                        <div class="progress-status processing" id="verifyStatus">⟳</div>
+                        <div class="progress-label">Verifying ID...</div>
+                    </div>
+                </div>
+
+                <!-- Hidden file input -->
+                <input type="file" id="idImageInput" name="id_image" accept="image/jpeg,image/png,image/bmp" />
+
+                <!-- Requirements -->
+                <div class="requirements">
+                    <div class="requirements-title">ID Upload Requirements:</div>
+                    <div class="requirement-item">
+                        <span class="requirement-check">✓</span>
+                        <span>Clear photo of your Kenyan national ID card</span>
+                    </div>
+                    <div class="requirement-item">
+                        <span class="requirement-check">✓</span>
+                        <span>All corners and details must be visible</span>
+                    </div>
+                    <div class="requirement-item">
+                        <span class="requirement-check">✓</span>
+                        <span>JPG, PNG or BMP format only</span>
+                    </div>
+                    <div class="requirement-item">
+                        <span class="requirement-check">✓</span>
+                        <span>File size under 10MB</span>
+                    </div>
+                    <div class="requirement-item">
+                        <span class="requirement-check">✓</span>
+                        <span>Good lighting and contrast</span>
+                    </div>
+                </div>
+
+                <!-- Buttons -->
+                <div class="button-group">
+                    <button type="button" class="btn btn-primary" id="selectImageBtn" onclick="document.getElementById('idImageInput').click()">
+                        <i class="fas fa-image"></i> Select Image
+                    </button>
+                    <button type="submit" class="btn btn-primary" id="submitBtn" disabled>
+                        <i class="fas fa-check"></i> Verify ID
+                    </button>
+                    <a href="/accounts/verify-identity/" class="btn btn-secondary" style="text-decoration: none;">
+                        <i class="fas fa-arrow-left"></i> Go Back
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <div class="card" style="background: var(--very-light-green); border: 1px solid var(--border-color);">
+            <h3 style="color: var(--primary-green); margin-bottom: 12px; font-size: 0.95em;">
+                <i class="fas fa-shield-alt"></i> Security & Privacy
+            </h3>
+            <p style="font-size: 0.85em; color: var(--text-light); line-height: 1.6;">
+                Your ID image is encrypted and stored securely. It will only be used for identity 
+                verification purposes. After verification, you can request deletion of your image 
+                from the system. Only approved Kenyan national IDs are accepted.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        class IDUploadController {
+            constructor() {
+                this.state = {
+                    csrfToken: '',
+                    selectedFile: null,
+                    isProcessing: false,
+                    apiBaseUrl: '/api/accounts'
+                };
+                this.init();
+            }
+
+            init() {
+                this.getCsrfToken();
+                this.setupEventListeners();
+                this.trackPageView();
+            }
+
+            getCsrfToken() {
+                const token = document.querySelector('input[name="csrfmiddlewaretoken"]')?.value ||
+                              document.cookie.split(';').find(c => c.trim().startsWith('csrftoken='))?.split('=')[1];
+                this.state.csrfToken = token || '';
+            }
+
+            setupEventListeners() {
+                const uploadArea = document.getElementById('uploadArea');
+                const fileInput = document.getElementById('idImageInput');
+                const form = document.getElementById('idUploadForm');
+
+                // Click to upload
+                uploadArea.addEventListener('click', () => fileInput.click());
+
+                // Drag and drop
+                uploadArea.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    uploadArea.classList.add('dragover');
+                });
+
+                uploadArea.addEventListener('dragleave', () => {
+                    uploadArea.classList.remove('dragover');
+                });
+
+                uploadArea.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    uploadArea.classList.remove('dragover');
+                    const files = e.dataTransfer.files;
+                    if (files.length > 0) {
+                        fileInput.files = files;
+                        this.handleFileSelect();
+                    }
+                });
+
+                // File input change
+                fileInput.addEventListener('change', () => this.handleFileSelect());
+
+                // Form submission
+                form.addEventListener('submit', (e) => this.handleSubmit(e));
+            }
+
+            handleFileSelect() {
+                const fileInput = document.getElementById('idImageInput');
+                const file = fileInput.files[0];
+
+                if (!file) {
+                    this.clearPreview();
+                    return;
+                }
+
+                // Validate file
+                if (!this.validateFile(file)) {
+                    this.clearPreview();
+                    return;
+                }
+
+                this.state.selectedFile = file;
+
+                // Show preview
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const preview = document.getElementById('imagePreview');
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+
+                    const fileInfo = document.getElementById('fileInfo');
+                    document.getElementById('fileName').textContent = file.name;
+                    document.getElementById('fileSize').textContent = 
+                        `${(file.size / 1024).toFixed(1)} KB`;
+                    fileInfo.classList.add('show');
+
+                    document.getElementById('submitBtn').disabled = false;
+                    this.showNotification(`Image selected: ${file.name}`, 'info');
+                };
+                reader.readAsDataURL(file);
+            }
+
+            validateFile(file) {
+                const validTypes = ['image/jpeg', 'image/png', 'image/bmp'];
+                const validExtensions = ['jpg', 'jpeg', 'png', 'bmp'];
+                const maxSize = 10 * 1024 * 1024; // 10MB
+
+                if (!validTypes.includes(file.type.toLowerCase())) {
+                    this.showNotification('Invalid file type. Use JPG, PNG or BMP.', 'error');
+                    return false;
+                }
+
+                const ext = file.name.split('.').pop().toLowerCase();
+                if (!validExtensions.includes(ext)) {
+                    this.showNotification('Invalid file extension. Use .jpg, .png or .bmp', 'error');
+                    return false;
+                }
+
+                if (file.size > maxSize) {
+                    this.showNotification('File too large. Maximum 10MB allowed.', 'error');
+                    return false;
+                }
+
+                return true;
+            }
+
+            clearPreview() {
+                document.getElementById('imagePreview').style.display = 'none';
+                document.getElementById('fileInfo').classList.remove('show');
+                document.getElementById('submitBtn').disabled = true;
+                this.state.selectedFile = null;
+            }
+
+            async handleSubmit(e) {
+                e.preventDefault();
+
+                if (!this.state.selectedFile) {
+                    this.showNotification('Please select an image first.', 'error');
+                    return;
+                }
+
+                if (this.state.isProcessing) {
+                    return;
+                }
+
+                this.state.isProcessing = true;
+                document.getElementById('submitBtn').disabled = true;
+                document.getElementById('progressSection').classList.add('show');
+                document.getElementById('selectImageBtn').disabled = true;
+
+                this.showNotification('Uploading and verifying ID...', 'info');
+                this.logUserInteraction('id_upload_started', { 
+                    filename: this.state.selectedFile.name,
+                    size: this.state.selectedFile.size 
+                });
+
+                try {
+                    // Create FormData
+                    const formData = new FormData();
+                    formData.append('id_image', this.state.selectedFile);
+                    formData.append('csrfmiddlewaretoken', this.state.csrfToken);
+
+                    // Submit form
+                    const response = await fetch('/accounts/process-id-upload/', {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': this.state.csrfToken
+                        },
+                        body: formData,
+                        credentials: 'same-origin'
+                    });
+
+                    if (response.ok) {
+                        this.showNotification('ID verified! Redirecting...', 'success');
+                        this.logUserInteraction('id_upload_success', {});
+                        // Redirect to result page
+                        setTimeout(() => {
+                            window.location.href = '/accounts/id-verification-result/';
+                        }, 1000);
+                    } else if (response.status === 302 || response.status === 301) {
+                        // Redirect
+                        window.location.href = response.headers.get('location') || '/accounts/id-verification-result/';
+                    } else {
+                        const data = await response.json().catch(() => ({}));
+                        this.showNotification(data.message || 'Verification failed. Please try again.', 'error');
+                        this.logUserInteraction('id_upload_error', { status: response.status });
+                        this.state.isProcessing = false;
+                        document.getElementById('submitBtn').disabled = false;
+                        document.getElementById('selectImageBtn').disabled = false;
+                        document.getElementById('progressSection').classList.remove('show');
+                    }
+                } catch (error) {
+                    console.error('Upload error:', error);
+                    this.showNotification('Network error. Please try again.', 'error');
+                    this.logUserInteraction('id_upload_network_error', { error: error.message });
+                    this.state.isProcessing = false;
+                    document.getElementById('submitBtn').disabled = false;
+                    document.getElementById('selectImageBtn').disabled = false;
+                    document.getElementById('progressSection').classList.remove('show');
+                }
+            }
+
+            showNotification(message, type = 'info') {
+                const container = document.getElementById('notificationContainer');
+                if (!container) return;
+
+                const notification = document.createElement('div');
+                notification.className = `notification ${type} show`;
+                const icons = { success: 'fa-check-circle', error: 'fa-exclamation-circle', info: 'fa-info-circle' };
+                notification.innerHTML = `<i class="fas ${icons[type]}"></i> <span>${message}</span>`;
+                container.appendChild(notification);
+
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                    setTimeout(() => notification.remove(), 300);
+                }, 5000);
+            }
+
+            trackPageView() {
+                this.logUserInteraction('page_view', { page: 'upload_government_id' });
+            }
+
+            logUserInteraction(action, data = {}) {
+                try {
+                    const payload = {
+                        action: action,
+                        page: 'upload_government_id',
+                        timestamp: new Date().toISOString(),
+                        user_agent: navigator.userAgent,
+                        ...data
+                    };
+                    if (navigator.sendBeacon) {
+                        navigator.sendBeacon(`${this.state.apiBaseUrl}/analytics/`, JSON.stringify(payload));
+                    } else {
+                        fetch(`${this.state.apiBaseUrl}/analytics/`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': this.state.csrfToken },
+                            body: JSON.stringify(payload),
+                            keepalive: true
+                        }).catch(() => {});
+                    }
+                } catch (e) {}
+            }
+        }
+
+        let idUploadController;
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => {
+                idUploadController = new IDUploadController();
+            });
+        } else {
+            idUploadController = new IDUploadController();
+        }
+    </script>
+</body>
+</html>
+{% endblock %}
+
+{% block content %}{% endblock %}
+{% block pagination %}{% endblock %}

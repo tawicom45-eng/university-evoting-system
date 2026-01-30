@@ -1,0 +1,964 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Privacy Policy - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary-blue: #0066cc;
+        --secondary-green: #00b359;
+        --light-bg: #f5f7fa;
+        --white: #ffffff;
+        --border: #e0e6f0;
+        --text-primary: #1a1a2e;
+        --text-secondary: #6b7280;
+        --yellow: #ffc107;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background-color: var(--light-bg);
+        color: var(--text-primary);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .policy-wrapper {
+        display: grid;
+        grid-template-columns: 250px 1fr;
+        gap: 30px;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+
+    /* ===== HEADER ===== */
+    .policy-header {
+        background: linear-gradient(135deg, var(--primary-blue), var(--secondary-green));
+        padding: 50px 30px;
+        border-radius: 12px;
+        color: var(--white);
+        margin-bottom: 30px;
+        animation: slideDown 0.6s ease;
+        grid-column: 1 / -1;
+        position: relative;
+        overflow: hidden;
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .policy-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 400px;
+        height: 400px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        animation: float 8s ease-in-out infinite;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(30px); }
+    }
+
+    .policy-header h1 {
+        font-size: 36px;
+        margin-bottom: 12px;
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .policy-header p {
+        font-size: 16px;
+        opacity: 0.9;
+        position: relative;
+        z-index: 1;
+        margin-bottom: 15px;
+    }
+
+    .last-updated {
+        font-size: 13px;
+        opacity: 0.85;
+        position: relative;
+        z-index: 1;
+    }
+
+    /* ===== TOOLBAR ===== */
+    .policy-toolbar {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 20px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .toolbar-btn {
+        padding: 8px 16px;
+        background: rgba(255, 255, 255, 0.2);
+        border: 2px solid rgba(255, 255, 255, 0.4);
+        color: var(--white);
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .toolbar-btn:hover {
+        background: rgba(255, 255, 255, 0.3);
+        border-color: rgba(255, 255, 255, 0.6);
+        transform: translateY(-2px);
+    }
+
+    /* ===== SEARCH BOX ===== */
+    .search-box {
+        position: relative;
+        margin-bottom: 20px;
+        grid-column: 1 / -1;
+    }
+
+    .search-input {
+        width: 100%;
+        padding: 12px 40px 12px 16px;
+        border: 2px solid var(--border);
+        border-radius: 8px;
+        font-size: 14px;
+        background: var(--white);
+        transition: all 0.3s ease;
+    }
+
+    .search-input:focus {
+        outline: none;
+        border-color: var(--primary-blue);
+        box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+    }
+
+    .search-icon {
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-secondary);
+        pointer-events: none;
+    }
+
+    /* ===== TABLE OF CONTENTS ===== */
+    .toc-sticky {
+        position: sticky;
+        top: 30px;
+        height: fit-content;
+    }
+
+    .toc-card {
+        background: var(--white);
+        border: 2px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .toc-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .toc-title i {
+        color: var(--primary-blue);
+    }
+
+    .toc-list {
+        list-style: none;
+    }
+
+    .toc-item {
+        margin-bottom: 8px;
+    }
+
+    .toc-link {
+        color: var(--text-secondary);
+        text-decoration: none;
+        font-size: 13px;
+        padding: 8px 12px;
+        border-radius: 6px;
+        display: block;
+        transition: all 0.3s ease;
+    }
+
+    .toc-link:hover {
+        background: var(--light-bg);
+        color: var(--primary-blue);
+        transform: translateX(5px);
+    }
+
+    .toc-link.active {
+        background: linear-gradient(135deg, rgba(0, 102, 204, 0.1), rgba(0, 179, 89, 0.1));
+        color: var(--primary-blue);
+        font-weight: 600;
+        border-left: 3px solid var(--primary-blue);
+        padding-left: 9px;
+    }
+
+    /* ===== MAIN CONTENT ===== */
+    .policy-content {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .content-section {
+        background: var(--white);
+        padding: 30px;
+        border-radius: 12px;
+        border: 2px solid var(--border);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        animation: fadeIn 0.6s ease backwards;
+        scroll-margin-top: 100px;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .content-section:nth-child(1) { animation-delay: 0.1s; }
+    .content-section:nth-child(2) { animation-delay: 0.2s; }
+    .content-section:nth-child(3) { animation-delay: 0.3s; }
+
+    .section-title {
+        font-size: 24px;
+        color: var(--text-primary);
+        margin-bottom: 20px;
+        padding-bottom: 12px;
+        border-bottom: 3px solid var(--secondary-green);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .section-title i {
+        color: var(--secondary-green);
+        font-size: 24px;
+    }
+
+    .section-title .expand-toggle {
+        margin-left: auto;
+        cursor: pointer;
+        font-size: 18px;
+        color: var(--primary-blue);
+        transition: transform 0.3s ease;
+        background: none;
+        border: none;
+    }
+
+    .section-title .expand-toggle.collapsed {
+        transform: rotate(180deg);
+    }
+
+    .section-content {
+        color: var(--text-secondary);
+        line-height: 1.8;
+    }
+
+    .section-content h4 {
+        color: var(--text-primary);
+        margin-top: 20px;
+        margin-bottom: 12px;
+        font-size: 16px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .section-content p {
+        margin-bottom: 15px;
+        font-size: 15px;
+    }
+
+    .section-content ul {
+        margin-left: 25px;
+        margin-bottom: 20px;
+    }
+
+    .section-content li {
+        margin-bottom: 10px;
+        font-size: 15px;
+    }
+
+    /* ===== HIGHLIGHT BOX ===== */
+    .highlight-box {
+        background: linear-gradient(135deg, rgba(0, 179, 89, 0.08), rgba(16, 185, 129, 0.08));
+        border-left: 4px solid var(--secondary-green);
+        padding: 20px;
+        border-radius: 8px;
+        margin: 20px 0;
+        font-size: 14px;
+    }
+
+    /* ===== CONTACT SECTION ===== */
+    .contact-section {
+        background: linear-gradient(135deg, var(--primary-blue), var(--secondary-green));
+        color: var(--white);
+        padding: 40px 30px;
+        border-radius: 12px;
+        grid-column: 1 / -1;
+    }
+
+    .contact-section h3 {
+        font-size: 22px;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .contact-info {
+        margin-top: 20px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+    }
+
+    .contact-item {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 15px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .contact-item:hover {
+        background: rgba(255, 255, 255, 0.15);
+        transform: translateY(-3px);
+    }
+
+    .contact-item strong {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 14px;
+    }
+
+    .contact-item span {
+        display: block;
+        font-size: 13px;
+        opacity: 0.9;
+    }
+
+    .copy-btn {
+        background: rgba(255, 255, 255, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        color: var(--white);
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 11px;
+        cursor: pointer;
+        margin-top: 6px;
+        transition: all 0.2s ease;
+    }
+
+    .copy-btn:hover {
+        background: rgba(255, 255, 255, 0.3);
+    }
+
+    /* ===== BACK TO TOP ===== */
+    .back-to-top {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, var(--primary-blue), var(--secondary-green));
+        border: none;
+        border-radius: 50%;
+        color: var(--white);
+        font-size: 20px;
+        cursor: pointer;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 8px 20px rgba(0, 102, 204, 0.25);
+        transition: all 0.3s ease;
+        z-index: 1000;
+    }
+
+    .back-to-top.show {
+        display: flex;
+    }
+
+    .back-to-top:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 30px rgba(0, 102, 204, 0.35);
+    }
+
+    /* ===== READING PROGRESS ===== */
+    .reading-progress {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--primary-blue), var(--secondary-green));
+        width: 0%;
+        z-index: 999;
+        transition: width 0.1s ease;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 1024px) {
+        .policy-wrapper {
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .toc-sticky {
+            position: static;
+            margin-bottom: 20px;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .policy-wrapper {
+            padding: 20px 15px;
+        }
+
+        .policy-header {
+            padding: 30px 20px;
+        }
+
+        .policy-header h1 {
+            font-size: 26px;
+        }
+
+        .content-section {
+            padding: 20px;
+        }
+
+        .back-to-top {
+            width: 45px;
+            height: 45px;
+            font-size: 18px;
+            bottom: 20px;
+            right: 20px;
+        }
+
+        .policy-toolbar {
+            justify-content: center;
+        }
+    }
+
+    /* ===== PRINT STYLES ===== */
+    @media print {
+        .toc-sticky,
+        .policy-toolbar,
+        .search-box,
+        .back-to-top,
+        .reading-progress {
+            display: none !important;
+        }
+
+        .policy-wrapper {
+            grid-template-columns: 1fr;
+            padding: 0;
+        }
+
+        .content-section {
+            page-break-inside: avoid;
+            box-shadow: none;
+            border: 1px solid #ddd;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- READING PROGRESS BAR -->
+<div class="reading-progress" id="readingProgress"></div>
+
+<!-- SEARCH & LAYOUT WRAPPER -->
+<div class="search-box">
+    <input 
+        type="text" 
+        class="search-input" 
+        id="searchInput" 
+        placeholder="Search policy content..."
+        aria-label="Search privacy policy"
+    >
+    <i class="fas fa-search search-icon"></i>
+</div>
+
+<div class="policy-wrapper">
+    <!-- TABLE OF CONTENTS -->
+    <aside class="toc-sticky">
+        <div class="toc-card">
+            <div class="toc-title">
+                <i class="fas fa-list"></i> Contents
+            </div>
+            <ul class="toc-list" id="tableOfContents">
+                <!-- Generated by JavaScript -->
+            </ul>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="policy-content" id="policyContent">
+        <!-- Sections will be generated by JavaScript -->
+    </main>
+</div>
+
+<!-- CONTACT SECTION -->
+<div class="contact-section">
+    <h3><i class="fas fa-envelope"></i> Have Questions? Contact Us</h3>
+    <div class="contact-info" id="contactInfo">
+        <!-- Generated by JavaScript -->
+    </div>
+</div>
+
+<!-- BACK TO TOP BUTTON -->
+<button class="back-to-top" id="backToTopBtn" title="Back to top">
+    <i class="fas fa-chevron-up"></i>
+</button>
+
+<!-- CSRF Token -->
+<input type="hidden" id="csrfToken" value="{{ csrf_token }}">
+
+<script>
+    /**
+     * PrivacyPolicyController - Manages interactive privacy policy features
+     * Features: TOC generation, search filtering, print functionality, scroll tracking
+     */
+    class PrivacyPolicyController {
+        constructor() {
+            this.state = {
+                sections: [],
+                searchTerm: '',
+                currentSection: null,
+                expandedSections: {}
+            };
+
+            this.elements = {
+                searchInput: document.getElementById('searchInput'),
+                policyContent: document.getElementById('policyContent'),
+                tableOfContents: document.getElementById('tableOfContents'),
+                contactInfo: document.getElementById('contactInfo'),
+                printBtn: document.getElementById('printBtn'),
+                shareBtn: document.getElementById('shareBtn'),
+                backToTopBtn: document.getElementById('backToTopBtn'),
+                readingProgress: document.getElementById('readingProgress'),
+                csrfToken: document.getElementById('csrfToken')?.value || ''
+            };
+
+            this.config = {
+                analyticsEndpoint: '/api/analytics/log/'
+            };
+
+            this.policyData = [
+                {
+                    id: 'introduction',
+                    title: 'Introduction',
+                    icon: 'fa-book',
+                    content: `<p>The University eVoting System ("System") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our electronic voting platform.</p>
+                    <p>Please read this policy carefully. If you do not agree with our policies and practices, please do not use our System.</p>`
+                },
+                {
+                    id: 'information-collected',
+                    title: 'Information We Collect',
+                    icon: 'fa-database',
+                    content: `<h4><i class="fas fa-user"></i> Personal Information</h4>
+                    <p>We collect the following personal information:</p>
+                    <ul>
+                        <li>University ID and student credentials</li>
+                        <li>Email address and contact information</li>
+                        <li>First and last name</li>
+                        <li>Academic information (college/department)</li>
+                        <li>Login timestamps and activity logs</li>
+                    </ul>
+                    <h4><i class="fas fa-check-square"></i> Voting Information</h4>
+                    <p>We collect information about your voting activity:</p>
+                    <ul>
+                        <li>Which elections you are eligible to vote in</li>
+                        <li>Whether you have voted in specific elections</li>
+                        <li>The date and time of your vote (separate from content)</li>
+                        <li>Your encrypted vote data (completely anonymized)</li>
+                    </ul>
+                    <h4><i class="fas fa-laptop"></i> Technical Information</h4>
+                    <ul>
+                        <li>IP addresses and device information</li>
+                        <li>Browser type and operating system</li>
+                        <li>Access logs and system usage data</li>
+                        <li>Performance and security monitoring data</li>
+                    </ul>`
+                },
+                {
+                    id: 'how-we-use',
+                    title: 'How We Use Your Information',
+                    icon: 'fa-cogs',
+                    content: `<p>We use the collected information for the following purposes:</p>
+                    <ul>
+                        <li>Verify your identity and eligibility to vote</li>
+                        <li>Authenticate your access to the System</li>
+                        <li>Process and record your votes securely</li>
+                        <li>Prevent duplicate voting and fraud</li>
+                        <li>Generate election results and statistics</li>
+                        <li>Communicate important election updates</li>
+                        <li>Troubleshoot technical issues</li>
+                        <li>Improve System security and functionality</li>
+                        <li>Comply with legal and regulatory requirements</li>
+                    </ul>
+                    <div class="highlight-box">
+                        <strong><i class="fas fa-exclamation-circle"></i> Important:</strong> Your personal identity is completely separate from your vote data. We cannot and do not link your name to your voting choices.
+                    </div>`
+                },
+                {
+                    id: 'vote-anonymity',
+                    title: 'Vote Anonymity & Security',
+                    icon: 'fa-lock',
+                    content: `<p>Vote anonymity is fundamental to our System design:</p>
+                    <ul>
+                        <li>Your vote is separated from your identity immediately after authentication</li>
+                        <li>Votes are stored separately from voter records</li>
+                        <li>No individual vote can be traced back to a voter</li>
+                        <li>Election officials cannot see how you voted</li>
+                        <li>Results are only reported in aggregate form</li>
+                        <li>Receipt numbers do not contain voting information</li>
+                    </ul>
+                    <div class="highlight-box">
+                        <strong><i class="fas fa-shield-alt"></i> Security Assurance:</strong> Our multi-layer encryption ensures that your voting privacy is protected even in the event of a data breach.
+                    </div>`
+                },
+                {
+                    id: 'data-security',
+                    title: 'Data Security',
+                    icon: 'fa-lock-alt',
+                    content: `<h4><i class="fas fa-certificate"></i> Encryption and Protection</h4>
+                    <p>We implement comprehensive security measures:</p>
+                    <ul>
+                        <li>All data transmission uses SSL/TLS 1.3 encryption</li>
+                        <li>Votes are encrypted using AES-256 military-grade encryption</li>
+                        <li>Passwords are hashed with bcrypt algorithm</li>
+                        <li>Regular security audits and penetration testing</li>
+                        <li>Firewalls and intrusion detection systems</li>
+                        <li>Access controls and role-based permissions</li>
+                    </ul>
+                    <h4><i class="fas fa-building"></i> Physical Security</h4>
+                    <ul>
+                        <li>Servers are hosted in certified secure data centers</li>
+                        <li>Restricted physical access with authentication</li>
+                        <li>Environmental controls and backup systems</li>
+                        <li>24/7 surveillance and monitoring</li>
+                    </ul>`
+                },
+                {
+                    id: 'data-retention',
+                    title: 'Data Retention Policy',
+                    icon: 'fa-calendar',
+                    content: `<p>We retain information for specific periods to balance privacy with operational needs:</p>
+                    <ul>
+                        <li><strong>Voter Records:</strong> Retained during election period, deleted 60 days after election closes</li>
+                        <li><strong>Vote Data:</strong> Retained indefinitely for audit purposes (encrypted and anonymized)</li>
+                        <li><strong>Activity Logs:</strong> Retained for 1 year for security purposes</li>
+                        <li><strong>Technical Data:</strong> Retained for 90 days</li>
+                        <li><strong>Session Data:</strong> Deleted upon logout or 24 hours, whichever comes first</li>
+                    </ul>
+                    <p>After retention periods expire, data is securely destroyed using industry-standard data destruction protocols.</p>`
+                },
+                {
+                    id: 'information-sharing',
+                    title: 'Information Sharing',
+                    icon: 'fa-share',
+                    content: `<p>We do not sell or rent your information. We may share data only in the following circumstances:</p>
+                    <ul>
+                        <li>With authorized university election officials on a need-to-know basis</li>
+                        <li>With technical support staff bound by confidentiality agreements</li>
+                        <li>With law enforcement when legally required by court order</li>
+                        <li>For statistical analysis (anonymized and aggregated only)</li>
+                        <li>With third-party service providers under strict data processing agreements</li>
+                    </ul>
+                    <div class="highlight-box">
+                        <strong><i class="fas fa-info-circle"></i> Legal Compliance:</strong> Any sharing of information is done with appropriate legal protections and data protection measures in place. We never sell student data.
+                    </div>`
+                },
+                {
+                    id: 'your-rights',
+                    title: 'Your Privacy Rights',
+                    icon: 'fa-user-check',
+                    content: `<p>You have the right to:</p>
+                    <ul>
+                        <li>Access your personal information stored in the System</li>
+                        <li>Request correction of inaccurate or incomplete data</li>
+                        <li>Request deletion of your data (subject to legal and audit holds)</li>
+                        <li>Object to data processing for certain purposes</li>
+                        <li>Data portability in common, machine-readable formats</li>
+                        <li>Lodge complaints with data protection authorities</li>
+                        <li>Withdraw consent for optional data collection</li>
+                    </ul>
+                    <p>To exercise these rights, contact our privacy team at privacy@university.edu with your request and proof of identity.</p>`
+                },
+                {
+                    id: 'third-party-links',
+                    title: 'Third-Party Links',
+                    icon: 'fa-external-link-alt',
+                    content: `<p>Our System may contain links to external websites and third-party services. This Privacy Policy applies only to our System and not to external websites or services.</p>
+                    <p>We are not responsible for the privacy practices of third-party sites. We recommend that you review the privacy policies of any external sites when you access them through links from our System.</p>
+                    <p>By clicking external links, you acknowledge that you are leaving our System and accept responsibility for reviewing their privacy terms.</p>`
+                },
+                {
+                    id: 'policy-changes',
+                    title: 'Changes to Privacy Policy',
+                    icon: 'fa-sync-alt',
+                    content: `<p>We may update this Privacy Policy periodically to reflect changes in our practices, technology, legal requirements, or other factors.</p>
+                    <p>We will notify you of significant changes by:</p>
+                    <ul>
+                        <li>Posting a notice on the System homepage</li>
+                        <li>Sending an email notification to your university email</li>
+                        <li>Requiring explicit consent for material changes</li>
+                    </ul>
+                    <p>Your continued use of the System after policy changes constitutes acceptance of the updated policy. We encourage you to review this policy regularly for updates.</p>`
+                }
+            ];
+
+            this.init();
+        }
+
+        init() {
+            this.renderContent();
+            this.generateTableOfContents();
+            this.generateContactInfo();
+            this.attachEventListeners();
+            this.logPageView();
+        }
+
+        attachEventListeners() {
+            this.elements.searchInput.addEventListener('input', (e) => this.handleSearch(e));
+            this.elements.printBtn.addEventListener('click', () => this.printPolicy());
+            this.elements.shareBtn.addEventListener('click', () => this.sharePolicy());
+            this.elements.backToTopBtn.addEventListener('click', () => this.backToTop());
+            window.addEventListener('scroll', () => this.updateReadingProgress());
+            window.addEventListener('scroll', () => this.updateActiveSection());
+        }
+
+        renderContent() {
+            this.elements.policyContent.innerHTML = '';
+            
+            this.policyData.forEach((section, idx) => {
+                const div = document.createElement('div');
+                div.className = 'content-section';
+                div.id = section.id;
+                div.style.animationDelay = (idx * 0.1) + 's';
+                
+                div.innerHTML = `
+                    <div class="section-title">
+                        <i class="fas ${section.icon}"></i>
+                        <span>${section.title}</span>
+                        <button class="expand-toggle" data-section="${section.id}">
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                    </div>
+                    <div class="section-content" id="content-${section.id}">
+                        ${section.content}
+                    </div>
+                `;
+                
+                this.elements.policyContent.appendChild(div);
+                this.state.expandedSections[section.id] = true;
+
+                // Expand/collapse handler
+                const toggleBtn = div.querySelector('.expand-toggle');
+                toggleBtn.addEventListener('click', () => this.toggleSection(section.id));
+            });
+        }
+
+        toggleSection(sectionId) {
+            this.state.expandedSections[sectionId] = !this.state.expandedSections[sectionId];
+            const content = document.getElementById(`content-${sectionId}`);
+            const toggle = document.querySelector(`[data-section="${sectionId}"]`);
+            
+            if (this.state.expandedSections[sectionId]) {
+                content.style.display = 'block';
+                toggle.classList.remove('collapsed');
+            } else {
+                content.style.display = 'none';
+                toggle.classList.add('collapsed');
+            }
+        }
+
+        generateTableOfContents() {
+            this.elements.tableOfContents.innerHTML = '';
+            
+            this.policyData.forEach(section => {
+                const li = document.createElement('li');
+                li.className = 'toc-item';
+                li.innerHTML = `<a class="toc-link" href="#${section.id}">${section.title}</a>`;
+                this.elements.tableOfContents.appendChild(li);
+            });
+        }
+
+        generateContactInfo() {
+            this.elements.contactInfo.innerHTML = `
+                <div class="contact-item">
+                    <strong><i class="fas fa-envelope"></i> Email</strong>
+                    <span id="emailContact">privacy@university.edu</span>
+                    <button class="copy-btn" onclick="navigator.clipboard.writeText('privacy@university.edu'); this.textContent='Copied!'; setTimeout(() => this.textContent='Copy', 2000);">Copy</button>
+                </div>
+                <div class="contact-item">
+                    <strong><i class="fas fa-phone"></i> Phone</strong>
+                    <span>(555) 0456</span>
+                    <button class="copy-btn" onclick="navigator.clipboard.writeText('(555) 0456'); this.textContent='Copied!'; setTimeout(() => this.textContent='Copy', 2000);">Copy</button>
+                </div>
+                <div class="contact-item">
+                    <strong><i class="fas fa-map-marker-alt"></i> Address</strong>
+                    <span>Privacy Office, Administration Building, University</span>
+                    <button class="copy-btn" onclick="alert('Address copied!'); this.textContent='Copied!'; setTimeout(() => this.textContent='Copy', 2000);">Copy</button>
+                </div>
+            `;
+        }
+
+        handleSearch(e) {
+            this.state.searchTerm = e.target.value.toLowerCase();
+            const sections = document.querySelectorAll('.content-section');
+            let visibleCount = 0;
+
+            sections.forEach(section => {
+                const text = section.textContent.toLowerCase();
+                const matches = text.includes(this.state.searchTerm);
+                section.style.display = matches ? 'block' : 'none';
+                if (matches) visibleCount++;
+            });
+
+            this.logUserInteraction('search', { term: this.state.searchTerm, results: visibleCount });
+        }
+
+        printPolicy() {
+            window.print();
+            this.logUserInteraction('print_clicked');
+        }
+
+        sharePolicy() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'University eVoting Privacy Policy',
+                    text: 'Check out our comprehensive privacy policy',
+                    url: window.location.href
+                });
+            } else {
+                const url = window.location.href;
+                navigator.clipboard.writeText(url);
+                alert('Link copied to clipboard!');
+            }
+            this.logUserInteraction('share_clicked');
+        }
+
+        updateReadingProgress() {
+            const windowHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const scrolled = (window.scrollY / windowHeight) * 100;
+            this.elements.readingProgress.style.width = scrolled + '%';
+        }
+
+        updateActiveSection() {
+            const sections = document.querySelectorAll('.content-section');
+            let current = null;
+
+            sections.forEach(section => {
+                const rect = section.getBoundingClientRect();
+                if (rect.top <= 150) {
+                    current = section.id;
+                }
+            });
+
+            if (current && this.state.currentSection !== current) {
+                this.state.currentSection = current;
+                this.updateActiveTOC(current);
+            }
+
+            // Show/hide back to top button
+            if (window.scrollY > 500) {
+                this.elements.backToTopBtn.classList.add('show');
+            } else {
+                this.elements.backToTopBtn.classList.remove('show');
+            }
+        }
+
+        updateActiveTOC(sectionId) {
+            document.querySelectorAll('.toc-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            const activeLink = document.querySelector(`a[href="#${sectionId}"]`);
+            if (activeLink) {
+                activeLink.classList.add('active');
+            }
+        }
+
+        backToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        logPageView() {
+            const logData = {
+                type: 'page_view',
+                page: 'privacy_policy',
+                timestamp: new Date().toISOString()
+            };
+
+            try {
+                navigator.sendBeacon(this.config.analyticsEndpoint, JSON.stringify(logData));
+            } catch (e) {
+                console.warn('Analytics logging failed:', e);
+            }
+        }
+
+        logUserInteraction(type, data = {}) {
+            const logData = {
+                type: 'user_interaction',
+                action: type,
+                page: 'privacy_policy',
+                timestamp: new Date().toISOString(),
+                ...data
+            };
+
+            try {
+                navigator.sendBeacon(this.config.analyticsEndpoint, JSON.stringify(logData));
+            } catch (e) {
+                console.warn('Interaction logging failed:', e);
+            }
+        }
+    }
+
+    // Initialize controller
+    window.privacyPolicyCtrl = new PrivacyPolicyController();
+
+    console.log('Privacy Policy Controller initialized');
+</script>
+{% endblock %}

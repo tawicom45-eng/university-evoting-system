@@ -1,0 +1,736 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Debug Info - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+
+    .content-wrapper {
+        animation: fadeIn 0.6s ease-out;
+    }
+
+    .breadcrumb-nav {
+        margin-bottom: 20px;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .breadcrumb-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #0891b2;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        padding: 8px 16px;
+        background: rgba(8, 145, 178, 0.1);
+        border-radius: 6px;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(8, 145, 178, 0.2);
+    }
+
+    .breadcrumb-link:hover {
+        background: rgba(8, 145, 178, 0.15);
+        border-color: #0891b2;
+        transform: translateX(-2px);
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 40px;
+        background: linear-gradient(135deg, rgba(8, 145, 178, 0.1) 0%, rgba(16, 185, 129, 0.1) 100%);
+        padding: 40px 30px;
+        border-radius: 16px;
+        border: 1px solid rgba(8, 145, 178, 0.2);
+    }
+
+    .page-title {
+        font-size: 40px;
+        font-weight: 800;
+        background: linear-gradient(135deg, #0891b2 0%, #10b981 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+    }
+
+    .page-subtitle {
+        font-size: 16px;
+        color: #64748b;
+        margin: 12px 0 0 0;
+        font-weight: 500;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 16px;
+        margin-bottom: 32px;
+        animation: slideUp 0.6s ease-out 0.1s both;
+    }
+
+    .stat-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 22px;
+        text-align: center;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #0891b2 0%, #10b981 100%);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 12px 24px rgba(8, 145, 178, 0.15);
+        border-color: #0891b2;
+    }
+
+    .stat-value {
+        font-size: 32px;
+        font-weight: 700;
+        color: #0891b2;
+        margin-bottom: 6px;
+    }
+
+    .stat-label {
+        font-size: 12px;
+        color: #64748b;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+    }
+
+    .system-info-section {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 32px;
+        margin-bottom: 32px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .section-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0 0 24px 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .section-title i {
+        color: #0891b2;
+        font-size: 20px;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+        margin-bottom: 24px;
+    }
+
+    .info-item {
+        background: #f8fafc;
+        padding: 16px;
+        border-radius: 8px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .info-label {
+        font-size: 12px;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 6px;
+    }
+
+    .info-value {
+        font-size: 13px;
+        color: #0f172a;
+        word-break: break-all;
+        font-family: 'Monaco', 'Courier New', monospace;
+    }
+
+    .status-indicator {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        margin-right: 6px;
+    }
+
+    .status-online {
+        background-color: #10b981;
+    }
+
+    .status-warning {
+        background-color: #f97316;
+    }
+
+    .status-offline {
+        background-color: #ef4444;
+    }
+
+    .logs-section {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 32px;
+        margin-bottom: 32px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .logs-controls {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+    }
+
+    .filter-btn {
+        padding: 8px 16px;
+        border-radius: 6px;
+        border: 1px solid #e2e8f0;
+        background: white;
+        color: #64748b;
+        font-weight: 600;
+        font-size: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .filter-btn.active {
+        background: #0891b2;
+        color: white;
+        border-color: #0891b2;
+    }
+
+    .filter-btn:hover {
+        border-color: #0891b2;
+    }
+
+    .logs-container {
+        background: #0f172a;
+        border-radius: 8px;
+        padding: 16px;
+        font-family: 'Monaco', 'Courier New', monospace;
+        max-height: 400px;
+        overflow-y: auto;
+        border: 1px solid #1e293b;
+    }
+
+    .log-entry {
+        padding: 8px 0;
+        font-size: 12px;
+        line-height: 1.6;
+        border-bottom: 1px solid #1e293b;
+    }
+
+    .log-entry:last-child {
+        border-bottom: none;
+    }
+
+    .log-error {
+        color: #ef4444;
+    }
+
+    .log-warning {
+        color: #f97316;
+    }
+
+    .log-info {
+        color: #0891b2;
+    }
+
+    .log-success {
+        color: #10b981;
+    }
+
+    .log-timestamp {
+        color: #64748b;
+        font-size: 11px;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 12px;
+        margin-top: 20px;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        padding: 10px 18px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        border: none;
+        font-family: inherit;
+    }
+
+    .btn i {
+        font-size: 13px;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #0891b2 0%, #10b981 100%);
+        color: white;
+        border: 1px solid #0891b2;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(8, 145, 178, 0.3);
+    }
+
+    .btn-secondary {
+        background: white;
+        color: #0891b2;
+        border: 1px solid #0891b2;
+    }
+
+    .btn-secondary:hover {
+        background: rgba(8, 145, 178, 0.05);
+    }
+
+    .notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 16px 24px;
+        background: #10b981;
+        color: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        z-index: 10000;
+        animation: slideIn 0.3s ease;
+        font-weight: 600;
+        max-width: 400px;
+    }
+
+    .notification.error {
+        background: #ef4444;
+    }
+
+    .notification.warning {
+        background: #f97316;
+    }
+
+    .notification.info {
+        background: #0891b2;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateX(400px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .page-title {
+            font-size: 28px;
+        }
+
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .logs-controls {
+            flex-direction: column;
+        }
+
+        .filter-btn {
+            flex: 1;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .btn {
+            flex: 1;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .page-title {
+            font-size: 24px;
+            gap: 8px;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .page-header {
+            padding: 24px 16px;
+        }
+
+        .system-info-section,
+        .logs-section {
+            padding: 16px;
+        }
+
+        .section-title {
+            font-size: 16px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block hero %}
+<div class="page-container" data-page="debug_info">
+    <div class="content-wrapper">
+        <!-- Breadcrumb Navigation -->
+        <div class="breadcrumb-nav">
+            <a href="/" class="breadcrumb-link">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+        </div>
+
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">
+                <i class="fas fa-bug"></i> Debug Information
+            </h1>
+            <p class="page-subtitle">System status, error logs, and diagnostic information</p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="systemStatus">
+                    <span class="status-indicator status-online"></span> Online
+                </div>
+                <div class="stat-label">System Status</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="errorCount">0</div>
+                <div class="stat-label">Errors</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="warningCount">0</div>
+                <div class="stat-label">Warnings</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="uptime">0h</div>
+                <div class="stat-label">Uptime</div>
+            </div>
+        </div>
+
+        <!-- System Information Section -->
+        <div class="system-info-section">
+            <h2 class="section-title">
+                <i class="fas fa-server"></i> System Information
+            </h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">Python Version</div>
+                    <div class="info-value" id="pythonVersion">3.9.0</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Django Version</div>
+                    <div class="info-value" id="djangoVersion">4.2.0</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Database</div>
+                    <div class="info-value" id="databaseStatus">
+                        <span class="status-indicator status-online"></span> PostgreSQL 13.0
+                    </div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Cache Backend</div>
+                    <div class="info-value" id="cacheBackend">Redis 6.2.0</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Server Time</div>
+                    <div class="info-value" id="serverTime">--:--:--</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Request Count</div>
+                    <div class="info-value" id="requestCount">12,547</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Logs Section -->
+        <div class="logs-section">
+            <h2 class="section-title">
+                <i class="fas fa-file-alt"></i> System Logs
+            </h2>
+            <div class="logs-controls">
+                <button class="filter-btn active" onclick="filterLogs('all')">All</button>
+                <button class="filter-btn" onclick="filterLogs('error')">Errors</button>
+                <button class="filter-btn" onclick="filterLogs('warning')">Warnings</button>
+                <button class="filter-btn" onclick="filterLogs('info')">Info</button>
+                <button class="filter-btn" onclick="filterLogs('success')">Success</button>
+            </div>
+            <div class="logs-container" id="logsContainer"></div>
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="refreshLogs()">
+                    <i class="fas fa-sync-alt"></i> Refresh Logs
+                </button>
+                <button class="btn btn-secondary" onclick="exportLogs()">
+                    <i class="fas fa-download"></i> Export Logs
+                </button>
+                <button class="btn btn-secondary" onclick="clearLogs()">
+                    <i class="fas fa-trash"></i> Clear Logs
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}{% endblock %}
+
+{% block pagination %}{% endblock %}
+
+<script>
+    // ===== CONFIGURATION =====
+    const API_BASE_URL = '/api/debug';
+
+    // ===== CSRF TOKEN HELPER =====
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    const csrftoken = getCookie('csrftoken');
+
+    // ===== NOTIFICATION SYSTEM =====
+    function showNotification(message, type = 'success') {
+        const notification = document.createElement('div');
+        notification.className = `notification ${type}`;
+        notification.innerHTML = `
+            <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+            ${message}
+        `;
+        document.body.appendChild(notification);
+
+        setTimeout(() => {
+            notification.remove();
+        }, 5000);
+    }
+
+    // ===== MOCK DATA =====
+    const mockLogs = [
+        { timestamp: '2026-01-26 14:32:45', type: 'info', message: '[INFO] User authentication successful' },
+        { timestamp: '2026-01-26 14:32:40', type: 'success', message: '[SUCCESS] Database connection established' },
+        { timestamp: '2026-01-26 14:32:35', type: 'info', message: '[INFO] Cache synchronized with backend' },
+        { timestamp: '2026-01-26 14:32:30', type: 'warning', message: '[WARNING] High memory usage detected: 78%' },
+        { timestamp: '2026-01-26 14:32:20', type: 'error', message: '[ERROR] Failed to connect to third-party API: Timeout after 30s' },
+        { timestamp: '2026-01-26 14:32:15', type: 'info', message: '[INFO] Scheduled task executed: Data backup completed' },
+        { timestamp: '2026-01-26 14:32:10', type: 'warning', message: '[WARNING] Disk space low: 2.5GB remaining' },
+        { timestamp: '2026-01-26 14:32:05', type: 'success', message: '[SUCCESS] Election data validation completed' },
+        { timestamp: '2026-01-26 14:32:00', type: 'info', message: '[INFO] API rate limiter activated' },
+        { timestamp: '2026-01-26 14:31:55', type: 'error', message: '[ERROR] Database query timeout: Query execution exceeded 5000ms' },
+        { timestamp: '2026-01-26 14:31:50', type: 'info', message: '[INFO] Voter verification process started' },
+        { timestamp: '2026-01-26 14:31:45', type: 'success', message: '[SUCCESS] System health check passed' }
+    ];
+
+    let currentFilter = 'all';
+
+    // ===== FILTER LOGS =====
+    function filterLogs(type) {
+        currentFilter = type;
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        event.target.classList.add('active');
+        renderLogs();
+    }
+
+    // ===== RENDER LOGS =====
+    function renderLogs() {
+        const container = document.getElementById('logsContainer');
+        let filtered = mockLogs;
+
+        if (currentFilter !== 'all') {
+            filtered = mockLogs.filter(log => log.type === currentFilter);
+        }
+
+        container.innerHTML = filtered.map(log => `
+            <div class="log-entry">
+                <span class="log-timestamp">[${log.timestamp}]</span>
+                <span class="log-${log.type}">${log.message}</span>
+            </div>
+        `).join('');
+
+        updateStats();
+    }
+
+    // ===== REFRESH LOGS =====
+    async function refreshLogs() {
+        try {
+            const response = await fetch(`${API_BASE_URL}/logs`, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken
+                }
+            });
+
+            if (response.ok) {
+                showNotification('Logs refreshed successfully!', 'success');
+                renderLogs();
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            showNotification('Error refreshing logs', 'error');
+        }
+    }
+
+    // ===== EXPORT LOGS =====
+    function exportLogs() {
+        const logContent = mockLogs.map(log => `[${log.timestamp}] ${log.message}`).join('\n');
+        const blob = new Blob([logContent], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `system-logs-${new Date().toISOString().split('T')[0]}.txt`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        
+        showNotification('Logs exported successfully!', 'success');
+    }
+
+    // ===== CLEAR LOGS =====
+    function clearLogs() {
+        if (confirm('Are you sure you want to clear all logs? This action cannot be undone.')) {
+            mockLogs.length = 0;
+            renderLogs();
+            showNotification('Logs cleared successfully!', 'warning');
+        }
+    }
+
+    // ===== UPDATE STATS =====
+    function updateStats() {
+        const errors = mockLogs.filter(log => log.type === 'error').length;
+        const warnings = mockLogs.filter(log => log.type === 'warning').length;
+
+        document.getElementById('errorCount').textContent = errors;
+        document.getElementById('warningCount').textContent = warnings;
+        
+        // Update status indicator
+        const statusIndicator = document.querySelector('#systemStatus .status-indicator');
+        if (errors > 5) {
+            statusIndicator.className = 'status-indicator status-offline';
+            document.querySelector('#systemStatus').innerHTML = '<span class="status-indicator status-offline"></span> Critical';
+        } else if (warnings > 3) {
+            statusIndicator.className = 'status-indicator status-warning';
+            document.querySelector('#systemStatus').innerHTML = '<span class="status-indicator status-warning"></span> Warning';
+        } else {
+            statusIndicator.className = 'status-indicator status-online';
+            document.querySelector('#systemStatus').innerHTML = '<span class="status-indicator status-online"></span> Online';
+        }
+    }
+
+    // ===== UPDATE SERVER TIME =====
+    function updateServerTime() {
+        const now = new Date();
+        const timeString = now.toLocaleTimeString('en-US', { 
+            hour: '2-digit', 
+            minute: '2-digit', 
+            second: '2-digit',
+            hour12: false
+        });
+        document.getElementById('serverTime').textContent = timeString;
+
+        // Update uptime
+        const startTime = new Date('2026-01-26T08:00:00');
+        const uptimeMs = now - startTime;
+        const hours = Math.floor(uptimeMs / (1000 * 60 * 60));
+        document.getElementById('uptime').textContent = `${hours}h`;
+    }
+
+    // ===== INITIALIZATION =====
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Debug Info Page Initialized');
+        
+        renderLogs();
+        updateServerTime();
+
+        // Update server time every second
+        setInterval(updateServerTime, 1000);
+
+        // Expose API for testing
+        window.debugAPI = {
+            filterLogs: filterLogs,
+            refreshLogs: refreshLogs,
+            exportLogs: exportLogs,
+            clearLogs: clearLogs,
+            updateStats: updateStats
+        };
+    });
+</script>

@@ -1,0 +1,166 @@
+{% extends 'accounts/univote_base_modern.html' %}
+{% load static %}
+
+{% block title %}My Vote Receipts{% endblock %}
+
+{% block extra_css %}
+<style>
+body { background: #f8fafc; }
+.wrap { max-width: 920px; margin: 0 auto; padding: 20px 16px; }
+.card { background: white; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 10px 20px rgba(0,0,0,0.04); }
+.card header { padding: 16px 18px; border-bottom: 1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.title { font-weight: 800; color: #0f172a; display:flex; align-items:center; gap:10px; }
+.title i { color: #0ea34a; }
+.meta { color: #475569; font-size: 14px; }
+table { width:100%; border-collapse: collapse; }
+th, td { padding: 12px 14px; text-align:left; }
+th { background:#f8fafc; color:#334155; font-weight:700; }
+tr + tr td { border-top:1px solid #e2e8f0; }
+.btn { background:#0ea34a; color:white; border:none; border-radius:8px; padding:7px 11px; cursor:pointer; font-weight:700; display:inline-flex; align-items:center; gap:6px; }
+.btn.secondary { background:#e2e8f0; color:#0f172a; }
+.empty { padding: 24px; text-align:center; color:#94a3b8; }
+.status { color:#0ea34a; font-weight:700; display:inline-flex; align-items:center; gap:6px; }
+
+/* Toast & spinner */
+.toast-container { position: fixed; top: 18px; right: 18px; z-index: 2000; display: flex; flex-direction: column; gap: 10px; }
+.toast { min-width: 220px; padding: 10px 12px; border-radius: 10px; color: #0f172a; background: #e2e8f0; box-shadow: 0 6px 16px rgba(0,0,0,0.08); display:flex; align-items:center; gap:10px; opacity:0.95; }
+.toast.success { background: #dcfce7; color: #166534; }
+.toast.error { background: #fee2e2; color: #991b1b; }
+.toast.info { background: #e0f2fe; color: #0ea5e9; }
+.toast .close { margin-left:auto; cursor:pointer; }
+.spinner-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.08); display: none; align-items: center; justify-content: center; z-index: 1500; }
+.spinner-backdrop.show { display: flex; }
+.spinner-ring { width: 52px; height: 52px; border: 5px solid #e2e8f0; border-top-color: #0ea34a; border-radius: 50%; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="wrap" data-page="receipts">
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+    <div class="spinner-backdrop" id="pageSpinner" role="status" aria-label="Loading">
+        <div class="spinner-ring"></div>
+    </div>
+    <div class="card">
+        <header>
+            <div>
+                <div class="title"><i class="fas fa-receipt"></i> My Vote Receipts</div>
+                <div class="meta">Minimal list of every ballot you cast.</div>
+            </div>
+            <div class="meta" id="receiptCount">Loading…</div>
+        </header>
+        <table aria-live="polite">
+            <thead>
+                <tr>
+                    <th>Election</th>
+                    <th>Date</th>
+                    <th>Receipt ID</th>
+                    <th>Status</th>
+                    <th>Download</th>
+                </tr>
+            </thead>
+            <tbody id="receiptRows">
+                <tr><td colspan="5" class="empty">Loading receipts…</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+    const apiBase = '/api/accounts';
+    const rows = document.getElementById('receiptRows');
+    const count = document.getElementById('receiptCount');
+    const toastContainer = document.getElementById('toastContainer');
+    const spinner = document.getElementById('pageSpinner');
+
+    function downloadReceipt(receipt) {
+        const content = [
+            `Election: ${receipt.election || 'N/A'}`,
+            `Receipt ID: ${receipt.receipt_id || 'N/A'}`,
+            `Date: ${receipt.date ? new Date(receipt.date).toLocaleString() : 'N/A'}`,
+            `Status: Valid`
+        ].join('\\n');
+        const blob = new Blob([content], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = (receipt.receipt_id || 'receipt') + '.txt';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('success', 'Receipt downloaded');
+    }
+
+    function setLoading(flag) {
+        if (!spinner) return;
+        spinner.classList.toggle('show', !!flag);
+    }
+
+    function showToast(type, message) {
+        if (!toastContainer) return;
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.innerHTML = `<span>${message}</span><span class="close" aria-label="Close">&times;</span>`;
+        toast.querySelector('.close').onclick = () => toast.remove();
+        toastContainer.appendChild(toast);
+        setTimeout(() => toast.remove(), 3500);
+    }
+
+    function renderRow(receipt) {
+        const tr = document.createElement('tr');
+
+        const tdElection = document.createElement('td');
+        tdElection.textContent = receipt.election || '—';
+        tr.appendChild(tdElection);
+
+        const tdDate = document.createElement('td');
+        tdDate.textContent = receipt.date ? new Date(receipt.date).toLocaleString() : '—';
+        tr.appendChild(tdDate);
+
+        const tdId = document.createElement('td');
+        tdId.textContent = receipt.receipt_id || '—';
+        tr.appendChild(tdId);
+
+        const tdStatus = document.createElement('td');
+        tdStatus.innerHTML = '<span class="status"><i class="fas fa-check-circle"></i> Valid</span>';
+        tr.appendChild(tdStatus);
+
+        const tdAction = document.createElement('td');
+        const btn = document.createElement('button');
+        btn.className = 'btn';
+        btn.innerHTML = '<i class="fas fa-download"></i> Download';
+        btn.addEventListener('click', () => downloadReceipt(receipt));
+        tdAction.appendChild(btn);
+        tr.appendChild(tdAction);
+
+        return tr;
+    }
+
+    function render(receipts) {
+        if (!receipts || receipts.length === 0) {
+            count.textContent = 'No receipts';
+            rows.innerHTML = '<tr><td colspan="5" class="empty">No receipts yet. Vote to generate one.</td></tr>';
+            return;
+        }
+        count.textContent = `${receipts.length} receipt${receipts.length !== 1 ? 's' : ''}`;
+        rows.innerHTML = '';
+        receipts.forEach(r => rows.appendChild(renderRow(r)));
+    }
+
+    setLoading(true);
+    fetch(`${apiBase}/vote-receipts/`, { credentials: 'same-origin' })
+        .then(r => r.ok ? r.json() : Promise.reject())
+        .then(data => {
+            render(data.receipts || []);
+            showToast('success', 'Receipts loaded');
+        })
+        .catch(() => {
+            render([{ election: 'Sample Election', date: new Date().toISOString(), receipt_id: 'REC-SAMPLE' }]);
+            showToast('error', 'Could not load receipts, showing sample');
+        })
+        .finally(() => setLoading(false));
+})();
+</script>
+{% endblock %}

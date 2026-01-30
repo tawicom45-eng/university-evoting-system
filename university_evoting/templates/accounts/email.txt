@@ -1,0 +1,28 @@
+University Voting System - Password Reset
+
+Recipient: {{ recipient }}
+Request Time: {{ request_time|date:"F j, Y, g:i a" }}
+Request IP: {{ request_ip }}
+
+Your Password Reset Code: {{ code }}
+
+This code expires at: {{ expires_at|date:"F j, Y, g:i a" }} (valid {{ duration }} seconds)
+
+How to use this code:
+1. Return to the password reset page on the University Voting System
+2. Enter the 6-digit code shown above
+3. Create a new secure password
+4. Confirm your new password
+5. Click "Reset Password" to complete the process
+
+Security Information:
+- This code is valid for {{ duration|default:120 }} seconds only
+- It can only be used once to reset your password
+- If you didn't request this reset, please ignore this email
+- Never share your reset code with anyone
+- University IT staff will never ask for this code
+
+This is an automated message from the University Voting System.
+Please do not reply to this email.
+
+Need help? Contact the IT Help Desk: ithelp@university.edu | (123) 456-7890

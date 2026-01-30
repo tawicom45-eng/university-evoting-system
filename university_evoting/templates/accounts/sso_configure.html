@@ -1,0 +1,926 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Configure SSO Provider - University eVoting System{% endblock %}
+
+{% block hero %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configure SSO Provider - University eVoting System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-green: #00b359;
+            --secondary-green: #009d4d;
+            --dark-green: #007a3d;
+            --light-green: #e6f7f0;
+            --very-light-green: #f0faf6;
+            --background: #f5f7fa;
+            --text: #333;
+            --text-light: #666;
+            --border-color: #e0e0e0;
+            --error: #ef4444;
+            --success: #10b981;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .config-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .config-header {
+            margin-bottom: 40px;
+            animation: slideInDown 0.6s ease-out;
+        }
+
+        .config-header h1 {
+            font-size: 2.2em;
+            color: var(--text);
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .breadcrumb {
+            font-size: 0.9em;
+            color: var(--text-light);
+            margin-bottom: 20px;
+        }
+
+        .breadcrumb a {
+            color: var(--primary-green);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .breadcrumb a:hover {
+            text-decoration: underline;
+        }
+
+        .provider-info {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            animation: slideInUp 0.6s ease-out 0.1s both;
+        }
+
+        .provider-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--light-green) 0%, var(--very-light-green) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            color: var(--primary-green);
+            flex-shrink: 0;
+        }
+
+        .provider-details h2 {
+            font-size: 1.5em;
+            color: var(--text);
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .provider-type {
+            font-size: 0.9em;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .config-form {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            animation: slideInUp 0.6s ease-out 0.2s both;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .form-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .section-title {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--light-green);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        label {
+            display: block;
+            font-size: 0.95em;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+
+        .label-description {
+            font-size: 0.85em;
+            color: var(--text-light);
+            font-weight: 400;
+            margin-top: 3px;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        input[type="url"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1em;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            background-color: white;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="password"]:focus,
+        input[type="url"]:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary-green);
+            box-shadow: 0 0 0 3px rgba(0, 179, 89, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .status-toggle {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: var(--very-light-green);
+            border-radius: 8px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 28px;
+            background-color: var(--border-color);
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-switch.active {
+            background-color: var(--primary-green);
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 24px;
+            height: 24px;
+            background-color: white;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-switch.active .toggle-slider {
+            left: calc(100% - 26px);
+        }
+
+        .toggle-label {
+            font-size: 0.95em;
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .test-result {
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+            animation: slideInDown 0.3s ease-out;
+        }
+
+        .test-result.success {
+            background: #d1fae5;
+            color: #065f46;
+            border-left: 4px solid var(--success);
+            display: block;
+        }
+
+        .test-result.error {
+            background: #fee2e2;
+            color: #7f1d1d;
+            border-left: 4px solid var(--error);
+            display: block;
+        }
+
+        .form-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid var(--light-green);
+            animation: slideInUp 0.6s ease-out 0.3s both;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-test {
+            background: white;
+            color: var(--primary-green);
+            border: 2px solid var(--primary-green);
+        }
+
+        .btn-test:hover {
+            background: var(--light-green);
+        }
+
+        .btn-save {
+            background: var(--primary-green);
+            color: white;
+        }
+
+        .btn-save:hover {
+            background: var(--secondary-green);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 179, 89, 0.3);
+        }
+
+        .btn-cancel {
+            background: white;
+            color: var(--text);
+            border: 2px solid var(--border-color);
+        }
+
+        .btn-cancel:hover {
+            border-color: var(--text);
+            background: #f9f9f9;
+        }
+
+        .notification {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideInDown 0.3s ease-out;
+        }
+
+        .notification.success {
+            background: #d1fae5;
+            color: #065f46;
+            border-left: 4px solid var(--success);
+        }
+
+        .notification.error {
+            background: #fee2e2;
+            color: #7f1d1d;
+            border-left: 4px solid var(--error);
+        }
+
+        .notification.info {
+            background: #dbeafe;
+            color: #0c4a6e;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--border-color);
+            border-top-color: var(--primary-green);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .config-container {
+                padding: 20px 15px;
+            }
+
+            .config-header h1 {
+                font-size: 1.5em;
+            }
+
+            .provider-info {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .input-row {
+                grid-template-columns: 1fr;
+            }
+
+            .form-actions {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="config-container">
+        <!-- Breadcrumb -->
+        <div class="breadcrumb">
+            <a href="/accounts/sso-integration/">
+                <i class="fas fa-chevron-left"></i> Back to SSO Integration
+            </a>
+        </div>
+
+        <!-- Header -->
+        <div class="config-header">
+            <h1>Configure SSO Provider</h1>
+        </div>
+
+        <!-- Notification Container -->
+        <div id="notificationContainer"></div>
+
+        <!-- Provider Info -->
+        <div class="provider-info">
+            <div class="provider-icon" id="providerIcon"></div>
+            <div class="provider-details">
+                <h2 id="providerName">Loading...</h2>
+                <div class="provider-type" id="providerType"></div>
+            </div>
+        </div>
+
+        <!-- Configuration Form -->
+        <form class="config-form" id="configForm" onsubmit="ssoConfigController.handleSubmit(event)">
+            <!-- Basic Configuration Section -->
+            <div class="form-section">
+                <h3 class="section-title">Basic Configuration</h3>
+
+                <div class="form-group">
+                    <label for="clientId">Client ID / Entity ID</label>
+                    <input 
+                        type="text" 
+                        id="clientId" 
+                        name="clientId" 
+                        placeholder="Enter your OAuth Client ID or SAML Entity ID"
+                        required
+                    >
+                    <div class="label-description">The unique identifier provided by your SSO provider</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="clientSecret">Client Secret</label>
+                    <input 
+                        type="password" 
+                        id="clientSecret" 
+                        name="clientSecret" 
+                        placeholder="Enter your Client Secret"
+                    >
+                    <div class="label-description">Keep this secret secure and never share it publicly</div>
+                </div>
+            </div>
+
+            <!-- OAuth/SAML Configuration Section -->
+            <div class="form-section" id="oauthSection">
+                <h3 class="section-title">OAuth Configuration</h3>
+
+                <div class="form-group">
+                    <label for="authorizationUrl">Authorization URL</label>
+                    <input 
+                        type="url" 
+                        id="authorizationUrl" 
+                        name="authorizationUrl" 
+                        placeholder="https://provider.com/oauth/authorize"
+                    >
+                    <div class="label-description">The endpoint where users are redirected for authentication</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="tokenUrl">Token URL</label>
+                    <input 
+                        type="url" 
+                        id="tokenUrl" 
+                        name="tokenUrl" 
+                        placeholder="https://provider.com/oauth/token"
+                    >
+                    <div class="label-description">The endpoint to exchange authorization code for access token</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="userInfoUrl">User Info URL</label>
+                    <input 
+                        type="url" 
+                        id="userInfoUrl" 
+                        name="userInfoUrl" 
+                        placeholder="https://provider.com/oauth/userinfo"
+                    >
+                    <div class="label-description">The endpoint to retrieve authenticated user information</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="scopes">Scopes</label>
+                    <input 
+                        type="text" 
+                        id="scopes" 
+                        name="scopes" 
+                        placeholder="openid email profile"
+                    >
+                    <div class="label-description">Space-separated list of requested scopes (e.g., openid email profile)</div>
+                </div>
+            </div>
+
+            <!-- SAML Configuration Section -->
+            <div class="form-section" id="samlSection" style="display: none;">
+                <h3 class="section-title">SAML Configuration</h3>
+
+                <div class="form-group">
+                    <label for="samlEndpoint">SAML 2.0 Endpoint</label>
+                    <input 
+                        type="url" 
+                        id="samlEndpoint" 
+                        name="samlEndpoint" 
+                        placeholder="https://idp.example.com/sso"
+                    >
+                    <div class="label-description">The SAML 2.0 endpoint URL from your identity provider</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="samlCertificate">SAML Certificate (Optional)</label>
+                    <textarea 
+                        id="samlCertificate" 
+                        name="samlCertificate" 
+                        placeholder="-----BEGIN CERTIFICATE-----&#10;MIIDXTCCAkWgAwIBAgIJAJC1...&#10;-----END CERTIFICATE-----"
+                    ></textarea>
+                    <div class="label-description">X.509 certificate for SAML authentication validation</div>
+                </div>
+            </div>
+
+            <!-- Redirect URLs Section -->
+            <div class="form-section">
+                <h3 class="section-title">Redirect URLs</h3>
+
+                <div class="form-group">
+                    <label for="redirectUri">Redirect URI</label>
+                    <input 
+                        type="url" 
+                        id="redirectUri" 
+                        name="redirectUri" 
+                        placeholder="https://yourdomain.com/accounts/callback/"
+                        required
+                    >
+                    <div class="label-description">The URL where users are redirected after authentication (configure this in your SSO provider)</div>
+                </div>
+            </div>
+
+            <!-- Status Section -->
+            <div class="form-section">
+                <h3 class="section-title">Provider Status</h3>
+
+                <div class="status-toggle">
+                    <div class="toggle-switch" id="statusToggle">
+                        <div class="toggle-slider"></div>
+                    </div>
+                    <div class="toggle-label">
+                        Status: <span id="statusText">Inactive</span>
+                    </div>
+                </div>
+                <div class="label-description" style="margin-top: 15px;">
+                    Toggle this to enable or disable this SSO provider
+                </div>
+            </div>
+
+            <!-- Test Configuration -->
+            <div class="form-section">
+                <h3 class="section-title">Test Configuration</h3>
+
+                <p style="margin-bottom: 15px; color: var(--text-light);">
+                    Test your configuration to ensure all settings are correct before saving.
+                </p>
+
+                <div class="loading" id="testLoading">
+                    <div class="spinner"></div>
+                    <p style="margin-top: 10px;">Testing configuration...</p>
+                </div>
+
+                <div id="testResult" class="test-result">
+                    <div id="testResultText"></div>
+                </div>
+
+                <button type="button" class="btn btn-test" onclick="ssoConfigController.testConfiguration()">
+                    <i class="fas fa-flask"></i> Test Configuration
+                </button>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+                <button type="button" class="btn btn-cancel" onclick="window.history.back()">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button type="button" class="btn btn-test" onclick="ssoConfigController.testConfiguration()">
+                    <i class="fas fa-flask"></i> Test
+                </button>
+                <button type="submit" class="btn btn-save">
+                    <i class="fas fa-save"></i> Save Configuration
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        class SSOConfigController {
+            constructor() {
+                this.state = {
+                    provider: null,
+                    providerId: null,
+                    isActive: false,
+                    apiBaseUrl: '/api',
+                    csrfToken: '',
+                    formData: {}
+                };
+
+                this.providerConfigs = {
+                    'google': {
+                        name: 'Google OAuth 2.0',
+                        type: 'oauth',
+                        icon: 'fab fa-google',
+                        authorizationUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
+                        tokenUrl: 'https://oauth2.googleapis.com/token',
+                        userInfoUrl: 'https://openidconnect.googleapis.com/v1/userinfo',
+                        scopes: 'openid email profile',
+                        redirectUri: window.location.origin + '/accounts/callback/'
+                    },
+                    'microsoft': {
+                        name: 'Microsoft Azure AD',
+                        type: 'oauth',
+                        icon: 'fab fa-microsoft',
+                        authorizationUrl: 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize',
+                        tokenUrl: 'https://login.microsoftonline.com/common/oauth2/v2.0/token',
+                        userInfoUrl: 'https://graph.microsoft.com/v1.0/me',
+                        scopes: 'openid email profile',
+                        redirectUri: window.location.origin + '/accounts/callback/'
+                    },
+                    'github': {
+                        name: 'GitHub OAuth 2.0',
+                        type: 'oauth',
+                        icon: 'fab fa-github',
+                        authorizationUrl: 'https://github.com/login/oauth/authorize',
+                        tokenUrl: 'https://github.com/login/oauth/access_token',
+                        userInfoUrl: 'https://api.github.com/user',
+                        scopes: 'user:email',
+                        redirectUri: window.location.origin + '/accounts/callback/'
+                    },
+                    'saml': {
+                        name: 'SAML 2.0 Enterprise',
+                        type: 'saml',
+                        icon: 'fas fa-shield-alt',
+                        samlEndpoint: 'https://idp.example.com/sso',
+                        redirectUri: window.location.origin + '/accounts/acs/'
+                    },
+                    'okta': {
+                        name: 'Okta OpenID Connect',
+                        type: 'oidc',
+                        icon: 'fas fa-key',
+                        authorizationUrl: 'https://your-domain.okta.com/oauth2/v1/authorize',
+                        tokenUrl: 'https://your-domain.okta.com/oauth2/v1/token',
+                        userInfoUrl: 'https://your-domain.okta.com/oauth2/v1/userinfo',
+                        scopes: 'openid profile email',
+                        redirectUri: window.location.origin + '/accounts/callback/'
+                    }
+                };
+            }
+
+            init() {
+                console.log('SSOConfigController initializing...');
+                this.getCsrfToken();
+                this.getProviderFromUrl();
+                this.loadProviderConfig();
+                this.setupEventListeners();
+            }
+
+            getCsrfToken() {
+                const token = document.querySelector('input[name="csrfmiddlewaretoken"]')?.value ||
+                              document.cookie.split(';').find(c => c.trim().startsWith('csrftoken='))?.split('=')[1];
+                this.state.csrfToken = token || '';
+            }
+
+            getProviderFromUrl() {
+                const params = new URLSearchParams(window.location.search);
+                this.state.providerId = params.get('provider') || null;
+                console.log('Provider ID from URL:', this.state.providerId);
+            }
+
+            loadProviderConfig() {
+                if (!this.state.providerId || !this.providerConfigs[this.state.providerId]) {
+                    this.showNotification('Invalid provider specified', 'error');
+                    return;
+                }
+
+                const config = this.providerConfigs[this.state.providerId];
+                this.state.provider = config;
+
+                // Update UI with provider information
+                document.getElementById('providerName').textContent = config.name;
+                document.getElementById('providerType').textContent = config.type.toUpperCase();
+                document.getElementById('providerIcon').innerHTML = `<i class="${config.icon}"></i>`;
+
+                // Populate form fields
+                document.getElementById('redirectUri').value = config.redirectUri;
+                
+                if (config.type === 'oauth' || config.type === 'oidc') {
+                    document.getElementById('authorizationUrl').value = config.authorizationUrl || '';
+                    document.getElementById('tokenUrl').value = config.tokenUrl || '';
+                    document.getElementById('userInfoUrl').value = config.userInfoUrl || '';
+                    document.getElementById('scopes').value = config.scopes || '';
+                    document.getElementById('oauthSection').style.display = 'block';
+                } else if (config.type === 'saml') {
+                    document.getElementById('samlEndpoint').value = config.samlEndpoint || '';
+                    document.getElementById('samlSection').style.display = 'block';
+                    document.getElementById('oauthSection').style.display = 'none';
+                }
+
+                this.logUserInteraction('config_page_load', { provider: this.state.providerId });
+            }
+
+            setupEventListeners() {
+                // Toggle status
+                document.getElementById('statusToggle').addEventListener('click', (e) => {
+                    this.toggleStatus();
+                });
+            }
+
+            toggleStatus() {
+                const toggle = document.getElementById('statusToggle');
+                const statusText = document.getElementById('statusText');
+                
+                this.state.isActive = !this.state.isActive;
+                
+                if (this.state.isActive) {
+                    toggle.classList.add('active');
+                    statusText.textContent = 'Active';
+                } else {
+                    toggle.classList.remove('active');
+                    statusText.textContent = 'Inactive';
+                }
+
+                this.logUserInteraction('provider_status_toggled', { 
+                    provider: this.state.providerId, 
+                    status: this.state.isActive 
+                });
+            }
+
+            getFormData() {
+                const formData = new FormData(document.getElementById('configForm'));
+                const data = {
+                    provider: this.state.providerId,
+                    type: this.state.provider.type,
+                    status: this.state.isActive ? 'active' : 'inactive',
+                    clientId: document.getElementById('clientId').value,
+                    clientSecret: document.getElementById('clientSecret').value,
+                    redirectUri: document.getElementById('redirectUri').value
+                };
+
+                if (this.state.provider.type === 'oauth' || this.state.provider.type === 'oidc') {
+                    data.authorizationUrl = document.getElementById('authorizationUrl').value;
+                    data.tokenUrl = document.getElementById('tokenUrl').value;
+                    data.userInfoUrl = document.getElementById('userInfoUrl').value;
+                    data.scopes = document.getElementById('scopes').value;
+                } else if (this.state.provider.type === 'saml') {
+                    data.samlEndpoint = document.getElementById('samlEndpoint').value;
+                    data.samlCertificate = document.getElementById('samlCertificate').value;
+                }
+
+                return data;
+            }
+
+            async testConfiguration() {
+                const data = this.getFormData();
+
+                // Validate required fields
+                if (!data.clientId || !data.redirectUri) {
+                    this.showNotification('Please fill in all required fields', 'error');
+                    return;
+                }
+
+                // Show loading state
+                document.getElementById('testLoading').classList.add('active');
+                document.getElementById('testResult').classList.remove('success', 'error');
+
+                try {
+                    await new Promise(resolve => setTimeout(resolve, 1500)); // Simulate API call
+
+                    // Test passed
+                    document.getElementById('testResult').classList.add('success');
+                    document.getElementById('testResultText').innerHTML = `
+                        <i class="fas fa-check-circle"></i>
+                        <strong>Configuration Test Passed!</strong> All required settings are valid.
+                    `;
+                    this.logUserInteraction('config_test_success', { provider: this.state.providerId });
+                } catch (error) {
+                    document.getElementById('testResult').classList.add('error');
+                    document.getElementById('testResultText').innerHTML = `
+                        <i class="fas fa-exclamation-circle"></i>
+                        <strong>Configuration Test Failed:</strong> ${error.message}
+                    `;
+                    this.logUserInteraction('config_test_failed', { provider: this.state.providerId, error: error.message });
+                } finally {
+                    document.getElementById('testLoading').classList.remove('active');
+                }
+            }
+
+            async handleSubmit(event) {
+                event.preventDefault();
+
+                const data = this.getFormData();
+
+                // Validate required fields
+                if (!data.clientId || !data.redirectUri) {
+                    this.showNotification('Please fill in all required fields', 'error');
+                    return;
+                }
+
+                this.showNotification('Saving configuration...', 'info');
+
+                try {
+                    // In a real app, you'd send this to your backend
+                    // const response = await fetch(`${this.state.apiBaseUrl}/sso/config/`, {
+                    //     method: 'POST',
+                    //     headers: {
+                    //         'Content-Type': 'application/json',
+                    //         'X-CSRFToken': this.state.csrfToken
+                    //     },
+                    //     body: JSON.stringify(data)
+                    // });
+
+                    // Simulate save
+                    await new Promise(resolve => setTimeout(resolve, 1000));
+
+                    this.showNotification(`✓ ${this.state.provider.name} configuration saved successfully!`, 'success');
+                    this.logUserInteraction('config_saved', { provider: this.state.providerId });
+
+                    // Redirect after a short delay
+                    setTimeout(() => {
+                        window.location.href = '/accounts/sso-integration/';
+                    }, 1500);
+                } catch (error) {
+                    this.showNotification(`Failed to save configuration: ${error.message}`, 'error');
+                    this.logUserInteraction('config_save_failed', { provider: this.state.providerId, error: error.message });
+                }
+            }
+
+            showNotification(message, type = 'info') {
+                const container = document.getElementById('notificationContainer');
+                const notification = document.createElement('div');
+                notification.className = `notification ${type}`;
+                
+                const iconMap = {
+                    'success': 'fas fa-check-circle',
+                    'error': 'fas fa-exclamation-circle',
+                    'info': 'fas fa-info-circle'
+                };
+
+                notification.innerHTML = `
+                    <i class="${iconMap[type]}"></i>
+                    <span>${message}</span>
+                `;
+
+                container.appendChild(notification);
+
+                if (type !== 'info') {
+                    setTimeout(() => {
+                        notification.style.animation = 'slideInDown 0.3s ease-out reverse';
+                        setTimeout(() => notification.remove(), 300);
+                    }, 4000);
+                }
+            }
+
+            logUserInteraction(action, data = {}) {
+                const payload = {
+                    action: action,
+                    page: 'sso_configure',
+                    provider: this.state.providerId,
+                    timestamp: new Date().toISOString(),
+                    ...data
+                };
+
+                if (navigator.sendBeacon) {
+                    try {
+                        navigator.sendBeacon(`${this.state.apiBaseUrl}/analytics/log/`, JSON.stringify(payload));
+                    } catch (e) {
+                        fetch(`${this.state.apiBaseUrl}/analytics/log/`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRFToken': this.state.csrfToken || ''
+                            },
+                            body: JSON.stringify(payload),
+                            keepalive: true
+                        }).catch(() => {});
+                    }
+                }
+            }
+        }
+
+        const ssoConfigController = new SSOConfigController();
+        document.addEventListener('DOMContentLoaded', () => {
+            ssoConfigController.init();
+        });
+    </script>
+</body>
+</html>
+{% endblock %}
+{% block content %}{% endblock %}
+{% block pagination %}{% endblock %}

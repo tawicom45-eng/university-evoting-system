@@ -1,0 +1,794 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Test Ballot - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #00b359;
+        --primary-dark: #009d4d;
+        --primary-light: #e6f7f0;
+        --secondary: #0f172a;
+        --light-bg: #f5f7fa;
+        --border: #e2e8f0;
+        --text-primary: #1e293b;
+        --text-secondary: #64748b;
+        --white: #ffffff;
+        --success-green: #00b359;
+        --error-red: #ef4444;
+        --warning-yellow: #f59e0b;
+        --info-blue: #3b82f6;
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px) scale(0.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    
+    @keyframes slideInDown {
+        from { opacity: 0; transform: translateY(-30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes slideInUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes pulse {
+        0% { transform: scale(1); opacity: 0.3; }
+        100% { transform: scale(1.2); opacity: 0.5; }
+    }
+    
+    @keyframes checkmark {
+        0% { transform: scale(0) rotate(-45deg); }
+        50% { transform: scale(1.2); }
+        100% { transform: scale(1); }
+    }
+    
+    @keyframes shimmer {
+        0% { background-position: -1000px 0; }
+        100% { background-position: 1000px 0; }
+    }
+    
+    body {
+        background: var(--light-bg);
+    }
+    
+    .test-ballot-wrapper {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+    
+    .ballot-header {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        color: white;
+        padding: 60px 40px;
+        border-radius: 16px;
+        margin-bottom: 40px;
+        box-shadow: var(--shadow);
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        animation: slideInDown 0.8s ease-out;
+    }
+    
+    .ballot-header::before {
+        content: '';
+        position: absolute;
+        width: 300px;
+        height: 300px;
+        background-color: rgba(255, 255, 255, 0.08);
+        border-radius: 50%;
+        top: -150px;
+        right: -100px;
+        animation: pulse 8s infinite alternate;
+    }
+    
+    .ballot-header::after {
+        content: '';
+        position: absolute;
+        width: 200px;
+        height: 200px;
+        background-color: rgba(255, 255, 255, 0.08);
+        border-radius: 50%;
+        bottom: -100px;
+        left: -50px;
+        animation: pulse 6s infinite alternate-reverse;
+    }
+    
+    .ballot-header h1 {
+        font-size: 42px;
+        margin-bottom: 15px;
+        position: relative;
+        z-index: 1;
+        font-weight: 700;
+    }
+    
+    .ballot-header p {
+        font-size: 18px;
+        opacity: 0.95;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .ballot-meta {
+        display: flex;
+        justify-content: center;
+        gap: 30px;
+        margin-top: 25px;
+        position: relative;
+        z-index: 1;
+        flex-wrap: wrap;
+    }
+    
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        opacity: 0.9;
+    }
+    
+    .progress-section {
+        background: var(--white);
+        padding: 25px;
+        border-radius: 12px;
+        margin-bottom: 30px;
+        box-shadow: var(--shadow);
+        animation: slideInUp 0.6s ease-out;
+    }
+    
+    .progress-label {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+    
+    .progress-bar {
+        width: 100%;
+        height: 8px;
+        background: var(--border);
+        border-radius: 4px;
+        overflow: hidden;
+    }
+    
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
+        transition: width 0.3s ease-out;
+        border-radius: 4px;
+    }
+    
+    .ballot-items {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+    
+    .ballot-item {
+        background: var(--white);
+        border: 2px solid var(--border);
+        border-radius: 12px;
+        padding: 25px;
+        cursor: pointer;
+        transition: var(--transition);
+        animation: slideInUp 0.6s ease-out;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .ballot-item::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(0, 179, 89, 0.1), transparent);
+        transition: left 0.5s ease;
+    }
+    
+    .ballot-item:hover {
+        border-color: var(--primary);
+        transform: translateY(-3px);
+        box-shadow: 0 15px 40px rgba(0, 179, 89, 0.15);
+    }
+    
+    .ballot-item:hover::before {
+        left: 100%;
+    }
+    
+    .ballot-item.selected {
+        border-color: var(--primary);
+        background: var(--primary-light);
+        box-shadow: 0 0 0 4px rgba(0, 179, 89, 0.1);
+    }
+    
+    .ballot-item-number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        background: var(--primary-light);
+        color: var(--primary);
+        border-radius: 50%;
+        font-weight: 700;
+        margin-bottom: 12px;
+    }
+    
+    .ballot-item.selected .ballot-item-number {
+        background: var(--primary);
+        color: white;
+        animation: checkmark 0.4s ease-out;
+    }
+    
+    .ballot-item-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 8px;
+    }
+    
+    .ballot-item-description {
+        font-size: 15px;
+        color: var(--text-secondary);
+        line-height: 1.6;
+        margin-bottom: 12px;
+    }
+    
+    .ballot-item-info {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-top: 15px;
+    }
+    
+    .info-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 12px;
+        background: var(--primary-light);
+        color: var(--primary);
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+    
+    .selection-indicator {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        width: 24px;
+        height: 24px;
+        border: 2px solid var(--border);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: var(--transition);
+    }
+    
+    .ballot-item.selected .selection-indicator {
+        border-color: var(--primary);
+        background: var(--primary);
+        color: white;
+    }
+    
+    .selection-indicator i {
+        font-size: 14px;
+    }
+    
+    .action-section {
+        background: var(--white);
+        padding: 40px;
+        border-radius: 12px;
+        margin-top: 40px;
+        box-shadow: var(--shadow);
+        text-align: center;
+        animation: slideInUp 0.8s ease-out;
+    }
+    
+    .action-title {
+        font-size: 22px;
+        color: var(--text-primary);
+        margin-bottom: 15px;
+        font-weight: 700;
+    }
+    
+    .action-description {
+        color: var(--text-secondary);
+        margin-bottom: 25px;
+        font-size: 15px;
+    }
+    
+    .button-group {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    
+    .btn-primary {
+        padding: 15px 40px;
+        background: var(--primary);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 16px;
+        cursor: pointer;
+        transition: var(--transition);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .btn-primary:hover:not(:disabled) {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 35px rgba(0, 179, 89, 0.4);
+        background: var(--primary-dark);
+    }
+    
+    .btn-primary:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+    
+    .btn-secondary {
+        padding: 15px 40px;
+        background: transparent;
+        color: var(--primary);
+        border: 2px solid var(--primary);
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 16px;
+        cursor: pointer;
+        transition: var(--transition);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .btn-secondary:hover {
+        background: var(--primary-light);
+    }
+    
+    .status-message {
+        margin-top: 20px;
+        padding: 15px;
+        border-radius: 8px;
+        font-weight: 600;
+        display: none;
+    }
+    
+    .status-message.success {
+        background: rgba(0, 179, 89, 0.15);
+        color: #00b359;
+        display: block;
+        animation: slideInUp 0.4s ease-out;
+    }
+    
+    .status-message.error {
+        background: rgba(239, 68, 68, 0.15);
+        color: #ef4444;
+        display: block;
+        animation: slideInUp 0.4s ease-out;
+    }
+    
+    .loading-spinner {
+        display: inline-block;
+        width: 18px;
+        height: 18px;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+    }
+    
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+    
+    .info-box {
+        background: var(--primary-light);
+        border-left: 4px solid var(--primary);
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 30px;
+        animation: slideInUp 0.6s ease-out;
+    }
+    
+    .info-box-title {
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 8px;
+    }
+    
+    .info-box-content {
+        color: var(--text-secondary);
+        font-size: 14px;
+        line-height: 1.6;
+    }
+    
+    @media (max-width: 768px) {
+        .ballot-header {
+            padding: 40px 25px;
+        }
+        
+        .ballot-header h1 {
+            font-size: 28px;
+        }
+        
+        .action-section {
+            padding: 25px 20px;
+        }
+        
+        .ballot-item {
+            padding: 20px;
+        }
+        
+        .ballot-meta {
+            gap: 15px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="test-ballot-wrapper">
+    <div class="ballot-header">
+        <h1><i class="fas fa-clipboard-check"></i> Test Ballot</h1>
+        <p>Practice Your Voting Experience - Select Candidates</p>
+        <div class="ballot-meta">
+            <div class="meta-item">
+                <i class="fas fa-check-circle"></i>
+                <span id="selectedCount">0/5</span> Selected
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-clock"></i>
+                <span>Est. Time: 2 mins</span>
+            </div>
+            <div class="meta-item">
+                <i class="fas fa-info-circle"></i>
+                <span>Practice Mode</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="info-box">
+        <div class="info-box-title">
+            <i class="fas fa-lightbulb"></i> How to Use This Test Ballot
+        </div>
+        <div class="info-box-content">
+            This is a practice ballot to help you familiarize yourself with the voting system. Select up to 5 candidates from the list below. Your selections will not be recorded or submitted. This is for testing purposes only.
+        </div>
+    </div>
+    
+    <div class="progress-section">
+        <div class="progress-label">
+            <span>Ballot Progress</span>
+            <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+    </div>
+    
+    <div class="ballot-items" id="ballotItems">
+        <!-- Ballot items will be generated here -->
+    </div>
+    
+    <div class="action-section">
+        <div class="action-title">Ready to Vote?</div>
+        <div class="action-description">
+            You have selected <strong id="finalCount">0</strong> candidate(s). Review your selections and submit when ready.
+        </div>
+        
+        <div class="button-group">
+            <button class="btn-secondary" id="resetBtn" onclick="ballotController.resetBallot()">
+                <i class="fas fa-redo"></i> Reset Selections
+            </button>
+            <button class="btn-primary" id="submitBtn" disabled onclick="ballotController.submitBallot()">
+                <i class="fas fa-check-circle"></i> <span>Submit Vote</span>
+            </button>
+            <button class="btn-secondary" onclick="ballotController.cancelBallot()">
+                <i class="fas fa-arrow-left"></i> Go Back
+            </button>
+        </div>
+        
+        <div class="status-message" id="statusMessage"></div>
+    </div>
+</div>
+
+<script>
+    /**
+     * TestBallotController - Manages test ballot interactions
+     * Features: candidate selection, progress tracking, submission
+     */
+    class TestBallotController {
+        constructor() {
+            this.state = {
+                selectedCandidates: [],
+                maxCandidates: 5,
+                apiBaseUrl: '/api',
+                csrfToken: '',
+                ballotItems: [
+                    {
+                        id: 1,
+                        title: 'Sarah Johnson',
+                        description: 'Computer Science Student • 4-Year Plan • Leadership Experience',
+                        role: 'President',
+                        experience: '3 years'
+                    },
+                    {
+                        id: 2,
+                        title: 'Michael Chen',
+                        description: 'Business Administration • Treasurer Background • Financial Planning',
+                        role: 'Treasurer',
+                        experience: '2 years'
+                    },
+                    {
+                        id: 3,
+                        title: 'Emma Rodriguez',
+                        description: 'Communications Major • Event Coordinator • Community Engagement',
+                        role: 'Vice President',
+                        experience: '3 years'
+                    },
+                    {
+                        id: 4,
+                        title: 'James Wilson',
+                        description: 'Law Student • Policy Expert • Campus Advocate',
+                        role: 'Secretary',
+                        experience: '2 years'
+                    },
+                    {
+                        id: 5,
+                        title: 'Lisa Patel',
+                        description: 'Engineering Student • Student Mentor • Academic Excellence',
+                        role: 'Academic Advisor',
+                        experience: '3 years'
+                    },
+                    {
+                        id: 6,
+                        title: 'David Thompson',
+                        description: 'Business Major • Networking Specialist • Industry Connections',
+                        role: 'Outreach Coordinator',
+                        experience: '2 years'
+                    }
+                ]
+            };
+            this.init();
+        }
+        
+        init() {
+            this.getCsrfToken();
+            this.renderBallotItems();
+            this.trackPageView();
+            this.logUserInteraction('ballot_page_load', { 
+                candidate_count: this.state.ballotItems.length,
+                max_selections: this.state.maxCandidates
+            });
+        }
+        
+        getCsrfToken() {
+            const token = document.querySelector('[name=csrfmiddlewaretoken]')?.value ||
+                         document.cookie.split(';').find(c => c.includes('csrftoken'))?.split('=')[1];
+            this.state.csrfToken = token || '';
+        }
+        
+        renderBallotItems() {
+            const container = document.getElementById('ballotItems');
+            
+            this.state.ballotItems.forEach((item, index) => {
+                const itemEl = document.createElement('div');
+                itemEl.className = 'ballot-item';
+                itemEl.id = `ballot-${item.id}`;
+                itemEl.dataset.candidateId = item.id;
+                itemEl.onclick = (e) => {
+                    e.stopPropagation();
+                    this.toggleCandidate(item.id);
+                };
+                
+                itemEl.innerHTML = `
+                    <div class="ballot-item-number">${index + 1}</div>
+                    <div class="selection-indicator">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <div class="ballot-item-title">${item.title}</div>
+                    <div class="ballot-item-description">${item.description}</div>
+                    <div class="ballot-item-info">
+                        <span class="info-tag">
+                            <i class="fas fa-briefcase"></i> ${item.role}
+                        </span>
+                        <span class="info-tag">
+                            <i class="fas fa-hourglass-start"></i> ${item.experience}
+                        </span>
+                    </div>
+                `;
+                
+                container.appendChild(itemEl);
+            });
+        }
+        
+        toggleCandidate(candidateId) {
+            const index = this.state.selectedCandidates.indexOf(candidateId);
+            const ballotEl = document.getElementById(`ballot-${candidateId}`);
+            
+            if (index > -1) {
+                // Deselect
+                this.state.selectedCandidates.splice(index, 1);
+                ballotEl.classList.remove('selected');
+                this.logUserInteraction('candidate_deselected', { candidate_id: candidateId });
+            } else {
+                // Select (with limit check)
+                if (this.state.selectedCandidates.length < this.state.maxCandidates) {
+                    this.state.selectedCandidates.push(candidateId);
+                    ballotEl.classList.add('selected');
+                    this.logUserInteraction('candidate_selected', { 
+                        candidate_id: candidateId,
+                        total_selected: this.state.selectedCandidates.length
+                    });
+                } else {
+                    this.showNotification(`Maximum of ${this.state.maxCandidates} candidates can be selected`, 'error');
+                    this.logUserInteraction('selection_limit_reached', { 
+                        max_limit: this.state.maxCandidates 
+                    });
+                    return;
+                }
+            }
+            
+            this.updateProgress();
+        }
+        
+        updateProgress() {
+            const selected = this.state.selectedCandidates.length;
+            const max = this.state.maxCandidates;
+            const percent = Math.round((selected / max) * 100);
+            
+            document.getElementById('selectedCount').textContent = `${selected}/${max}`;
+            document.getElementById('finalCount').textContent = selected;
+            document.getElementById('progressPercent').textContent = `${percent}%`;
+            
+            const progressFill = document.getElementById('progressFill');
+            progressFill.style.width = percent + '%';
+            
+            // Enable submit button if at least one selected
+            document.getElementById('submitBtn').disabled = selected === 0;
+            
+            if (selected === max) {
+                this.showNotification('You have selected the maximum number of candidates!', 'success');
+                this.logUserInteraction('max_selections_reached', {});
+            }
+        }
+        
+        resetBallot() {
+            this.state.selectedCandidates = [];
+            
+            document.querySelectorAll('.ballot-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            
+            this.updateProgress();
+            this.showNotification('Ballot reset - all selections cleared', 'success');
+            this.logUserInteraction('ballot_reset', {});
+        }
+        
+        async submitBallot() {
+            if (this.state.selectedCandidates.length === 0) {
+                this.showNotification('Please select at least one candidate', 'error');
+                return;
+            }
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const originalHTML = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<span class="loading-spinner"></span> Submitting...';
+            submitBtn.disabled = true;
+            
+            try {
+                const response = await fetch(`${this.state.apiBaseUrl}/ballot/submit-test/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': this.state.csrfToken
+                    },
+                    body: JSON.stringify({
+                        candidates: this.state.selectedCandidates,
+                        ballot_type: 'test',
+                        timestamp: new Date().toISOString()
+                    })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    this.showNotification('Test vote submitted successfully!', 'success');
+                    this.logUserInteraction('test_ballot_submitted', {
+                        candidates_count: this.state.selectedCandidates.length,
+                        candidates: this.state.selectedCandidates
+                    });
+                    
+                    setTimeout(() => {
+                        window.location.href = "{% url 'accounts:voting-home' %}";
+                    }, 1500);
+                } else {
+                    throw new Error('Submission failed');
+                }
+            } catch (error) {
+                console.error('Error submitting ballot:', error);
+                this.showNotification('Error submitting test vote. Please try again.', 'error');
+                submitBtn.innerHTML = originalHTML;
+                submitBtn.disabled = false;
+                
+                this.logUserInteraction('ballot_submission_error', {
+                    error: error.message,
+                    candidates_count: this.state.selectedCandidates.length
+                });
+            }
+        }
+        
+        cancelBallot() {
+            this.logUserInteraction('ballot_cancelled', {
+                candidates_selected: this.state.selectedCandidates.length
+            });
+            history.back();
+        }
+        
+        showNotification(message, type = 'info') {
+            const statusMsg = document.getElementById('statusMessage');
+            statusMsg.textContent = message;
+            statusMsg.className = `status-message ${type}`;
+            
+            if (type === 'error') {
+                setTimeout(() => {
+                    statusMsg.style.display = 'none';
+                }, 4000);
+            }
+        }
+        
+        trackPageView() {
+            this.logUserInteraction('ballot_page_view', {
+                page: 'test_ballot',
+                timestamp: new Date().toISOString()
+            });
+        }
+        
+        logUserInteraction(action, data = {}) {
+            const payload = { action, ...data };
+            
+            if (navigator.sendBeacon) {
+                navigator.sendBeacon(
+                    `${this.state.apiBaseUrl}/analytics/log/`,
+                    JSON.stringify(payload)
+                );
+            } else {
+                fetch(`${this.state.apiBaseUrl}/analytics/log/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                    keepalive: true
+                }).catch(e => console.log('Analytics logged'));
+            }
+        }
+    }
+    
+    // Global handler function
+    let ballotController;
+    document.addEventListener('DOMContentLoaded', () => {
+        ballotController = new TestBallotController();
+    });
+</script>
+{% endblock %}

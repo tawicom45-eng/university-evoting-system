@@ -1,0 +1,46 @@
+{# Reusable snippet shown on the register page to guide users on valid IDs #}
+<div class="card register-examples" style="margin-top:1.5rem;">
+  <div class="card-header">
+    <h3 class="card-title">ID Format Examples</h3>
+    <p class="text-muted">Use the ID type for your portal (students/staff/admin).</p>
+  </div>
+  <div class="card-body">
+    <div class="example-group">
+      <h4 class="text-success mb-1">Students</h4>
+      <ul class="example-list">
+        <li>CIT-01-1234/2024</li>
+        <li>BSC-CS-045/2023</li>
+        <li>ENG-2021-0789</li>
+        <li>SCI/ICT/1123/22</li>
+      </ul>
+      <small class="text-muted">Contains program/faculty + sequence/admission number + admission year.</small>
+    </div>
+    <hr>
+    <div class="example-group">
+      <h4 class="text-primary mb-1">Staff</h4>
+      <ul class="example-list">
+        <li>STAFF-00921</li>
+        <li>EMP-1456</li>
+        <li>PAY-78342</li>
+        <li>UNI-STF-332</li>
+      </ul>
+      <small class="text-muted">Issued by HR; stable even if department changes.</small>
+    </div>
+    <hr>
+    <div class="example-group">
+      <h4 class="text-danger mb-1">Admin</h4>
+      <ul class="example-list">
+        <li>iec_admin</li>
+        <li>elections_officer</li>
+        <li>sys_admin_01</li>
+        <li>platform_admin</li>
+      </ul>
+      <small class="text-muted">Admin accounts are invite-only; use the unique admin username provided.</small>
+    </div>
+  </div>
+</div>
+
+<style>
+.register-examples .example-list { padding-left: 1.2rem; margin-bottom: .25rem; }
+.register-examples li { margin-bottom: .15rem; }
+</style>

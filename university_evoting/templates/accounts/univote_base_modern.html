@@ -1,0 +1,58 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}University eVoting{% endblock %}</title>
+  {% block extra_css %}{% endblock %}
+  <style>
+    .pw-toggle-wrapper { position: relative; display: inline-flex; align-items: center; width: 100%; }
+    .pw-toggle-wrapper input[type="password"], .pw-toggle-wrapper input[type="text"] { flex: 1 1 auto; padding-right: 44px; }
+    .password-toggle-button {
+      position: absolute;
+      right: 8px;
+      background: transparent;
+      border: none;
+      color: #374151;
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .password-toggle-button:focus { outline: 2px solid rgba(0,0,0,0.08); border-radius: 6px; }
+
+    /* Unified page title styling */
+    .page-title, .title {
+      text-align: center;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .page-title i, .title i { color: #0ea34a; }
+  </style>
+</head>
+<body>
+  <main id="main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  {# Global AI help widget for all portals #}
+  {% include "ai_ops/chat_widget.html" %}
+
+  <script src="{% static 'accounts/js/api_helpers.js' %}"></script>
+  <script src="{% static 'accounts/js/init_pages.js' %}"></script>
+  <script src="{% static 'accounts/js/ui_helpers.js' %}" defer></script>
+  <!-- Font Awesome for password-eye icons -->
+  <script src="https://kit.fontawesome.com/your_kit_id.js" crossorigin="anonymous" defer></script>
+  <!-- Global password visibility toggle (auto-attaches to input[type=password]) -->
+  <script src="{% static 'js/password-toggle.js' %}" defer></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

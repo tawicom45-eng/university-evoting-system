@@ -1,0 +1,24 @@
+{% comment %}Role-specific example list partial{% endcomment %}
+<div class="form-row" id="roleExamples">
+    <div class="form-group full">
+        <h3 style="margin-bottom:8px; font-size:15px; color:#0f172a;">Examples</h3>
+        <ul style="padding-left:18px; color:#4b5563; line-height:1.6; list-style:disc;">
+            {% if forced_role == 'admin' %}
+            <li>iec_admin</li>
+            <li>elections_officer</li>
+            <li>sys_admin_01</li>
+            <li>platform_admin</li>
+            {% elif forced_role == 'staff' %}
+            <li>STAFF-00921</li>
+            <li>EMP-1456</li>
+            <li>PAY-78342</li>
+            <li>UNI-STF-332</li>
+            {% else %}
+            <li>CIT-01-1234/2024</li>
+            <li>BSC-CS-045/2023</li>
+            <li>ENG-2021-0789</li>
+            <li>SCI/ICT/1123/22</li>
+            {% endif %}
+        </ul>
+    </div>
+</div>

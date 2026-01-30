@@ -1,0 +1,196 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Awaiting Approval - Security Questions{% endblock %}
+
+{% block hero %}
+<style>
+  .pending-container {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 20px;
+  }
+  .pending-card {
+    background: linear-gradient(135deg, #f0fdf4 0%, #f8fef5 100%);
+    border: 2px solid #dcfce7;
+    border-radius: 16px;
+    padding: 40px;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(16, 185, 129, 0.08);
+  }
+  .pending-icon {
+    font-size: 4rem;
+    margin-bottom: 16px;
+    animation: bounce 2s infinite;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  .pending-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #0f766e;
+    margin: 0 0 12px 0;
+  }
+  .pending-subtitle {
+    font-size: 1.1rem;
+    color: #059669;
+    margin-bottom: 28px;
+  }
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin: 28px 0;
+  }
+  .info-item {
+    background: #fff;
+    border: 1px solid #d1fae5;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.05);
+  }
+  .info-item-icon {
+    font-size: 2rem;
+    margin-bottom: 8px;
+  }
+  .info-item-label {
+    font-size: 0.85rem;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+  }
+  .info-item-value {
+    font-size: 1rem;
+    color: #0f766e;
+    font-weight: 600;
+    margin-top: 6px;
+  }
+  .patience-message {
+    background: #f0fdf4;
+    border-left: 4px solid #10b981;
+    border-radius: 8px;
+    padding: 16px;
+    margin: 24px 0;
+    text-align: left;
+  }
+  .patience-message h4 {
+    margin: 0 0 8px 0;
+    color: #059669;
+    font-size: 1rem;
+  }
+  .patience-message p {
+    margin: 6px 0;
+    color: #047857;
+    line-height: 1.6;
+  }
+  .next-steps {
+    background: #ecfdf5;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 24px 0;
+    text-align: left;
+  }
+  .next-steps h4 {
+    margin: 0 0 12px 0;
+    color: #0f766e;
+    font-size: 1rem;
+  }
+  .step-item {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .step-icon {
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+  .step-text {
+    color: #047857;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .submission-id {
+    background: #fff;
+    border: 1px solid #d1fae5;
+    border-radius: 8px;
+    padding: 12px;
+    margin-top: 16px;
+    font-family: 'Courier New', monospace;
+    color: #059669;
+    font-size: 0.9rem;
+  }
+  @media (max-width: 640px) {
+    .pending-card { padding: 24px; }
+    .pending-title { font-size: 1.5rem; }
+    .pending-subtitle { font-size: 1rem; }
+    .info-grid { grid-template-columns: 1fr; }
+  }
+</style>
+
+<div class="pending-container">
+  <div class="pending-card">
+    <div class="pending-icon">✅</div>
+    <h1 class="pending-title">Submission Received</h1>
+    <p class="pending-subtitle">Your security questions have been submitted successfully</p>
+
+    <div class="info-grid">
+      <div class="info-item">
+        <div class="info-item-icon">📧</div>
+        <div class="info-item-label">Email Notification</div>
+        <div class="info-item-value">Enabled</div>
+      </div>
+      <div class="info-item">
+        <div class="info-item-icon">💬</div>
+        <div class="info-item-label">SMS Notification</div>
+        <div class="info-item-value">Enabled</div>
+      </div>
+      <div class="info-item">
+        <div class="info-item-icon">⏳</div>
+        <div class="info-item-label">Status</div>
+        <div class="info-item-value">Pending Review</div>
+      </div>
+    </div>
+
+    <div class="patience-message">
+      <h4>⏰ Please Be Patient</h4>
+      <p>Our administrators will review your submission carefully. This typically takes 24-48 hours.</p>
+      <p style="margin-bottom: 0;">Once your identity is verified and approved, you will receive:</p>
+      <ul style="margin: 8px 0 0 20px; padding: 0;">
+        <li>An <strong>email confirmation</strong> at {{ user.email }}</li>
+        <li>An <strong>SMS notification</strong> to your registered phone number</li>
+      </ul>
+    </div>
+
+    <div class="next-steps">
+      <h4>📋 What Happens Next</h4>
+      <div class="step-item">
+        <div class="step-icon">1️⃣</div>
+        <div class="step-text">Administrator reviews your answers against your profile information</div>
+      </div>
+      <div class="step-item">
+        <div class="step-icon">2️⃣</div>
+        <div class="step-text">Your identity is verified and approved</div>
+      </div>
+      <div class="step-item">
+        <div class="step-icon">3️⃣</div>
+        <div class="step-text">You receive email and SMS notifications</div>
+      </div>
+      <div class="step-item">
+        <div class="step-icon">4️⃣</div>
+        <div class="step-text">You gain full access to restricted features</div>
+      </div>
+    </div>
+
+    <div class="submission-id">
+      <strong>Submission Reference:</strong> <span style="font-size: 1.1rem; color: #059669;">{{ submission_ref|default:"SUB-000000" }}</span>
+      <div style="font-size: 0.85rem; color: #6b7280; margin-top: 6px;">ID: {{ submission_id }}</div>
+    </div>
+
+    <p style="color: #6b7280; margin-top: 24px; font-size: 0.95rem;">
+      If you don't receive a notification within 48 hours, please <a href="{% url 'contact-support' %}" style="color: #10b981; text-decoration: none; font-weight: 600;">contact support</a>.
+    </p>
+  </div>
+</div>
+{% endblock %}

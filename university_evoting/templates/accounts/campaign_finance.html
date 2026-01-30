@@ -1,0 +1,334 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Campaign Finance - University eVoting System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+
+    .content-wrapper {
+        animation: fadeIn 0.6s ease-out;
+    }
+
+    .page-header {
+        background: linear-gradient(135deg, var(--accent) 0%, #0d9488 50%, #0891b2 100%);
+        color: white;
+        padding: 60px 40px;
+        border-radius: 12px;
+        margin-bottom: 50px;
+        box-shadow: 0 8px 32px rgba(16, 185, 129, 0.3);
+        text-align: center;
+    }
+
+    .page-header h1 {
+        font-size: 42px;
+        margin: 0 0 12px 0;
+        font-weight: 700;
+    }
+
+    .page-header p {
+        font-size: 18px;
+        opacity: 0.98;
+        margin: 0;
+        font-weight: 500;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 24px;
+        margin-bottom: 50px;
+        animation: slideUp 0.6s ease-out 0.1s both;
+    }
+
+    .stat-card {
+        background: white;
+        border: 2px solid var(--border);
+        border-radius: 14px;
+        padding: 32px 24px;
+        text-align: center;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 5px;
+        background: linear-gradient(90deg, var(--accent) 0%, #0891b2 100%);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-12px);
+        box-shadow: 0 16px 32px rgba(16, 185, 129, 0.25);
+        border-color: var(--accent);
+    }
+
+    .stat-value {
+        font-size: 36px;
+        font-weight: 700;
+        color: var(--accent);
+        margin-bottom: 12px;
+    }
+
+    .stat-label {
+        font-size: 16px;
+        color: var(--text-secondary);
+        font-weight: 600;
+    }
+
+    .content-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 28px;
+        animation: slideUp 0.6s ease-out 0.2s both;
+    }
+
+    .content-card {
+        background: white;
+        border: 2px solid var(--border);
+        border-radius: 14px;
+        padding: 32px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .content-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 5px;
+        background: linear-gradient(90deg, var(--accent) 0%, #0891b2 100%);
+    }
+
+    .content-card:hover {
+        transform: translateY(-12px);
+        box-shadow: 0 16px 32px rgba(16, 185, 129, 0.2);
+        border-color: var(--accent);
+    }
+
+    .card-title {
+        color: var(--primary);
+        font-size: 22px;
+        font-weight: 700;
+        margin: 0 0 16px 0;
+        padding-bottom: 12px;
+        border-bottom: 2px solid rgba(16, 185, 129, 0.2);
+    }
+
+    .card-content {
+        color: var(--text-secondary);
+        font-size: 15px;
+        line-height: 1.6;
+        margin: 0 0 24px 0;
+        flex-grow: 1;
+    }
+
+    .card-actions {
+        margin-top: auto;
+        display: flex;
+        gap: 12px;
+    }
+
+    .btn {
+        display: inline-block;
+        padding: 12px 24px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 15px;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: none;
+        text-align: center;
+        flex: 1;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--accent) 0%, #0d9488 100%);
+        color: white;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-secondary {
+        background: white;
+        color: var(--accent);
+        border: 2px solid var(--accent);
+    }
+
+    .btn-secondary:hover {
+        background: rgba(16, 185, 129, 0.1);
+        transform: translateY(-2px);
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+        to {
+            opacity: 1;
+        }
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .page-container {
+            padding: 20px 12px;
+        }
+
+        .page-header {
+            padding: 40px 24px;
+        }
+
+        .page-header h1 {
+            font-size: 32px;
+        }
+
+        .page-header p {
+            font-size: 16px;
+        }
+
+        .stats-grid {
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            padding: 24px 16px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+        }
+
+        .content-grid {
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .content-card {
+            padding: 24px;
+        }
+
+        .card-title {
+            font-size: 19px;
+        }
+
+        .card-content {
+            font-size: 14px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            font-size: 14px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .page-header h1 {
+            font-size: 26px;
+        }
+
+        .page-header p {
+            font-size: 14px;
+        }
+
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .content-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block hero %}
+<div class="page-container" data-page="campaign_finance">
+    <div class="content-wrapper">
+        <div class="page-header">
+            <h1>Campaign Finance</h1>
+            <p>Welcome to Campaign Finance</p>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value">{{ stat_1|default:"—" }}</div>
+                <div class="stat-label">Status</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ stat_2|default:"—" }}</div>
+                <div class="stat-label">Activity</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ stat_3|default:"—" }}</div>
+                <div class="stat-label">Updated</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ stat_4|default:"—" }}</div>
+                <div class="stat-label">Events</div>
+            </div>
+        </div>
+        
+        <div class="content-grid">
+            <div class="content-card">
+                <h3 class="card-title">Overview</h3>
+                <p class="card-content">This page displays key information about campaign finance, funding sources, and financial transparency in the election process.</p>
+                <div class="card-actions">
+                    <a href="#" class="btn btn-primary">Continue</a>
+                </div>
+            </div>
+            <div class="content-card">
+                <h3 class="card-title">Features</h3>
+                <p class="card-content">Access important features and tools for tracking campaign contributions, managing disclosures, and analyzing financial data.</p>
+                <div class="card-actions">
+                    <a href="#" class="btn btn-primary">Explore</a>
+                </div>
+            </div>
+            <div class="content-card">
+                <h3 class="card-title">Support</h3>
+                <p class="card-content">Get help when you need it. Our support team is ready to assist you with any questions about campaign finance.</p>
+                <div class="card-actions">
+                    <a href="#" class="btn btn-primary">Contact</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block content %}{% endblock %}
+{% block pagination %}{% endblock %}

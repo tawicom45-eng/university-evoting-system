@@ -1,0 +1,194 @@
+{% extends 'accounts/univote_base_modern.html' %}
+
+{% block title %}Confirm Deletion{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 60px 20px;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .content-wrapper {
+        animation: fadeIn 0.6s ease-out;
+    }
+
+    .confirmation-card {
+        background: white;
+        border-radius: 14px;
+        padding: 50px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        border: 2px solid var(--border);
+    }
+
+    .confirmation-icon {
+        font-size: 60px;
+        color: #ef4444;
+        text-align: center;
+        margin-bottom: 24px;
+    }
+
+    .confirmation-title {
+        color: var(--primary);
+        font-size: 32px;
+        font-weight: 700;
+        text-align: center;
+        margin: 0 0 16px 0;
+    }
+
+    .confirmation-message {
+        color: var(--text-secondary);
+        font-size: 16px;
+        text-align: center;
+        line-height: 1.6;
+        margin: 0 0 32px 0;
+    }
+
+    .confirmation-details {
+        background: rgba(239, 68, 68, 0.05);
+        border-left: 4px solid #ef4444;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 40px;
+    }
+
+    .detail-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid rgba(239, 68, 68, 0.1);
+    }
+
+    .detail-item:last-child {
+        border-bottom: none;
+    }
+
+    .detail-label {
+        color: var(--text-secondary);
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .detail-value {
+        color: var(--primary);
+        font-weight: 700;
+        font-size: 14px;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 16px;
+        justify-content: center;
+    }
+
+    .btn {
+        padding: 14px 32px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 15px;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: none;
+        min-width: 150px;
+        text-align: center;
+    }
+
+    .btn-danger {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: white;
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
+    }
+
+    .btn-danger:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-cancel {
+        background: white;
+        color: var(--accent);
+        border: 2px solid var(--accent);
+    }
+
+    .btn-cancel:hover {
+        background: rgba(16, 185, 129, 0.1);
+        transform: translateY(-2px);
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @media (max-width: 600px) {
+        .page-container {
+            padding: 40px 16px;
+        }
+
+        .confirmation-card {
+            padding: 32px 24px;
+        }
+
+        .confirmation-title {
+            font-size: 26px;
+        }
+
+        .confirmation-message {
+            font-size: 14px;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .btn {
+            min-width: unset;
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block hero %}
+<div class="page-container" data-page="candidate_delete_confirm">
+    <div class="content-wrapper">
+        <div class="confirmation-card">
+            <div class="confirmation-icon">
+                <i class="fas fa-trash-alt"></i>
+            </div>
+            
+            <h1 class="confirmation-title">Delete Record?</h1>
+            <p class="confirmation-message">This action cannot be undone. Permanently delete this candidate record from the system.</p>
+
+            <div class="confirmation-details">
+                <div class="detail-item">
+                    <span class="detail-label">Candidate Name</span>
+                    <span class="detail-value">{{ candidate_name|default:"John Davidson" }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Position</span>
+                    <span class="detail-value">{{ candidate_position|default:"President" }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Status</span>
+                    <span class="detail-value">{{ candidate_status|default:"Active" }}</span>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <a href="#" class="btn btn-danger">Delete</a>
+                <a href="#" class="btn btn-cancel">Cancel</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block content %}{% endblock %}
+{% block pagination %}{% endblock %}

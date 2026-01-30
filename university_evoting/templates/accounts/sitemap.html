@@ -1,0 +1,77 @@
+{% extends 'accounts/univote_base_modern.html' %}
+{% load static %}
+
+{% block title %}Sitemap - University eVoting{% endblock %}
+
+{% block extra_css %}
+<style>
+:root { --primary:#0ea34a; --accent:#009d4d; --bg:#f5f7fa; --text:#0f172a; --muted:#64748b; --border:#e2e8f0; --shadow:0 10px 24px rgba(0,0,0,0.08); }
+body { background:var(--bg); color:var(--text); font-family:'Segoe UI',Tahoma,sans-serif; }
+.wrap { max-width:1100px; margin:0 auto; padding:32px 18px 42px; }
+.hero { background:#fff; border:1px solid var(--border); border-radius:14px; padding:22px; box-shadow:var(--shadow); margin-bottom:18px; }
+.hero h1 { margin:0 0 6px; }
+.hero p { margin:0; color:var(--muted); }
+.card { background:#fff; border:1px solid var(--border); border-radius:14px; box-shadow:var(--shadow); padding:18px; margin-bottom:12px; }
+.stats { display:flex; gap:12px; flex-wrap:wrap; }
+.stat { background:#f0faf6; border:1px solid #def7eb; border-radius:10px; padding:10px 12px; font-weight:700; color:var(--primary); }
+.list { columns:2; column-gap:24px; }
+.list a { display:block; padding:6px 0; color:var(--text); text-decoration:none; }
+.list a:hover { color:var(--primary); }
+.status { color:var(--muted); font-size:0.92em; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="wrap" data-page="sitemap">
+  <div class="hero">
+    <h1>Sitemap</h1>
+    <p>All key pages in the eVoting system.</p>
+    <div class="stats">
+      <div class="stat">Total URLs: <span id="urlCount">0</span></div>
+      <div class="stat">Last Updated: <span id="updatedAt">—</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0;">Pages</h3>
+    <div class="list" id="urlList"></div>
+    <div class="status" id="statusMsg"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+class SitemapPage {
+  constructor() {
+    this.init();
+  }
+  async init() {
+    try {
+      const res = await fetch('/api/accounts/sitemap/stats/', { credentials:'same-origin' });
+      if (!res.ok) throw new Error('fetch_failed');
+      const data = await res.json();
+      this.render(data.urls || [], data.generated_at || new Date().toISOString());
+    } catch(e) {
+      console.warn('Using fallback sitemap', e.message);
+      const fallback = [
+        { name:'Dashboard', url:'/accounts/voting/' },
+        { name:'Voting Guidelines', url:'/accounts/guidelines/' },
+        { name:'Voting History', url:'/accounts/voting/history/' },
+        { name:'Receipts', url:'/accounts/receipts/' },
+        { name:'Profile Settings', url:'/accounts/profile/settings/' },
+        { name:'Results Export', url:'/accounts/results-export/' },
+      ];
+      this.render(fallback, new Date().toISOString());
+      document.getElementById('statusMsg').textContent = 'Loaded fallback sitemap.';
+    }
+  }
+  render(urls, updatedAt) {
+    document.getElementById('urlCount').textContent = urls.length;
+    document.getElementById('updatedAt').textContent = new Date(updatedAt).toLocaleString();
+    document.getElementById('urlList').innerHTML = urls.map(u => `<a href="${u.url}">${u.name || u.url}</a>`).join('');
+  }
+}
+document.addEventListener('DOMContentLoaded', ()=> new SitemapPage());
+</script>
+{% endblock %}

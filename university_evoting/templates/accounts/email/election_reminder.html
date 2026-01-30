@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        {% extends 'accounts/univote_base_modern.html' %}
+
+        {% block title %}Election Reminder - University eVoting{% endblock %}
+
+        {% block extra_css %}
+        <style>
+            :root{--primary:#064e3b;--accent:#10b981;--light:#f8fafc;--text:#0f172a}
+            .email-container{max-width:600px;margin:0 auto;padding:20px}
+            .card{background:#fff;border-radius:12px;box-shadow:0 6px 18px rgba(4,120,87,0.06);overflow:hidden}
+            .card-header{background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;padding:24px;text-align:center}
+            .card-body{padding:20px;color:var(--text)}
+            .cta{display:inline-block;padding:10px 16px;background:var(--primary);color:#fff;border-radius:8px;text-decoration:none}
+        </style>
+        {% endblock %}
+
+        {% block content %}
+        <div class="email-container">
+            <div class="card">
+                <div class="card-header">
+                    <h1>Election Reminder</h1>
+                    <p style="opacity:.95;">Don't miss your chance to vote</p>
+                </div>
+                <div class="card-body">
+                    <p>Hi {{ recipient_name|default:"Voter" }},</p>
+                    <p>This is a reminder that <strong>{{ election_title }}</strong> opens on <strong>{{ start_time }}</strong> and closes on <strong>{{ end_time }}</strong>.</p>
+                    <p style="text-align:center;margin-top:18px;"><a class="cta" href="{{ action_url|default:'#' }}">View Election Details</a></p>
+                </div>
+                <div style="background:#f8fafc;padding:12px;text-align:center;color:#4b5563">© {% now "Y" %} University eVoting System</div>
+            </div>
+        </div>
+        {% endblock %}
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <div class="header">
+            <h2>Election Reminder</h2>
+            <p>Reminder to participate in an upcoming election.</p>
+        </div>
+        <div class="content">
+            <p>Hello {{ recipient|default:"Voter" }},</p>
+            <p>This is a system notification from the University eVoting platform.</p>
+            <p><a class="btn" href="{{ action_url|default:'#' }}">View Details</a></p>
+        </div>
+        <div class="footer">© {% now "Y" %} University eVoting System</div>
+    </div>
+</div>
+</body>
+</html>

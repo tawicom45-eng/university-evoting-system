@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        :root{--primary:#064e3b;--accent:#10b981;--light:#f8fafc;--text:#0f172a;--muted:#4b5563}
+
+        body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;line-height:1.6;color:var(--text)}
+        .container{max-width:600px;margin:0 auto;background:var(--light);padding:20px}
+        .email-wrapper{background:#fff;border-radius:15px;overflow:hidden;box-shadow:0 10px 30px rgba(4,120,87,0.06)}
+        .header{background:linear-gradient(135deg,var(--primary) 0%,var(--accent) 100%);color:#fff;padding:40px 20px;text-align:center}
+        .header h2{margin:0;font-size:28px;font-weight:700}
+        .header p{margin:10px 0 0 0;opacity:.95;font-size:15px}
+        .content{padding:40px 20px}
+        .receipt-section{background:#f6fffa;border-left:5px solid var(--accent);padding:25px;margin:20px 0;border-radius:10px}
+        .receipt-item{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #e0e0e0}
+        .receipt-item:last-child{border-bottom:none}
+        .receipt-label{font-weight:600;color:var(--primary)}
+        .receipt-value{color:var(--muted)}
+        .ballot-box{background:#fbfbfb;padding:25px;border-radius:10px;margin:20px 0;border:1px solid #ecf0f1}
+        .ballot-item{padding:12px 0;border-bottom:1px solid #ecf0f1;display:flex;align-items:center;gap:12px;font-size:15px}
+        .ballot-item:last-child{border-bottom:none}
+        .ballot-check{color:var(--accent);font-weight:bold;font-size:18px}
+        .footer{background:var(--light);padding:20px;text-align:center;font-size:12px;color:var(--muted);border-top:1px solid #ecf0f1}
+        .security-box{background:#e8f7ef;border-left:5px solid var(--accent);padding:15px;border-radius:8px;margin:20px 0;font-size:13px;font-weight:600}
+        .btn{display:inline-block;padding:14px 28px;background:linear-gradient(to right,var(--primary),var(--accent));color:#fff;text-decoration:none;border-radius:8px;margin:15px 0;font-weight:600}
+        .btn:hover{opacity:.95}
+        strong{color:var(--primary);font-weight:700}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="email-wrapper">
+            <div class="header">
+                <h2>✓ Vote Receipt</h2>
+                <p>Your voting record</p>
+            </div>
+            
+            <div class="content">
+                <p>Dear {{ voter_name }},</p>
+                
+                <p>This email contains your voting receipt for the <strong>{{ election_title }}</strong> election. Please keep this email for your records. It serves as proof of your participation.</p>
+                
+                <div class="receipt-section">
+                    <div style="margin-bottom: 15px;">
+                        <div class="receipt-item">
+                            <span class="receipt-label">Receipt Number:</span>
+                            <span class="receipt-value" style="font-family: monospace; font-weight: bold;">{{ receipt_number }}</span>
+                        </div>
+                        <div class="receipt-item">
+                            <span class="receipt-label">Election:</span>
+                            <span class="receipt-value">{{ election_title }}</span>
+                        </div>
+                        <div class="receipt-item">
+                            <span class="receipt-label">Submitted:</span>
+                            <span class="receipt-value">{{ submission_time|date:"M d, Y H:i:s" }}</span>
+                        </div>
+                        <div class="receipt-item">
+                            <span class="receipt-label">Status:</span>
+                            <span class="receipt-value" style="color: #27ae60; font-weight: 600;">✓ Confirmed</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="ballot-box">
+                    <div style="font-weight: 600; color: #2c3e50; margin-bottom: 15px;">
+                        ✓ Your Selections
+                    </div>
+                    {% if selections %}
+                        {% for selection in selections %}
+                        <div class="ballot-item">
+                            <span class="ballot-check">✓</span>
+                            <div>
+                                <div style="font-weight: 600; color: #2c3e50;">{{ selection.name }}</div>
+                                <div style="font-size: 12px; color: #7f8c8d;">{{ selection.position }}</div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                    {% if blank_vote %}
+                    <div class="ballot-item">
+                        <span class="ballot-check">✓</span>
+                        <span style="font-weight: 600; color: #2c3e50;">Blank Vote</span>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="security-box">
+                    <strong style="display: block; margin-bottom: 8px;">🔒 Security & Privacy</strong>
+                    <ul style="margin: 0; padding-left: 20px; font-size: 12px;">
+                        <li>Your vote is encrypted and completely anonymous</li>
+                        <li>Your identity is separate from your vote data</li>
+                        <li>This receipt does not contain your voting choices</li>
+                        <li>Use your receipt number to verify your vote was counted</li>
+                    </ul>
+                </div>
+                
+                <div style="background: #fff9c4; border-left: 4px solid #fbc02d; padding: 15px; border-radius: 5px; margin: 20px 0; font-size: 13px;">
+                    <strong style="display: block; margin-bottom: 5px;">📌 Important</strong>
+                    Save this email for your records. Your receipt number is proof that you voted and can be used to verify your vote was counted without compromising your privacy.
+                </div>
+                
+                <p>Thank you for participating in the democratic process. Your vote matters!</p>
+                
+                <p>
+                    Best regards,<br>
+                    <strong>University eVoting System</strong>
+                </p>
+            </div>
+            
+            <div class="footer">
+                <p>© {% now "Y" %} University eVoting System — Built for accessibility and trust</p>
+                <p>Questions? Contact: <a href="mailto:voting@university.edu" style="color: #3498db;">voting@university.edu</a></p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

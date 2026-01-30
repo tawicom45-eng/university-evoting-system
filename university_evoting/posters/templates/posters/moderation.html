@@ -1,0 +1,31 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<title>Posters Moderation — University eVoting</title>
+	<link rel="stylesheet" href="/static/accounts/css/base.css" />
+	<style>
+		body{background:#f6f9f7;font-family:Inter,system-ui,Arial,Helvetica,sans-serif;color:#0f172a}
+		.container{max-width:980px;margin:40px auto;padding:24px;background:white;border-radius:12px;box-shadow:0 8px 30px rgba(2,6,23,.06)}
+		.poster-list{display:flex;flex-direction:column;gap:12px}
+	</style>
+</head>
+<body>
+	<main>
+		<section class="posters-moderation" data-page="posters-moderation">
+			<div class="container">
+				<h2 style="color:#064e3b">Pending Poster Moderation</h2>
+				<div class="poster-list" style="margin-top:18px">
+					{% for p in pending %}
+						{% include 'posters/_poster_card.html' with poster=p %}
+					{% empty %}
+						<p>No pending posters at the moment.</p>
+					{% endfor %}
+				</div>
+			</div>
+		</section>
+	</main>
+</body>
+</html>
